@@ -87,12 +87,19 @@ public function indexAsync(Request $request): View
    ```
 2. **Kontainer Async + Generic `AppApi` (`public/assets/js/api-client.js`) + Event Delegation**:
    - `AppApi` otomatis menangani `X-CSRF-TOKEN`, loading overlay pada `container`, spinner pada `button`, ekstraksi error Laravel, Toast notification (`window.showAppToast`), serta console debug log.
-   - Untuk modal edit, arahkan `action` form ke `url('{module}/api-data/{menu}')`:
+   - Untuk modal edit, arahkan `action` form ke `url('{module}/api-data/{menu}')`, dan ikat seluruh form Tambah, Edit, serta Hapus (`.form-delete-async`) dengan `AppApi.bindCrud(...)` agar seluruh operasi CRUD berjalan secara *asynchronous* (tanpa reload halaman, otomatis menutup modal, menampilkan Bootstrap 5 Toast, dan me-refresh tabel async):
    ```javascript
    $(document).on('click', '.btn-edit-item', function () {
        $('#editItemForm').attr('action', "{{ url('{module}/api-data/{menu}') }}/" + $(this).data('id'));
    });
+
+   AppApi.bindCrud({
+       addForm: '#addItemModal form',
+       editForm: '#editItemForm',
+       onReload: function () { loadDataAsync(); }
+   });
    ```
+   - Pada controller mutasi (`store`, `update`, `destroy`), gunakan `$this->crudResponse($request, $res, '{module}.{menu}', 'Pesan fallback')` dari `Controller` dasar agar otomatis mengembalikan `JsonResponse` saat request AJAX/JSON.
 
 ---
 

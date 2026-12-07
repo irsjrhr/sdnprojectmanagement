@@ -35,11 +35,13 @@
 | **DevOps / Infra Engineer** | Memantau kesehatan server, database, traffic, dan sertifikat SSL domain produksi. |
 
 ## 6. Aturan Bisnis Utama (Business Rules)
-1. Seluruh data aplikasi, autentikasi, dan RBAC disimpan terpusat pada database SQL Server **`db_sdnprojectmanagement`**.
+1. Seluruh data aplikasi, autentikasi, dan RBAC (`users`, `roles`, `permissions`, `module`) disimpan terpusat pada database SQL Server **`db_sdnprojectmanagement`**.
 2. Akun berdomain `@sdn.id` wajib diautentikasi melalui LDAP Active Directory; reset password lokal hanya berlaku untuk akun non-`@sdn.id`.
 3. Role `super admin` memiliki akses penuh ke seluruh fitur melalui `Gate::before`.
-4. Setiap proyek memiliki status kategori (`To Do`, `In Progress`, `Review`, `Completed`) dan dapat dipetakan ke domain produksi serta target SLA.
-5. Perubahan versi rilis tercatat pada **Tracking Version** untuk auditabilitas.
+4. Setiap user maksimal memiliki 1 role (`1 User = 1 Role`), sedangkan setiap role dapat memetakan banyak permission yang dikelompokkan berdasarkan tabel master `module`.
+5. Setiap operasi mutasi data dan pemulihan password wajib melewati **3-Tier Services Pipeline** (`log_services`) serta **Model Observer** (`log_models`).
+6. Setiap proyek memiliki status kategori (`To Do`, `In Progress`, `Review`, `Completed`) dan dapat dipetakan ke domain produksi serta target SLA.
+7. Perubahan versi rilis tercatat pada **Tracking Version** untuk auditabilitas.
 
 ## 7. Indikator Keberhasilan (Success Metrics)
 - 100% proyek aktif dan task sprint dikelola di **SDN Project Management**.

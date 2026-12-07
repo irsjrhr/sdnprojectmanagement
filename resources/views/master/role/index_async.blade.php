@@ -48,7 +48,7 @@
                                 >
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
-                                <form method="POST" action="{{ route('master.role.destroy', $role) }}" class="d-inline" onsubmit="return confirm('Hapus role {{ $role->name }}?')">
+                                <form method="POST" action="{{ route('master.role.destroy', $role) }}" class="d-inline form-delete-async" data-confirm="Hapus role {{ $role->name }}?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-light text-danger border" title="Delete Role"><i class="fa-solid fa-trash"></i></button>

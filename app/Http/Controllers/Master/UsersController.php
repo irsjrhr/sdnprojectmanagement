@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Master;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\MasterServices\FaceCade\UserFacade;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -46,7 +47,7 @@ class UsersController extends Controller
     /**
      * Memvalidasi input dan menyimpan akun user baru beserta penugasan role-nya melalui UserFacade.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -58,15 +59,13 @@ class UsersController extends Controller
 
         $res = UserFacade::execute('store', $validated);
 
-        return ($res['success'] ?? false)
-            ? redirect()->route('master.users')->with('success', $res['message'])
-            : back()->withInput()->with('error', $res['message'] ?? 'Gagal menambah user.');
+        return $this->crudResponse($request, $res, 'master.users', 'Gagal menambah user.');
     }
 
     /**
      * Memvalidasi input dan memperbarui profil serta role akun user yang dipilih melalui UserFacade.
      */
-    public function update(Request $request, User $user): RedirectResponse
+    public function update(Request $request, User $user): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
@@ -79,23 +78,19 @@ class UsersController extends Controller
         $validated['user_id'] = $user->id;
         $res = UserFacade::execute('update', $validated);
 
-        return ($res['success'] ?? false)
-            ? redirect()->route('master.users')->with('success', $res['message'])
-            : back()->withInput()->with('error', $res['message'] ?? 'Gagal memperbarui user.');
+        return $this->crudResponse($request, $res, 'master.users', 'Gagal memperbarui user.');
     }
 
     /**
      * Menghapus akun user yang dipilih melalui UserFacade dengan menyertakan ID aktor penghapus.
      */
-    public function destroy(User $user): RedirectResponse
+    public function destroy(Request $request, User $user): RedirectResponse|JsonResponse
     {
         $res = UserFacade::execute('destroy', [
             'user_id' => $user->id,
             'actor_id' => auth()->id(),
         ]);
 
-        return ($res['success'] ?? false)
-            ? redirect()->route('master.users')->with('success', $res['message'])
-            : back()->with('error', $res['message'] ?? 'Gagal menghapus user.');
+        return $this->crudResponse($request, $res, 'master.users', 'Gagal menghapus user.');
     }
 }

@@ -4,8 +4,9 @@
 Seluruh model autentikasi dan autorisasi **WAJIB** menggunakan koneksi `db_sdnprojectmanagement` dengan nama tabel standar tanpa prefix `spatie_`:
 - `App\Models\User` (`$connection = 'db_sdnprojectmanagement'`, `$table = 'users'`, menggunakan trait `Spatie\Permission\Traits\HasRoles`).
 - `App\Models\Role` (extends `Spatie\Permission\Models\Role`, `$connection = 'db_sdnprojectmanagement'`, `$table = 'roles'`).
-- `App\Models\Permission` (extends `Spatie\Permission\Models\Permission`, `$connection = 'db_sdnprojectmanagement'`, `$table = 'permissions'`, relasi `belongsTo` ke `PermissionModule` via `module_id`).
-- `App\Models\PermissionModule` (`$connection = 'db_sdnprojectmanagement'`, `$table = 'permission_module'`, relasi One-to-Many `hasMany` ke `Permission`).
+- `App\Models\Permission` (extends `Spatie\Permission\Models\Permission`, `$connection = 'db_sdnprojectmanagement'`, `$table = 'permissions'`, relasi `belongsTo` ke `Module` via `module_id`).
+- `App\Models\Module` (`$connection = 'db_sdnprojectmanagement'`, `$table = 'module'`, relasi `belongsTo` ke `App` via `app_id` dan One-to-Many `hasMany` ke `Permission`).
+- `App\Models\App` (`$connection = 'db_sdnprojectmanagement'`, `$table = 'app'`, relasi One-to-Many `hasMany` ke `Module` via `app_id`).
 
 ## 2. Aturan Bisnis RBAC (1 User = 1 Role, 1 Role = Banyak Permission)
 - Setiap user maksimal memiliki **1 role** (`UsersController` memvalidasi input tunggal `role` + `syncRoles`, dan di SQL Server dijaga oleh `UQ_model_has_roles_single_role_per_model`).

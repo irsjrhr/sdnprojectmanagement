@@ -14,14 +14,15 @@ class DashboardController extends Controller
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     /**
-     * Menampilkan halaman utama Dashboard Master beserta daftar role untuk filter grafik.
+     * Menampilkan halaman utama Dashboard Master beserta daftar role dan app untuk filter grafik.
      */
     public function index(): View
     {
         $res = DashboardFacade::execute('get_filters', recordLog: false);
         $roles = $res['data']['roles'] ?? collect();
+        $apps = $res['data']['apps'] ?? collect();
 
-        return view('master.dashboard.index', compact('roles'));
+        return view('master.dashboard.index', compact('roles', 'apps'));
     }
 
     /**
@@ -29,22 +30,28 @@ class DashboardController extends Controller
      */
     public function indexAsync(Request $request): View
     {
-        $res = DashboardFacade::execute('get_data', $request->only(['role']), recordLog: false);
+        $res = DashboardFacade::execute('get_data', $request->only(['role', 'app_id']), recordLog: false);
         $data = $res['data'] ?? [];
         $dbError = ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data dashboard.');
 
         return view('master.dashboard.index_async', [
             'kpis' => $data['kpis'] ?? [
                 'totalUsers' => 0,
-                'activeUsers' => 0,
-                'trashedUsers' => 0,
+                'assignedUsers' => 0,
+                'unassignedUsers' => 0,
                 'totalRoles' => 0,
                 'totalPermissions' => 0,
+                'totalApps' => 0,
+                'activeApps' => 0,
+                'inactiveApps' => 0,
                 'totalModules' => 0,
+                'assignedModules' => 0,
+                'unassignedModules' => 0,
             ],
             'charts' => $data['charts'] ?? [
                 'usersPerRole' => ['labels' => [], 'counts' => []],
                 'userComposition' => ['labels' => [], 'counts' => []],
+                'modulesPerApp' => ['labels' => [], 'counts' => []],
                 'permissionsPerModule' => ['labels' => [], 'counts' => []],
                 'permissionsPerRole' => ['labels' => [], 'counts' => []],
             ],

@@ -42,7 +42,7 @@ Dokumen ini merinci rencana implementasi arsitektur **3-Tier Services Pipeline**
    - `App\Observers\UserObserver`
    - `App\Observers\RoleObserver`
    - `App\Observers\PermissionObserver`
-   - `App\Observers\PermissionModuleObserver`
+   - `App\Observers\ModuleObserver`
 4. Daftarkan seluruh Observer di `AppServiceProvider::boot()`.
 
 ### Fase D — CLI Suite `PipelineServices` (`app/Console/Commands/PipelineServices/`) *(Selesai)*

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Services\MasterServices\BusinessClass;
 
 use App\Models\Permission;
-use App\Models\PermissionModule;
+use App\Models\Module;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use Spatie\Permission\PermissionRegistrar;
@@ -18,7 +18,7 @@ class PermissionService extends BaseBusinessService
     public function get_filters(): array
     {
         return ResponseContract::success_ok('Filter permissions dimuat.', [
-            'modules' => PermissionModule::orderBy('name')->get(),
+            'modules' => Module::orderBy('name')->get(),
         ]);
     }
 

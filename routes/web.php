@@ -1,8 +1,9 @@
 <?php
 
+use App\Http\Controllers\Master\AppController;
 use App\Http\Controllers\Master\DashboardController as MasterDashboardController;
+use App\Http\Controllers\Master\ModuleController;
 use App\Http\Controllers\Master\PermissionController;
-use App\Http\Controllers\Master\PermissionModuleController;
 use App\Http\Controllers\Master\RoleController;
 use App\Http\Controllers\Master\UsersController;
 use App\Http\Controllers\Monitoring\DashboardController as MonitoringDashboardController;
@@ -99,8 +100,19 @@ Route::middleware('auth')->group(function () {
             });
         });
 
-        // --- Module: Permission & Permission Module ---
+        // --- Module: App & Module Management ---
         Route::middleware('role_or_permission:super admin|master.permission.manage')->group(function () {
+            // [FE] View Halaman & Partial Async App
+            Route::get('/app', [AppController::class, 'index'])->name('app');
+            Route::get('/app/async', [AppController::class, 'indexAsync'])->name('app.async');
+
+            // [BE - SERVICE] Mutasi Data App (Prefix URL: /master/api-data/...)
+            Route::prefix('api-data')->group(function () {
+                Route::post('/app', [AppController::class, 'store'])->name('app.store');
+                Route::put('/app/{app}', [AppController::class, 'update'])->name('app.update');
+                Route::delete('/app/{app}', [AppController::class, 'destroy'])->name('app.destroy');
+            });
+
             // [FE] View Halaman & Partial Async Permission
             Route::get('/permission', [PermissionController::class, 'index'])->name('permission');
             Route::get('/permission/async', [PermissionController::class, 'indexAsync'])->name('permission.async');
@@ -112,15 +124,15 @@ Route::middleware('auth')->group(function () {
                 Route::delete('/permission/{permission}', [PermissionController::class, 'destroy'])->name('permission.destroy');
             });
 
-            // [FE] View Halaman & Partial Async Permission Module
-            Route::get('/permission-module', [PermissionModuleController::class, 'index'])->name('permission-module');
-            Route::get('/permission-module/async', [PermissionModuleController::class, 'indexAsync'])->name('permission-module.async');
+            // [FE] View Halaman & Partial Async Module
+            Route::get('/module', [ModuleController::class, 'index'])->name('module');
+            Route::get('/module/async', [ModuleController::class, 'indexAsync'])->name('module.async');
 
-            // [BE - SERVICE] Mutasi Data Permission Module (Prefix URL: /master/api-data/...)
+            // [BE - SERVICE] Mutasi Data Module (Prefix URL: /master/api-data/...)
             Route::prefix('api-data')->group(function () {
-                Route::post('/permission-module', [PermissionModuleController::class, 'store'])->name('permission-module.store');
-                Route::put('/permission-module/{permissionModule}', [PermissionModuleController::class, 'update'])->name('permission-module.update');
-                Route::delete('/permission-module/{permissionModule}', [PermissionModuleController::class, 'destroy'])->name('permission-module.destroy');
+                Route::post('/module', [ModuleController::class, 'store'])->name('module.store');
+                Route::put('/module/{module}', [ModuleController::class, 'update'])->name('module.update');
+                Route::delete('/module/{module}', [ModuleController::class, 'destroy'])->name('module.destroy');
             });
         });
 

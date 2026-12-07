@@ -1,8 +1,8 @@
 @extends('layouts.app')
 
 @php
-    $pageTitle = 'Permission Module - Master - Syncboard';
-    $currentPage = 'permission-module';
+    $pageTitle = 'Module Management - Master - Syncboard';
+    $currentPage = 'module';
     $currentModule = 'master';
 @endphp
 
@@ -13,17 +13,24 @@
             <i class="fa-solid fa-cubes fs-4"></i>
         </div>
         <div>
-            <h1 class="project-title h3 fw-extrabold mb-0">Permission Modules</h1>
-            <span class="text-muted fs-7">Kelola master pengelompokan modul untuk permissions</span>
+            <h1 class="project-title h3 fw-extrabold mb-0">Modules</h1>
+            <span class="text-muted fs-7">Kelola master pengelompokan modul &amp; relasinya terhadap App</span>
         </div>
     </div>
 
     <div class="d-flex flex-wrap align-items-center gap-2">
         <form id="filterForm" class="d-flex flex-wrap align-items-center gap-2">
-            <div class="input-group" style="width: 220px;">
+            <div class="input-group" style="width: 210px;">
                 <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted fs-8"></i></span>
                 <input type="text" class="form-control fs-7" id="filterSearch" placeholder="Cari module / slug...">
             </div>
+            <select class="form-select fs-7" id="filterApp" style="width: 170px;">
+                <option value="">Semua App</option>
+                <option value="unassigned">Tanpa App</option>
+                @foreach ($apps as $app)
+                    <option value="{{ $app->id }}">{{ $app->name }}</option>
+                @endforeach
+            </select>
             <select class="form-select fs-7" id="filterPerPage" style="width: 110px;">
                 <option value="10">10 / hal</option>
                 <option value="25">25 / hal</option>
@@ -55,13 +62,22 @@
 <!-- Add Module Modal -->
 <div class="modal fade" id="addModuleModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
-        <form method="POST" action="{{ route('master.permission-module.store') }}" class="modal-content rounded-4">
+        <form method="POST" action="{{ route('master.module.store') }}" class="modal-content rounded-4">
             @csrf
             <div class="modal-header">
-                <h5 class="modal-title fw-bold">Add Permission Module</h5>
+                <h5 class="modal-title fw-bold">Add Module</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold fs-7">App (Parent Aplikasi)</label>
+                    <select name="app_id" class="form-select">
+                        <option value="">-- Tanpa App --</option>
+                        @foreach ($apps as $app)
+                            <option value="{{ $app->id }}">{{ $app->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <div class="mb-3">
                     <label class="form-label fw-semibold fs-7">Module Name</label>
                     <input type="text" name="name" class="form-control" placeholder="e.g. Workspace" required>
@@ -90,10 +106,19 @@
             @csrf
             @method('PUT')
             <div class="modal-header">
-                <h5 class="modal-title fw-bold">Edit Permission Module</h5>
+                <h5 class="modal-title fw-bold">Edit Module</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold fs-7">App (Parent Aplikasi)</label>
+                    <select name="app_id" id="editModuleAppId" class="form-select">
+                        <option value="">-- Tanpa App --</option>
+                        @foreach ($apps as $app)
+                            <option value="{{ $app->id }}">{{ $app->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
                 <div class="mb-3">
                     <label class="form-label fw-semibold fs-7">Module Name</label>
                     <input type="text" name="name" id="editModuleName" class="form-control" required>
@@ -119,14 +144,15 @@
 <script>
 $(document).ready(function () {
     function loadModulesAsync(pageUrl) {
-        const url = pageUrl || "{{ route('master.permission-module.async') }}";
+        const url = pageUrl || "{{ route('master.module.async') }}";
         const params = pageUrl ? {} : {
             search: $('#filterSearch').val() || '',
+            app_id: $('#filterApp').val() || '',
             per_page: $('#filterPerPage').val() || 10
         };
 
         AppApi.loadHtml(url, params, '#asyncTableContainer', {
-            errorMessage: 'Gagal memuat data permission module.'
+            errorMessage: 'Gagal memuat data module.'
         });
     }
 
@@ -137,6 +163,7 @@ $(document).ready(function () {
 
     $('#btnResetFilter').on('click', function () {
         $('#filterSearch').val('');
+        $('#filterApp').val('');
         $('#filterPerPage').val('10');
         loadModulesAsync();
     });
@@ -148,10 +175,17 @@ $(document).ready(function () {
     });
 
     $(document).on('click', '.btn-edit-module', function () {
-        $('#editModuleForm').attr('action', "{{ url('master/api-data/permission-module') }}/" + $(this).data('id'));
+        $('#editModuleForm').attr('action', "{{ url('master/api-data/module') }}/" + $(this).data('id'));
+        $('#editModuleAppId').val($(this).data('app-id') || '');
         $('#editModuleName').val($(this).data('name'));
         $('#editModuleSlug').val($(this).data('slug'));
         $('#editModuleDescription').val($(this).data('description'));
+    });
+
+    AppApi.bindCrud({
+        addForm: '#addModuleModal form',
+        editForm: '#editModuleForm',
+        onReload: function () { loadModulesAsync(); }
     });
 
     loadModulesAsync();

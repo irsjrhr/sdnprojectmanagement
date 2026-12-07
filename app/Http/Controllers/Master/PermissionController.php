@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Master;
 use App\Http\Controllers\Controller;
 use App\Models\Permission;
 use App\Services\MasterServices\FaceCade\PermissionFacade;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -46,48 +47,42 @@ class PermissionController extends Controller
     /**
      * Memvalidasi input dan menyimpan data permission baru melalui PermissionFacade.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:db_sdnprojectmanagement.permissions,name',
-            'module_id' => 'nullable|integer|exists:db_sdnprojectmanagement.permission_module,id',
+            'module_id' => 'nullable|integer|exists:db_sdnprojectmanagement.module,id',
             'guard_name' => 'nullable|string|max:50',
         ]);
 
         $res = PermissionFacade::execute('store', $validated);
 
-        return ($res['success'] ?? false)
-            ? redirect()->route('master.permission')->with('success', $res['message'])
-            : back()->withInput()->with('error', $res['message'] ?? 'Gagal menambah permission.');
+        return $this->crudResponse($request, $res, 'master.permission', 'Gagal menambah permission.');
     }
 
     /**
      * Memvalidasi input dan memperbarui data permission yang dipilih melalui PermissionFacade.
      */
-    public function update(Request $request, Permission $permission): RedirectResponse
+    public function update(Request $request, Permission $permission): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:db_sdnprojectmanagement.permissions,name,'.$permission->id,
-            'module_id' => 'nullable|integer|exists:db_sdnprojectmanagement.permission_module,id',
+            'module_id' => 'nullable|integer|exists:db_sdnprojectmanagement.module,id',
         ]);
 
         $validated['permission_id'] = $permission->id;
         $res = PermissionFacade::execute('update', $validated);
 
-        return ($res['success'] ?? false)
-            ? redirect()->route('master.permission')->with('success', $res['message'])
-            : back()->withInput()->with('error', $res['message'] ?? 'Gagal memperbarui permission.');
+        return $this->crudResponse($request, $res, 'master.permission', 'Gagal memperbarui permission.');
     }
 
     /**
      * Menghapus data permission yang dipilih melalui PermissionFacade.
      */
-    public function destroy(Permission $permission): RedirectResponse
+    public function destroy(Request $request, Permission $permission): RedirectResponse|JsonResponse
     {
         $res = PermissionFacade::execute('destroy', ['permission_id' => $permission->id]);
 
-        return ($res['success'] ?? false)
-            ? redirect()->route('master.permission')->with('success', $res['message'])
-            : back()->with('error', $res['message'] ?? 'Gagal menghapus permission.');
+        return $this->crudResponse($request, $res, 'master.permission', 'Gagal menghapus permission.');
     }
 }

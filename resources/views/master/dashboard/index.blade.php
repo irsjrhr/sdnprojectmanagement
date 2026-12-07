@@ -14,12 +14,18 @@
         </div>
         <div>
             <h1 class="project-title h3 fw-extrabold mb-0">Master Administration</h1>
-            <span class="text-muted fs-7">Analitik &amp; visualisasi master data RBAC (db_sdnprojectmanagement)</span>
+            <span class="text-muted fs-7">Analitik &amp; visualisasi master data App, Module, dan RBAC (db_sdnprojectmanagement)</span>
         </div>
     </div>
 
     <form id="filterForm" class="d-flex flex-wrap align-items-center gap-2">
-        <select class="form-select fs-7" id="filterRole" style="width: 210px;">
+        <select class="form-select fs-7" id="filterApp" style="width: 190px;">
+            <option value="">Semua App</option>
+            @foreach ($apps as $app)
+                <option value="{{ $app->id }}">{{ $app->name }}</option>
+            @endforeach
+        </select>
+        <select class="form-select fs-7" id="filterRole" style="width: 190px;">
             <option value="">Semua Role</option>
             @foreach ($roles as $r)
                 <option value="{{ $r->name }}">{{ $r->name }}</option>
@@ -104,20 +110,13 @@ $(document).ready(function () {
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: { precision: 0 }
-                        }
-                    }
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
                 }
             });
         }
 
-        // 2. Grafik Komposisi & Status Akun User (Doughnut)
+        // 2. Grafik Komposisi Tipe Akun (Doughnut)
         const compCtx = document.getElementById('chartUserComposition');
         if (compCtx && payload.userComposition) {
             chartInstances.userComposition = new Chart(compCtx, {
@@ -126,7 +125,7 @@ $(document).ready(function () {
                     labels: payload.userComposition.labels || [],
                     datasets: [{
                         data: payload.userComposition.counts || [],
-                        backgroundColor: ['#4f46e5', '#0ea5e9', '#94a3b8'],
+                        backgroundColor: ['#4f46e5', '#0ea5e9'],
                         borderWidth: 2,
                         borderColor: '#ffffff'
                     }]
@@ -145,7 +144,33 @@ $(document).ready(function () {
             });
         }
 
-        // 3. Grafik Distribusi Permission per Module (Horizontal Bar)
+        // 3. Grafik Distribusi Module per App (Horizontal Bar)
+        const modAppCtx = document.getElementById('chartModulesPerApp');
+        if (modAppCtx && payload.modulesPerApp) {
+            const labels = payload.modulesPerApp.labels || [];
+            chartInstances.modulesPerApp = new Chart(modAppCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Jumlah Module',
+                        data: payload.modulesPerApp.counts || [],
+                        backgroundColor: buildPalette(labels.length),
+                        borderRadius: 6,
+                        maxBarThickness: 28
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        }
+
+        // 4. Grafik Distribusi Permission per Module (Horizontal Bar)
         const permModuleCtx = document.getElementById('chartPermissionsPerModule');
         if (permModuleCtx && payload.permissionsPerModule) {
             const labels = payload.permissionsPerModule.labels || [];
@@ -165,20 +190,13 @@ $(document).ready(function () {
                     indexAxis: 'y',
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false }
-                    },
-                    scales: {
-                        x: {
-                            beginAtZero: true,
-                            ticks: { precision: 0 }
-                        }
-                    }
+                    plugins: { legend: { display: false } },
+                    scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
                 }
             });
         }
 
-        // 4. Grafik Cakupan Permission per Role (Bar)
+        // 5. Grafik Cakupan Permission per Role (Bar)
         const permRoleCtx = document.getElementById('chartPermissionsPerRole');
         if (permRoleCtx && payload.permissionsPerRole) {
             chartInstances.permissionsPerRole = new Chart(permRoleCtx, {
@@ -198,15 +216,8 @@ $(document).ready(function () {
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    plugins: {
-                        legend: { display: false }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: { precision: 0 }
-                        }
-                    }
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
                 }
             });
         }
@@ -214,6 +225,7 @@ $(document).ready(function () {
 
     function loadDashboardAsync() {
         AppApi.loadHtml("{{ route('master.dashboard.async') }}", {
+            app_id: $('#filterApp').val() || '',
             role: $('#filterRole').val() || ''
         }, '#asyncContainer', {
             errorMessage: 'Gagal memuat data dashboard secara asynchronous.',
@@ -228,11 +240,12 @@ $(document).ready(function () {
         loadDashboardAsync();
     });
 
-    $('#filterRole').on('change', function () {
+    $('#filterApp, #filterRole').on('change', function () {
         loadDashboardAsync();
     });
 
     $('#btnResetFilter').on('click', function () {
+        $('#filterApp').val('');
         $('#filterRole').val('');
         loadDashboardAsync();
     });

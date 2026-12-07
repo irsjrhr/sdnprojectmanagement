@@ -46,11 +46,12 @@ Seluruh halaman monitoring dilengkapi komponen `monitoring.partials.domain-selec
 - **Domains** (`Monitoring\DomainsController`): Pemeriksaan FQDN, HTTP status, latency ping, dan masa berlaku sertifikat SSL/TLS.
 
 ## 5. Spesifikasi Modul Master (`/master/*`)
-Seluruh menu di modul Master menggunakan pola **GET Asynchronous (`index` + `indexAsync`)** dengan form filter berbasis tombol **Cari**, pagination AJAX, loading overlay, serta notifikasi **Bootstrap 5 Toast** pada setiap operasi CRUD:
-- **Dashboard** (`Master\DashboardController`): Statistik jumlah user, role, permission, recent users (filter search & role), dan distribusi role.
+Seluruh menu di modul Master menggunakan pola **Full Asynchronous CRUD (`index` + `indexAsync` + `AppApi.bindCrud` + `Controller::crudResponse`)** via `Facade::execute(...)`, pemisahan route **[FE]** (`/master/{menu}`, `/master/{menu}/async`) dan **[BE - SERVICE]** (`/master/api-data/...`), pagination AJAX, loading overlay, serta notifikasi **Bootstrap 5 Toast**:
+- **Dashboard** (`Master\DashboardController`): Analitik RBAC Master Data menggunakan **Chart.js** (5 KPI: Total Apps, Modules, Permissions, Roles, Users + 5 grafik: Distribusi User per Role, Komposisi Tipe Akun, Module per App, Permission per Module, dan Cakupan Permission per Role) dengan filter App & Role.
 - **Role** (`Master\RoleController`): CRUD nama Role pada `db_sdnprojectmanagement.roles` (modal tambah/edit nama saja), serta halaman terpisah **`createrolepermission`** (ID terenkripsi `Crypt::encrypt`) dengan tombol **Update All** dan tombol **Update per Card** (`storeGroupRolePermission`) untuk mengatur banyak permission per role per group module.
-- **Permission** (`Master\PermissionController`): CRUD Permission pada `db_sdnprojectmanagement.permissions` terhubung ke `permission_module` (`module_id`), filter module, dan modal **Roles Terkait** (menggantikan tabel matrix).
-- **Permission Module** (`Master\PermissionModuleController`): CRUD Master pengelompokan modul (`name`, `slug`, `description`) pada `db_sdnprojectmanagement.permission_module`.
+- **Permission** (`Master\PermissionController`): CRUD Permission pada `db_sdnprojectmanagement.permissions` terhubung ke model `Module` pada `db_sdnprojectmanagement.module` (`module_id`), filter module, dan modal **Roles Terkait** (menggantikan tabel matrix).
+- **Module Management** (`Master\ModuleController`, `/master/module`): CRUD Master pengelompokan modul (`app_id`, `name`, `slug`, `description`) menggunakan model `App\Models\Module` pada tabel `db_sdnprojectmanagement.module`, terhubung ke parent `App` (`app_id`).
+- **App Management** (`Master\AppController`, `/master/app`): CRUD Master aplikasi induk (`name`, `slug`, `description`, `is_active`) menggunakan model `App\Models\App` pada tabel `db_sdnprojectmanagement.app` sebagai induk dari `Module` (`app 1 - n module`).
 - **Users** (`Master\UsersController`): Manajemen user pada `db_sdnprojectmanagement.users` dengan aturan **1 User = 1 Role** (radio button 2 kolom + DOM search di modal), tombol **Edit Permission** ke halaman `createrolepermission` role terkait, serta filter search & role.
 
 ## 6. Spesifikasi Modul Setting (`/setting/*`)

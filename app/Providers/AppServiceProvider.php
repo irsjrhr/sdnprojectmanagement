@@ -2,11 +2,13 @@
 
 namespace App\Providers;
 
+use App\Models\App;
+use App\Models\Module;
 use App\Models\Permission;
-use App\Models\PermissionModule;
 use App\Models\Role;
 use App\Models\User;
-use App\Observers\PermissionModuleObserver;
+use App\Observers\AppObserver;
+use App\Observers\ModuleObserver;
 use App\Observers\PermissionObserver;
 use App\Observers\RoleObserver;
 use App\Observers\UserObserver;
@@ -29,10 +31,11 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         // Daftarkan Observer wajib per Model untuk pencatatan CRUD ke log_models
+        App::observe(AppObserver::class);
         User::observe(UserObserver::class);
         Role::observe(RoleObserver::class);
         Permission::observe(PermissionObserver::class);
-        PermissionModule::observe(PermissionModuleObserver::class);
+        Module::observe(ModuleObserver::class);
 
         // Implicitly grant "super admin" role all permissions (matching sdnportal)
         Gate::before(function ($user, $ability) {

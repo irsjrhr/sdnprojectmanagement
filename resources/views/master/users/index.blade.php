@@ -227,6 +227,12 @@ $(document).ready(function () {
         filterRoleItems('#editUserRolesList', $(this).val());
     });
 
+    AppApi.bindCrud({
+        addForm: '#addUserModal form',
+        editForm: '#editUserForm',
+        onReload: function () { loadUsersAsync(); }
+    });
+
     loadUsersAsync();
 });
 </script>

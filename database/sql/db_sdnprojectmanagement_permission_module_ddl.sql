@@ -1,16 +1,16 @@
 -- ============================================================================
--- SQL Server (sqlsrv) DDL — Master Permission Module & Relasi ke Permissions
+-- SQL Server (sqlsrv) DDL — Master Module & Relasi ke Permissions
 -- Database: db_sdnprojectmanagement
--- Relasi  : One-to-Many (dbo.permission_module.id [1] -> [N] dbo.permissions.module_id)
+-- Relasi  : One-to-Many (dbo.module.id [1] -> [N] dbo.permissions.module_id)
 -- ============================================================================
 
 USE [db_sdnprojectmanagement];
 GO
 
--- 1. Buat Master Tabel dbo.permission_module
-IF OBJECT_ID(N'dbo.permission_module', N'U') IS NULL
+-- 1. Buat Master Tabel dbo.module
+IF OBJECT_ID(N'dbo.module', N'U') IS NULL
 BEGIN
-    CREATE TABLE dbo.permission_module (
+    CREATE TABLE dbo.module (
         id          BIGINT IDENTITY(1,1) NOT NULL,
         name        NVARCHAR(100) NOT NULL,
         slug        NVARCHAR(100) NOT NULL,
@@ -18,9 +18,9 @@ BEGIN
         created_at  DATETIME2(0) NULL,
         updated_at  DATETIME2(0) NULL,
 
-        CONSTRAINT PK_permission_module PRIMARY KEY CLUSTERED (id ASC),
-        CONSTRAINT UQ_permission_module_name UNIQUE (name),
-        CONSTRAINT UQ_permission_module_slug UNIQUE (slug)
+        CONSTRAINT PK_module PRIMARY KEY CLUSTERED (id ASC),
+        CONSTRAINT UQ_module_name UNIQUE (name),
+        CONSTRAINT UQ_module_slug UNIQUE (slug)
     );
 END
 GO
@@ -33,7 +33,7 @@ BEGIN
 END
 GO
 
--- 3. Tambahkan Foreign Key & Index One-to-Many (permission_module -> permissions)
+-- 3. Tambahkan Foreign Key & Index One-to-Many (module -> permissions)
 IF NOT EXISTS (
     SELECT 1
     FROM sys.foreign_keys
@@ -44,7 +44,7 @@ BEGIN
     ALTER TABLE dbo.permissions
         ADD CONSTRAINT FK_permissions_module_id
             FOREIGN KEY (module_id)
-            REFERENCES dbo.permission_module (id)
+            REFERENCES dbo.module (id)
             ON DELETE SET NULL;
 END
 GO

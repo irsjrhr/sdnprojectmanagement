@@ -143,6 +143,12 @@ $(document).ready(function () {
         $('#editRoleName').val($(this).data('name'));
     });
 
+    AppApi.bindCrud({
+        addForm: '#addRoleModal form',
+        editForm: '#editRoleForm',
+        onReload: function () { loadRolesAsync(); }
+    });
+
     loadRolesAsync();
 });
 </script>

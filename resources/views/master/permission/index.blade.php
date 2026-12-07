@@ -44,7 +44,7 @@
                 <i class="fa-solid fa-rotate-left"></i>
             </button>
         </form>
-        <a href="{{ route('master.permission-module') }}" class="btn btn-light border px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2">
+        <a href="{{ route('master.module') }}" class="btn btn-light border px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2">
             <i class="fa-solid fa-cubes text-info"></i> Modules
         </a>
         <button class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addPermissionModal">
@@ -207,6 +207,12 @@ $(document).ready(function () {
             </div>
         `).join('') + '</div>';
         $('#viewRolesBody').html(html);
+    });
+
+    AppApi.bindCrud({
+        addForm: '#addPermissionModal form',
+        editForm: '#editPermissionForm',
+        onReload: function () { loadPermissionsAsync(); }
     });
 
     loadPermissionsAsync();

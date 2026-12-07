@@ -53,7 +53,7 @@
                             >
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <form method="POST" action="{{ route('master.permission.destroy', $perm) }}" class="d-inline" onsubmit="return confirm('Hapus permission {{ $perm->name }}?')">
+                            <form method="POST" action="{{ route('master.permission.destroy', $perm) }}" class="d-inline form-delete-async" data-confirm="Hapus permission {{ $perm->name }}?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-light text-danger border" title="Hapus Permission">

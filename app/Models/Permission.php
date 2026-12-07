@@ -19,6 +19,6 @@ class Permission extends SpatiePermission
 
     public function module(): BelongsTo
     {
-        return $this->belongsTo(PermissionModule::class, 'module_id');
+        return $this->belongsTo(Module::class, 'module_id');
     }
 }

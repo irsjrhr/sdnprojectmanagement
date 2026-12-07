@@ -84,7 +84,7 @@
                                 </button>
 
                                 @if ($u->id !== auth()->id())
-                                    <form method="POST" action="{{ route('master.users.destroy', $u) }}" class="d-inline" onsubmit="return confirm('Hapus user {{ $u->name }}?')">
+                                    <form method="POST" action="{{ route('master.users.destroy', $u) }}" class="d-inline form-delete-async" data-confirm="Hapus user {{ $u->name }}?">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-sm btn-light text-danger border" title="Hapus User">

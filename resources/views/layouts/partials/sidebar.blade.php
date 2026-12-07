@@ -65,10 +65,16 @@
                                 'active' => in_array($currentPage, ['master-permission', 'permission']),
                             ],
                             [
-                                'title' => 'Permission Module',
-                                'url' => route('master.permission-module'),
+                                'title' => 'Module Management',
+                                'url' => route('master.module'),
                                 'icon' => 'fa-solid fa-cubes',
-                                'active' => in_array($currentPage, ['master-permission-module', 'permission-module']),
+                                'active' => in_array($currentPage, ['master-module', 'module']),
+                            ],
+                            [
+                                'title' => 'App Management',
+                                'url' => route('master.app'),
+                                'icon' => 'fa-solid fa-layer-group',
+                                'active' => in_array($currentPage, ['master-app', 'app']),
                             ],
                             [
                                 'title' => 'Users List',

@@ -5,12 +5,12 @@ declare(strict_types=1);
 namespace App\Services\MasterServices\FaceCade;
 
 use App\Services\Core\Pattern\InterfaceFaceCade;
-use App\Services\MasterServices\BusinessClass\PermissionModuleService;
+use App\Services\MasterServices\BusinessClass\AppService;
 
-class PermissionModuleFacade extends InterfaceFaceCade
+class AppFacade extends InterfaceFaceCade
 {
     protected static function getBusinessClass(): string
     {
-        return PermissionModuleService::class;
+        return AppService::class;
     }
 }

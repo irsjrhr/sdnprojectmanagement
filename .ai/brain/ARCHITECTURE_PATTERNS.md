@@ -20,9 +20,9 @@
 4. **Routes (`routes/web.php` & `routes/auth.php`)**:
    - Dalam grup modul di `routes/web.php`, pisahkan `[FE] View Halaman & Partial Async` (`GET`) dan `[BE - SERVICE] Mutasi Data` (`POST`/`PUT`/`DELETE` di bawah `Route::prefix('api-data')`).
 5. **Views & JS (`resources/views/{module}/{menu}/`)**:
-   - Shell `index.blade.php` + partial `index_async.blade.php` yang dimuat melalui `AppApi.loadHtml(...)` (`public/assets/js/api-client.js`).
-   - Halaman analytics dashboard (seperti `/master/dashboard`) menyajikan KPI cards + grafik **Chart.js** berbasis agregasi master data.
+   - Shell `index.blade.php` + partial `index_async.blade.php` yang dimuat melalui `AppApi.loadHtml(...)` (`public/assets/js/api-client.js`), serta seluruh operasi CRUD (Add/Edit modal & Delete `.form-delete-async`) diikat secara asynchronous menggunakan `AppApi.bindCrud(...)`.
+   - Halaman analytics dashboard (seperti `/master/dashboard`) menyajikan 5 KPI cards + 5 grafik **Chart.js** berbasis agregasi master data (`App`, `Module`, `Permission`, `Role`, `Users`).
 
 ## Database Topology (`config/database.php`)
-1. `db_sdnprojectmanagement` (**Database Utama**, `driver: sqlsrv`): membaca `AUTH_DB_DATABASE` (default `db_sdnprojectmanagement`) dengan kredensial SQL Server (`DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_ENCRYPT`, `DB_TRUST_SERVER_CERTIFICATE`), digunakan sebagai database utama aplikasi sekaligus autentikasi & RBAC (`User`, `Role`, `Permission`, `PermissionModule`, `LogService`, `LogModel`).
+1. `db_sdnprojectmanagement` (**Database Utama**, `driver: sqlsrv`): membaca `AUTH_DB_DATABASE` (default `db_sdnprojectmanagement`) dengan kredensial SQL Server (`DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_ENCRYPT`, `DB_TRUST_SERVER_CERTIFICATE`), digunakan sebagai database utama aplikasi sekaligus autentikasi & RBAC (`User`, `Role`, `Permission`, `Module`, `App`, `LogService`, `LogModel`).
 2. `sqlsrv` & `identity_db`: koneksi sekunder/legacy yang tetap tersedia di `config/database.php` jika diperlukan integrasi lintas database.

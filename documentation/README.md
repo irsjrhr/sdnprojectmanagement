@@ -9,10 +9,10 @@ Aplikasi manajemen proyek internal SDN berbasis Laravel 12 dengan arsitektur mod
 2. **Monitoring** (`/monitoring/*`)
    - `dashboard`, `servers`, `traffic`, `database`, `domains`
 3. **Master** (`/master/*`)
-   - `dashboard` (Chart.js Analytics Dashboard), `role`, `permission`, `permission-module`, `users`
+   - `dashboard` (Chart.js Analytics Dashboard), `role`, `permission`, `module`, `app`, `users`
    - Pemisahan route di `routes/web.php`:
      - `[FE]` View Halaman & Partial Async (`/master/{menu}`, `/master/{menu}/async`)
-     - `[BE - SERVICE]` Mutasi Data (`/master/api-data/{menu}...`)
+     - `[BE - SERVICE]` Mutasi Data (`/master/api-data/{menu}...`) via Full AJAX CRUD (`AppApi.bindCrud` & `Controller::crudResponse`)
 4. **Setting** (`/setting/*`)
    - `general`, `account`, `account-security`, `kanban`, `notifications`, `integrations`, `security`
 
@@ -38,4 +38,6 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 - [Panduan Autentikasi & RBAC (`db_sdnprojectmanagement`)](AUTH_AND_RBAC_GUIDE.md)
 - [SQL DDL Autentikasi & RBAC (`db_sdnprojectmanagement`)](../database/sql/db_sdnprojectmanagement_auth_rbac_ddl.sql)
 - [SQL DDL Service & Model Audit Logs (`db_sdnprojectmanagement`)](../database/sql/db_sdnprojectmanagement_logging_ddl.sql)
+- [SQL DDL Master App & Relasi `module.app_id`](../database/sql/db_sdnprojectmanagement_app_ddl.sql)
+- [SQL Query Pengecekan Hierarki RBAC User](../database/sql/db_sdnprojectmanagement_check_user_rbac_hierarchy.sql)
 - [Catatan Tanya-Jawab: Late Static Binding (`static::class`) di Service Pipeline](notes/catatan_late_static_binding_service_pipeline.txt)

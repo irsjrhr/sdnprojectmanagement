@@ -24,7 +24,7 @@ Seluruh operasi bisnis — baik mutasi data (`store`, `update`, `destroy`, `stor
 
 ## 2. Standar Controller (0-Query HTTP Interface)
 - Controller bertindak **murni sebagai HTTP Interface / Orchestrator**:
-  - Validasi HTTP request (`$request->validate(...)`), manajemen session/redirect/JSON response, dan rendering Blade view.
+  - Validasi HTTP request (`$request->validate(...)`), manajemen session/redirect/JSON response (gunakan `$this->crudResponse($request, $res, $redirectRoute, $fallbackError)` dari `Controller` dasar agar mendukung AJAX `JsonResponse` maupun redirect standar), dan rendering Blade view.
   - **DILARANG** menulis query Eloquent/DB atau logika bisnis (`Cache`, `Mail`, `Hash`) langsung di Controller.
 - **Pemisahan Section**: Pisahkan method FE dan BE menggunakan blok komentar:
   - `// SECTION: VIEW / CLIENT FE (...)`

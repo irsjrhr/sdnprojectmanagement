@@ -8,6 +8,7 @@
             <thead class="table-light">
                 <tr class="fs-8 text-uppercase text-muted">
                     <th class="ps-4">Module Name</th>
+                    <th>App</th>
                     <th>Slug</th>
                     <th>Description</th>
                     <th>Permissions</th>
@@ -20,6 +21,13 @@
                         <td class="ps-4 fw-bold text-dark">
                             <i class="fa-solid fa-cube text-info me-2"></i>{{ $mod->name }}
                         </td>
+                        <td>
+                            @if ($mod->app)
+                                <span class="badge bg-primary-subtle text-primary">{{ $mod->app->name }}</span>
+                            @else
+                                <span class="text-muted fs-8">-</span>
+                            @endif
+                        </td>
                         <td><code>{{ $mod->slug }}</code></td>
                         <td class="text-secondary">{{ $mod->description ?? '-' }}</td>
                         <td><span class="badge bg-info-subtle text-info">{{ $mod->permissions_count }} Permissions</span></td>
@@ -28,6 +36,7 @@
                                 type="button"
                                 class="btn btn-sm btn-light border btn-edit-module"
                                 data-id="{{ $mod->id }}"
+                                data-app-id="{{ $mod->app_id ?? '' }}"
                                 data-name="{{ $mod->name }}"
                                 data-slug="{{ $mod->slug }}"
                                 data-description="{{ $mod->description ?? '' }}"
@@ -37,7 +46,7 @@
                             >
                                 <i class="fa-solid fa-pen"></i>
                             </button>
-                            <form method="POST" action="{{ route('master.permission-module.destroy', $mod) }}" class="d-inline" onsubmit="return confirm('Hapus module {{ $mod->name }}?')">
+                            <form method="POST" action="{{ route('master.module.destroy', $mod) }}" class="d-inline form-delete-async" data-confirm="Hapus module {{ $mod->name }}?">
                                 @csrf
                                 @method('DELETE')
                                 <button type="submit" class="btn btn-sm btn-light text-danger border" title="Hapus Module">
@@ -48,7 +57,7 @@
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="5" class="text-center text-muted py-4">Tidak ada data module yang sesuai filter.</td>
+                        <td colspan="6" class="text-center text-muted py-4">Tidak ada data module yang sesuai filter.</td>
                     </tr>
                 @endforelse
             </tbody>

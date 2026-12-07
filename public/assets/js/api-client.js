@@ -246,6 +246,75 @@ window.APP_API_CONFIG = Object.assign({
                 container: container,
                 showToast: false
             }, options));
+        },
+
+        /**
+         * Mengikat form Tambah, Edit (modal), dan Hapus (.form-delete-async) agar seluruh operasi CRUD berjalan via AJAX.
+         */
+        bindCrud: function (config = {}) {
+            const self = this;
+            const onReload = typeof config.onReload === 'function' ? config.onReload : function () {};
+
+            function hideParentModal($form) {
+                const $modal = $form.closest('.modal');
+                if ($modal.length && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+                    bootstrap.Modal.getOrCreateInstance($modal[0]).hide();
+                }
+            }
+
+            if (config.addForm) {
+                $(document).on('submit', config.addForm, function (e) {
+                    e.preventDefault();
+                    const $form = $(this);
+                    const $btn = $form.find('button[type="submit"]').first();
+                    self.post($form.attr('action'), $form.serialize(), {
+                        button: $btn,
+                        loadingText: 'Menyimpan...',
+                        errorMessage: config.addErrorMessage || 'Gagal menambah data.',
+                        onSuccess: function () {
+                            hideParentModal($form);
+                            $form[0].reset();
+                            onReload();
+                        }
+                    });
+                });
+            }
+
+            if (config.editForm) {
+                $(document).on('submit', config.editForm, function (e) {
+                    e.preventDefault();
+                    const $form = $(this);
+                    const $btn = $form.find('button[type="submit"]').first();
+                    self.put($form.attr('action'), $form.serialize(), {
+                        button: $btn,
+                        loadingText: 'Menyimpan...',
+                        errorMessage: config.editErrorMessage || 'Gagal memperbarui data.',
+                        onSuccess: function () {
+                            hideParentModal($form);
+                            onReload();
+                        }
+                    });
+                });
+            }
+
+            const deleteSelector = config.deleteForm || '.form-delete-async';
+            $(document).on('submit', deleteSelector, function (e) {
+                e.preventDefault();
+                const $form = $(this);
+                const confirmMsg = $form.data('confirm') || 'Yakin ingin menghapus data ini?';
+                if (!window.confirm(confirmMsg)) {
+                    return;
+                }
+                const $btn = $form.find('button[type="submit"]').first();
+                self.delete($form.attr('action'), $form.serialize(), {
+                    button: $btn,
+                    loadingText: '',
+                    errorMessage: config.deleteErrorMessage || 'Gagal menghapus data.',
+                    onSuccess: function () {
+                        onReload();
+                    }
+                });
+            });
         }
     };
 

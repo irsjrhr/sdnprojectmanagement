@@ -12,7 +12,8 @@ erDiagram
     permissions ||--o{ model_has_permissions : "diberikan ke"
     roles ||--o{ role_has_permissions : "memiliki"
     permissions ||--o{ role_has_permissions : "dipetakan ke"
-    permission_module ||--o{ permissions : "mengelompokkan (module_id)"
+    app ||--o{ module : "memiliki (app_id)"
+    module ||--o{ permissions : "mengelompokkan (module_id)"
 
     users ||--o{ projects : "memimpin (owner_id)"
     projects ||--o{ project_members : "beranggotakan"
@@ -53,8 +54,19 @@ erDiagram
         nvarchar guard_name
     }
 
-    permission_module {
+    app {
         bigint id PK
+        nvarchar name UK
+        nvarchar slug UK
+        nvarchar description
+        bit is_active
+        datetime2 created_at
+        datetime2 updated_at
+    }
+
+    module {
+        bigint id PK
+        bigint app_id FK
         nvarchar name UK
         nvarchar slug UK
         nvarchar description

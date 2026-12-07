@@ -45,7 +45,7 @@ class RoleController extends Controller
     /**
      * Memvalidasi input dan menyimpan data role baru melalui RoleFacade.
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:db_sdnprojectmanagement.roles,name',
@@ -54,15 +54,13 @@ class RoleController extends Controller
 
         $res = RoleFacade::execute('store', $validated);
 
-        return ($res['success'] ?? false)
-            ? redirect()->route('master.role')->with('success', $res['message'])
-            : back()->withInput()->with('error', $res['message'] ?? 'Gagal menambah role.');
+        return $this->crudResponse($request, $res, 'master.role', 'Gagal menambah role.');
     }
 
     /**
      * Memvalidasi input dan memperbarui nama role yang dipilih melalui RoleFacade.
      */
-    public function update(Request $request, Role $role): RedirectResponse
+    public function update(Request $request, Role $role): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255|unique:db_sdnprojectmanagement.roles,name,'.$role->id,
@@ -71,21 +69,17 @@ class RoleController extends Controller
         $validated['role_id'] = $role->id;
         $res = RoleFacade::execute('update', $validated);
 
-        return ($res['success'] ?? false)
-            ? redirect()->route('master.role')->with('success', $res['message'])
-            : back()->withInput()->with('error', $res['message'] ?? 'Gagal memperbarui role.');
+        return $this->crudResponse($request, $res, 'master.role', 'Gagal memperbarui role.');
     }
 
     /**
      * Menghapus data role yang dipilih melalui RoleFacade.
      */
-    public function destroy(Role $role): RedirectResponse
+    public function destroy(Request $request, Role $role): RedirectResponse|JsonResponse
     {
         $res = RoleFacade::execute('destroy', ['role_id' => $role->id]);
 
-        return ($res['success'] ?? false)
-            ? redirect()->route('master.role')->with('success', $res['message'])
-            : back()->with('error', $res['message'] ?? 'Gagal menghapus role.');
+        return $this->crudResponse($request, $res, 'master.role', 'Gagal menghapus role.');
     }
 
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
