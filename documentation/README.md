@@ -1,6 +1,6 @@
 # Dokumentasi SDN Project Management
 
-Aplikasi manajemen proyek internal SDN berbasis Laravel 12 dengan arsitektur modular per menu serta autentikasi dan autorisasi terpusat ke `identity_db`.
+Aplikasi manajemen proyek internal SDN berbasis Laravel 12 dengan arsitektur modular per menu, database utama **`db_sdnprojectmanagement`**, serta autentikasi LDAP `@sdn.id`/lokal dan RBAC Spatie.
 
 ## Daftar Modul & Menu
 1. **Workspace** (`/workspace/*`)
@@ -13,6 +13,11 @@ Aplikasi manajemen proyek internal SDN berbasis Laravel 12 dengan arsitektur mod
 4. **Setting** (`/setting/*`)
    - `general`, `account`, `account-security`, `kanban`, `notifications`, `integrations`, `security`
 
-## Dokumentasi Terkait
+## Indeks Dokumentasi
+- [Business Requirements Document (BRD)](BRD.md)
+- [Functional Specification Document (FSD)](FSD.md)
+- [Entity Relationship Diagram (ERD)](ERD.md)
+- [Flowchart Sistem](FLOWCHART.md)
+- [Implementation Plan](IMPLEMENTATION_PLAN.md)
 - [Panduan Autentikasi & RBAC (`db_sdnprojectmanagement`)](AUTH_AND_RBAC_GUIDE.md)
-- [SQL DDL Autentikasi & RBAC (`db_sdnprojectmanagement`)](sql/db_sdnprojectmanagement_auth_rbac_ddl.sql)
+- [SQL DDL Autentikasi & RBAC (`db_sdnprojectmanagement`)](../database/sql/db_sdnprojectmanagement_auth_rbac_ddl.sql)

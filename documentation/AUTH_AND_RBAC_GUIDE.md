@@ -17,7 +17,7 @@ Semua proses autentikasi (`config/auth.php` -> `App\Models\User`) dan autorisasi
   - `model_has_permissions`
   - `model_has_roles`
   - `role_has_permissions`
-- Skrip SQL Server DDL tersedia di [db_sdnprojectmanagement_auth_rbac_ddl.sql](sql/db_sdnprojectmanagement_auth_rbac_ddl.sql).
+- Skrip SQL Server DDL tersedia di [db_sdnprojectmanagement_auth_rbac_ddl.sql](../database/sql/db_sdnprojectmanagement_auth_rbac_ddl.sql).
 
 ## 3. Alur Login & Logout
 - **Login Page** (`GET /login`): Menampilkan template **2-Column Split Curtain** (`resources/views/auth/login.blade.php`).

@@ -13,9 +13,7 @@ Setiap modul memiliki folder controller dan folder view tersendiri, dengan **1 c
 
 ## 3. Database & Larangan Migrasi Sepihak
 - **DILARANG** menjalankan `php artisan migrate`, `migrate:fresh`, `db:seed`, atau operasi perubahan skema database secara otomatis tanpa instruksi eksplisit dari user.
-- Aplikasi menggunakan koneksi di `config/database.php`:
-  - `sqlsrv` (`DB_DATABASE`, schema `DB_SCHEMA`) sebagai database utama aplikasi.
-  - `db_sdnprojectmanagement` (`AUTH_DB_DATABASE`, default `db_sdnprojectmanagement`) khusus untuk tabel autentikasi (`users`) dan autorisasi (`roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions`).
+- Database utama aplikasi adalah **`db_sdnprojectmanagement`** (koneksi `db_sdnprojectmanagement` pada `config/database.php`) yang digunakan baik untuk tabel bisnis aplikasi maupun tabel autentikasi (`users`) dan autorisasi (`roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions`).
 
 ## 4. Template UI & Frontend
 - Halaman login wajib menggunakan template **Enterprise 2-Column Split Curtain** bawaan `SDN_MockupProjectKanban` (`resources/views/auth/login.blade.php` + `public/assets/js/auth.js` + `public/assets/css/styles.css`).

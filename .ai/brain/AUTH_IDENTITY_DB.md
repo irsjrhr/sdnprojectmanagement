@@ -12,7 +12,7 @@
 - `resources/views/auth/{login,forgot-password,otp,reset-password}.blade.php` & `public/assets/js/auth.js` -> 2-Column Split Curtain Auth UI
 
 ## Notes
-- Jangan menjalankan `php artisan migrate` untuk tabel Spatie atau `users` tanpa instruksi eksplisit; gunakan DDL di `documentation/sql/db_sdnprojectmanagement_auth_rbac_ddl.sql` pada database `db_sdnprojectmanagement`.
+- Jangan menjalankan `php artisan migrate` untuk tabel Spatie atau `users` tanpa instruksi eksplisit; gunakan DDL di `database/sql/db_sdnprojectmanagement_auth_rbac_ddl.sql` pada database `db_sdnprojectmanagement`.
 - `SESSION_DRIVER=file` dan `CACHE_STORE=file` digunakan agar sesi login dan penyimpanan hash OTP tidak membutuhkan tabel tambahan di database aplikasi.
 - Pada `ForgotPasswordController::checked_verifyOTP()`, syntax kode bypass OTP yang dipasang user harus tetap dipertahankan.
 - Pada `.env`, pastikan `DB_CONNECTION=sqlsrv` tidak tertimpa oleh nilai lama jika melakukan konfigurasi ulang.
