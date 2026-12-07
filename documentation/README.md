@@ -9,11 +9,26 @@ Aplikasi manajemen proyek internal SDN berbasis Laravel 12 dengan arsitektur mod
 2. **Monitoring** (`/monitoring/*`)
    - `dashboard`, `servers`, `traffic`, `database`, `domains`
 3. **Master** (`/master/*`)
-   - `dashboard`, `role`, `permission`, `users`
+   - `dashboard` (Chart.js Analytics Dashboard), `role`, `permission`, `permission-module`, `users`
+   - Pemisahan route di `routes/web.php`:
+     - `[FE]` View Halaman & Partial Async (`/master/{menu}`, `/master/{menu}/async`)
+     - `[BE - SERVICE]` Mutasi Data (`/master/api-data/{menu}...`)
 4. **Setting** (`/setting/*`)
    - `general`, `account`, `account-security`, `kanban`, `notifications`, `integrations`, `security`
 
+## Blueprint Standar Fitur Baru
+Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib mengikuti standar berikut:
+1. **Model & Observer**: Model + `{Model}Observer` (didaftarkan di `AppServiceProvider::boot()`), `Auditable::recordModelAudit()` (`log_models`), dan `validateDeleteSoft()`.
+2. **3-Tier Services Pipeline**: `{Name}Facade::execute($method, $payload = [], $async = false, $recordLog = true)` -> `ProcessSync`/`ProcessAsync` -> `{Name}Service` (0-parameter).
+   - Operasi read-only memakai prefix **`get_*`** dengan `recordLog: false`.
+   - Operasi mutasi memakai default `recordLog: true` dan tercatat di `log_services.payload`.
+3. **Controller (0-Query HTTP Interface)**: Bebas query Eloquent langsung, terpisah antara `SECTION: VIEW / CLIENT FE` dan `SECTION: SERVICE / SERVER BE`, serta memiliki komentar fungsional PHPDoc pada setiap method.
+4. **View Async & FE JS**: Shell `index.blade.php` + partial `index_async.blade.php` via `AppApi.loadHtml(...)`, dengan action form edit mengarah ke prefix `api-data`.
+
 ## Indeks Dokumentasi
+- [Aturan Services Pipeline, Controller & Observer](../.agents/rules/services_pipeline.md)
+- [Architecture Patterns](../.ai/brain/ARCHITECTURE_PATTERNS.md)
+- [Pattern View Async & Dashboard Grafik](../.ai/brain/ASYNC_VIEW_PATTERN.md)
 - [Business Requirements Document (BRD)](BRD.md)
 - [Functional Specification Document (FSD)](FSD.md)
 - [Entity Relationship Diagram (ERD)](ERD.md)
@@ -23,3 +38,4 @@ Aplikasi manajemen proyek internal SDN berbasis Laravel 12 dengan arsitektur mod
 - [Panduan Autentikasi & RBAC (`db_sdnprojectmanagement`)](AUTH_AND_RBAC_GUIDE.md)
 - [SQL DDL Autentikasi & RBAC (`db_sdnprojectmanagement`)](../database/sql/db_sdnprojectmanagement_auth_rbac_ddl.sql)
 - [SQL DDL Service & Model Audit Logs (`db_sdnprojectmanagement`)](../database/sql/db_sdnprojectmanagement_logging_ddl.sql)
+- [Catatan Tanya-Jawab: Late Static Binding (`static::class`) di Service Pipeline](notes/catatan_late_static_binding_service_pipeline.txt)

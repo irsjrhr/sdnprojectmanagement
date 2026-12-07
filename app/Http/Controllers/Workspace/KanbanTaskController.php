@@ -8,6 +8,9 @@ use Illuminate\View\View;
 
 class KanbanTaskController extends Controller
 {
+    /**
+     * Menampilkan halaman papan Kanban tugas berdasarkan proyek yang dipilih.
+     */
     public function index(Request $request): View
     {
         return view('workspace.kanban-task.index', [

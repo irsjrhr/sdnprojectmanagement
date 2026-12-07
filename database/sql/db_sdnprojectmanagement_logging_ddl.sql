@@ -22,7 +22,7 @@ BEGIN
         pipeline_stage              NVARCHAR(50) NULL,              -- BUSINESS_PIPELINE
         service_name                NVARCHAR(150) NOT NULL,
         method_active               NVARCHAR(100) NOT NULL,
-        dto_class                   NVARCHAR(255) NULL,
+        payload                     NVARCHAR(MAX) NULL,             -- JSON payload yang dikirim ke service
         queue_job_id                NVARCHAR(100) NULL,
         endpoint_url                NVARCHAR(500) NULL,
         http_method                 NVARCHAR(15) NULL,

@@ -165,23 +165,6 @@
 @push('scripts')
 <script>
 $(document).ready(function () {
-    let debounceTimer = null;
-
-    function showAsyncLoading() {
-        const $container = $('#asyncTableContainer');
-        $container.addClass('position-relative');
-        if (!$container.find('.async-loading-overlay').length) {
-            $container.append(
-                '<div class="async-loading-overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center rounded-4" style="background: rgba(255,255,255,0.7); backdrop-filter: blur(1px); z-index: 10;">' +
-                    '<div class="bg-white border shadow-sm rounded-3 px-3 py-2 d-flex align-items-center gap-2 fs-7 fw-semibold text-primary">' +
-                        '<span class="spinner-border spinner-border-sm" role="status"></span>' +
-                        '<span>Memuat data...</span>' +
-                    '</div>' +
-                '</div>'
-            );
-        }
-    }
-
     function loadUsersAsync(pageUrl) {
         const url = pageUrl || "{{ route('master.users.async') }}";
         const params = pageUrl ? {} : {
@@ -190,18 +173,8 @@ $(document).ready(function () {
             per_page: $('#filterPerPage').val() || 10
         };
 
-        showAsyncLoading();
-
-        $.ajax({
-            url: url,
-            method: 'GET',
-            data: params,
-            success: function (html) {
-                $('#asyncTableContainer').html(html);
-            },
-            error: function () {
-                $('#asyncTableContainer').html('<div class="alert alert-danger fs-7 rounded-3">Gagal memuat data user.</div>');
-            }
+        AppApi.loadHtml(url, params, '#asyncTableContainer', {
+            errorMessage: 'Gagal memuat data user.'
         });
     }
 
@@ -231,7 +204,7 @@ $(document).ready(function () {
     });
 
     $(document).on('click', '.btn-edit-user', function () {
-        $('#editUserForm').attr('action', "{{ url('master/users') }}/" + $(this).data('id'));
+        $('#editUserForm').attr('action', "{{ url('master/api-data/users') }}/" + $(this).data('id'));
         $('#editUserName').val($(this).data('name'));
         $('#editUserUsername').val($(this).data('username'));
         $('#editUserEmail').val($(this).data('email'));

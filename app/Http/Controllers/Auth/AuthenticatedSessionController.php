@@ -11,6 +11,10 @@ use Illuminate\Http\Response;
 
 class AuthenticatedSessionController extends Controller
 {
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: VIEW / CLIENT FE (Rendering Halaman Login)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
     /**
      * Menampilkan halaman form login dengan header anti-cache agar token CSRF selalu valid.
      */
@@ -23,6 +27,10 @@ class AuthenticatedSessionController extends Controller
             ->header('Pragma', 'no-cache')
             ->header('Expires', 'Sun, 02 Jan 1990 00:00:00 GMT');
     }
+
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: SERVICE / SERVER BE (Autentikasi & Logout via AuthFacade)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     /**
      * Menerima HTTP request login dan mendelegasikan prosesnya ke AuthFacade (3-Tier Services Pipeline).

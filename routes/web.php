@@ -75,42 +75,67 @@ Route::middleware('auth')->group(function () {
     Route::prefix('master')->name('master.')->group(function () {
         Route::get('/', fn () => redirect()->route('master.dashboard'))->name('index');
 
+        // --- Module: Dashboard Master ---
         Route::middleware('role_or_permission:super admin|master.dashboard.view')->group(function () {
+            // [FE] View Halaman & Partial Async
             Route::get('/dashboard', [MasterDashboardController::class, 'index'])->name('dashboard');
             Route::get('/dashboard/async', [MasterDashboardController::class, 'indexAsync'])->name('dashboard.async');
         });
 
+        // --- Module: Role & Role Permission ---
         Route::middleware('role_or_permission:super admin|master.role.manage')->group(function () {
+            // [FE] View Halaman & Partial Async
             Route::get('/role', [RoleController::class, 'index'])->name('role');
             Route::get('/role/async', [RoleController::class, 'indexAsync'])->name('role.async');
-            Route::post('/role', [RoleController::class, 'store'])->name('role.store');
-            Route::put('/role/{role}', [RoleController::class, 'update'])->name('role.update');
-            Route::delete('/role/{role}', [RoleController::class, 'destroy'])->name('role.destroy');
             Route::get('/role/{id}/createrolepermission', [RoleController::class, 'createRolePermission'])->name('role.createrolepermission');
-            Route::post('/role/{id}/storerolepermission', [RoleController::class, 'storeRolePermission'])->name('role.storerolepermission');
-            Route::post('/role/{id}/storegrouprolepermission', [RoleController::class, 'storeGroupRolePermission'])->name('role.storegrouprolepermission');
+
+            // [BE - SERVICE] Mutasi Data (Prefix URL: /master/api-data/...)
+            Route::prefix('api-data')->group(function () {
+                Route::post('/role', [RoleController::class, 'store'])->name('role.store');
+                Route::put('/role/{role}', [RoleController::class, 'update'])->name('role.update');
+                Route::delete('/role/{role}', [RoleController::class, 'destroy'])->name('role.destroy');
+                Route::post('/role/{id}/storerolepermission', [RoleController::class, 'storeRolePermission'])->name('role.storerolepermission');
+                Route::post('/role/{id}/storegrouprolepermission', [RoleController::class, 'storeGroupRolePermission'])->name('role.storegrouprolepermission');
+            });
         });
 
+        // --- Module: Permission & Permission Module ---
         Route::middleware('role_or_permission:super admin|master.permission.manage')->group(function () {
+            // [FE] View Halaman & Partial Async Permission
             Route::get('/permission', [PermissionController::class, 'index'])->name('permission');
             Route::get('/permission/async', [PermissionController::class, 'indexAsync'])->name('permission.async');
-            Route::post('/permission', [PermissionController::class, 'store'])->name('permission.store');
-            Route::put('/permission/{permission}', [PermissionController::class, 'update'])->name('permission.update');
-            Route::delete('/permission/{permission}', [PermissionController::class, 'destroy'])->name('permission.destroy');
 
+            // [BE - SERVICE] Mutasi Data Permission (Prefix URL: /master/api-data/...)
+            Route::prefix('api-data')->group(function () {
+                Route::post('/permission', [PermissionController::class, 'store'])->name('permission.store');
+                Route::put('/permission/{permission}', [PermissionController::class, 'update'])->name('permission.update');
+                Route::delete('/permission/{permission}', [PermissionController::class, 'destroy'])->name('permission.destroy');
+            });
+
+            // [FE] View Halaman & Partial Async Permission Module
             Route::get('/permission-module', [PermissionModuleController::class, 'index'])->name('permission-module');
             Route::get('/permission-module/async', [PermissionModuleController::class, 'indexAsync'])->name('permission-module.async');
-            Route::post('/permission-module', [PermissionModuleController::class, 'store'])->name('permission-module.store');
-            Route::put('/permission-module/{permissionModule}', [PermissionModuleController::class, 'update'])->name('permission-module.update');
-            Route::delete('/permission-module/{permissionModule}', [PermissionModuleController::class, 'destroy'])->name('permission-module.destroy');
+
+            // [BE - SERVICE] Mutasi Data Permission Module (Prefix URL: /master/api-data/...)
+            Route::prefix('api-data')->group(function () {
+                Route::post('/permission-module', [PermissionModuleController::class, 'store'])->name('permission-module.store');
+                Route::put('/permission-module/{permissionModule}', [PermissionModuleController::class, 'update'])->name('permission-module.update');
+                Route::delete('/permission-module/{permissionModule}', [PermissionModuleController::class, 'destroy'])->name('permission-module.destroy');
+            });
         });
 
+        // --- Module: Users ---
         Route::middleware('role_or_permission:super admin|master.users.manage')->group(function () {
+            // [FE] View Halaman & Partial Async
             Route::get('/users', [UsersController::class, 'index'])->name('users');
             Route::get('/users/async', [UsersController::class, 'indexAsync'])->name('users.async');
-            Route::post('/users', [UsersController::class, 'store'])->name('users.store');
-            Route::put('/users/{user}', [UsersController::class, 'update'])->name('users.update');
-            Route::delete('/users/{user}', [UsersController::class, 'destroy'])->name('users.destroy');
+
+            // [BE - SERVICE] Mutasi Data (Prefix URL: /master/api-data/...)
+            Route::prefix('api-data')->group(function () {
+                Route::post('/users', [UsersController::class, 'store'])->name('users.store');
+                Route::put('/users/{user}', [UsersController::class, 'update'])->name('users.update');
+                Route::delete('/users/{user}', [UsersController::class, 'destroy'])->name('users.destroy');
+            });
         });
     });
 

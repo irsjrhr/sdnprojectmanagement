@@ -3,70 +3,52 @@
 namespace App\Http\Controllers\Master;
 
 use App\Http\Controllers\Controller;
-use App\Models\Permission;
-use App\Models\Role;
-use App\Models\User;
+use App\Services\MasterServices\FaceCade\DashboardFacade;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
 {
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: VIEW / CLIENT FE (Rendering Shell & Partial HTML Async)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+    /**
+     * Menampilkan halaman utama Dashboard Master beserta daftar role untuk filter grafik.
+     */
     public function index(): View
     {
-        $roles = collect();
-
-        try {
-            $roles = Role::orderBy('name')->get();
-        } catch (\Throwable $e) {
-            // Ditangani oleh async endpoint
-        }
+        $res = DashboardFacade::execute('get_filters', recordLog: false);
+        $roles = $res['data']['roles'] ?? collect();
 
         return view('master.dashboard.index', compact('roles'));
     }
+
+    /**
+     * Memuat partial HTML statistik KPI dan dataset grafik Master Data secara asynchronous.
+     */
     public function indexAsync(Request $request): View
     {
-        $search = trim((string) $request->query('search', ''));
-        $roleFilter = trim((string) $request->query('role', ''));
+        $res = DashboardFacade::execute('get_data', $request->only(['role']), recordLog: false);
+        $data = $res['data'] ?? [];
+        $dbError = ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data dashboard.');
 
-        $totalUsers = 0;
-        $totalRoles = 0;
-        $totalPermissions = 0;
-        $recentUsers = collect();
-        $roles = collect();
-        $dbError = null;
-
-        try {
-            $totalUsers = User::count();
-            $totalRoles = Role::count();
-            $totalPermissions = Permission::count();
-
-            $usersQuery = User::with('roles')->latest('id');
-
-            if ($search !== '') {
-                $usersQuery->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('username', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
-                });
-            }
-
-            if ($roleFilter !== '') {
-                $usersQuery->whereHas('roles', fn($q) => $q->where('name', $roleFilter));
-            }
-
-            $recentUsers = $usersQuery->take(8)->get();
-            $roles = Role::withCount('users')->orderBy('name')->get();
-        } catch (\Throwable $e) {
-            $dbError = 'Koneksi ke database db_sdnprojectmanagement belum tersedia: ' . $e->getMessage();
-        }
-
-        return view('master.dashboard.index_async', compact(
-            'totalUsers',
-            'totalRoles',
-            'totalPermissions',
-            'recentUsers',
-            'roles',
-            'dbError'
-        ));
+        return view('master.dashboard.index_async', [
+            'kpis' => $data['kpis'] ?? [
+                'totalUsers' => 0,
+                'activeUsers' => 0,
+                'trashedUsers' => 0,
+                'totalRoles' => 0,
+                'totalPermissions' => 0,
+                'totalModules' => 0,
+            ],
+            'charts' => $data['charts'] ?? [
+                'usersPerRole' => ['labels' => [], 'counts' => []],
+                'userComposition' => ['labels' => [], 'counts' => []],
+                'permissionsPerModule' => ['labels' => [], 'counts' => []],
+                'permissionsPerRole' => ['labels' => [], 'counts' => []],
+            ],
+            'dbError' => $dbError,
+        ]);
     }
 }

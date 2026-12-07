@@ -12,6 +12,30 @@ use Illuminate\Support\Str;
 class PermissionModuleService extends BaseBusinessService
 {
     /**
+     * Mengambil daftar permission module terpaginasi dengan filter pencarian.
+     */
+    public function get_data(): array
+    {
+        $search = trim((string) $this->getPayloadValue('search', ''));
+        $perPage = (int) $this->getPayloadValue('per_page', 10);
+        $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
+
+        $query = PermissionModule::withCount('permissions')->orderBy('name');
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('slug', 'like', "%{$search}%")
+                    ->orWhere('description', 'like', "%{$search}%");
+            });
+        }
+
+        return ResponseContract::success_ok('Data permission module dimuat.', [
+            'modules' => $query->paginate($perPage)->withQueryString(),
+        ]);
+    }
+
+    /**
      * @DTO Payload Requirements:
      * - name (string)
      * - slug (?string)

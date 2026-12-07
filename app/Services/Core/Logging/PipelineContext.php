@@ -14,6 +14,9 @@ class PipelineContext
 {
     private static ?string $transactionId = null;
 
+    /**
+     * Memulai konteks transaksi baru dengan UUID yang diberikan atau men-generate UUID baru.
+     */
     public static function start(?string $transactionId = null): string
     {
         self::$transactionId = $transactionId ?: (string) Str::uuid();
@@ -21,6 +24,9 @@ class PipelineContext
         return self::$transactionId;
     }
 
+    /**
+     * Mengambil transaction_id aktif saat ini (otomatis membuat UUID baru jika belum diinisialisasi).
+     */
     public static function getTransactionId(): string
     {
         if (self::$transactionId === null) {
@@ -30,6 +36,9 @@ class PipelineContext
         return self::$transactionId;
     }
 
+    /**
+     * Membersihkan transaction_id setelah siklus eksekusi pipeline selesai.
+     */
     public static function clear(): void
     {
         self::$transactionId = null;

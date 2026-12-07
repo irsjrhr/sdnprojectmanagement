@@ -10,27 +10,23 @@
 <section class="project-header p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
     <div class="project-title-area d-flex align-items-center gap-3">
         <div class="project-icon-badge rounded-3 d-flex align-items-center justify-content-center text-white bg-dark">
-            <i class="fa-regular fa-compass fs-4"></i>
+            <i class="fa-solid fa-chart-pie fs-4"></i>
         </div>
         <div>
             <h1 class="project-title h3 fw-extrabold mb-0">Master Administration</h1>
-            <span class="text-muted fs-7">Control access rights, system roles, and user directory (db_sdnprojectmanagement)</span>
+            <span class="text-muted fs-7">Analitik &amp; visualisasi master data RBAC (db_sdnprojectmanagement)</span>
         </div>
     </div>
 
     <form id="filterForm" class="d-flex flex-wrap align-items-center gap-2">
-        <div class="input-group" style="width: 220px;">
-            <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted fs-8"></i></span>
-            <input type="text" class="form-control fs-7" id="filterSearch" placeholder="Cari recent user...">
-        </div>
-        <select class="form-select fs-7" id="filterRole" style="width: 170px;">
+        <select class="form-select fs-7" id="filterRole" style="width: 210px;">
             <option value="">Semua Role</option>
             @foreach ($roles as $r)
                 <option value="{{ $r->name }}">{{ $r->name }}</option>
             @endforeach
         </select>
-        <button type="submit" class="btn btn-primary fs-7 fw-semibold" title="Terapkan Filter">
-            <i class="fa-solid fa-magnifying-glass me-1"></i> Cari
+        <button type="submit" class="btn btn-primary fs-7 fw-semibold" title="Terapkan Filter Grafik">
+            <i class="fa-solid fa-filter me-1"></i> Filter
         </button>
         <button type="button" class="btn btn-light border fs-7" id="btnResetFilter" title="Reset Filter">
             <i class="fa-solid fa-rotate-left"></i>
@@ -41,47 +37,188 @@
 <div class="view-wrapper flex-grow-1 p-4" id="asyncContainer">
     <div class="text-center py-5 text-muted">
         <div class="spinner-border text-primary mb-2" role="status"></div>
-        <div class="fs-7">Memuat data dashboard...</div>
+        <div class="fs-7">Memuat grafik master data...</div>
     </div>
 </div>
 
 @push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
 $(document).ready(function () {
-    let debounceTimer = null;
+    const chartInstances = {};
 
-    function showAsyncLoading() {
-        const $container = $('#asyncContainer');
-        $container.addClass('position-relative');
-        if (!$container.find('.async-loading-overlay').length) {
-            $container.append(
-                '<div class="async-loading-overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center rounded-4" style="background: rgba(255,255,255,0.7); backdrop-filter: blur(1px); z-index: 10;">' +
-                    '<div class="bg-white border shadow-sm rounded-3 px-3 py-2 d-flex align-items-center gap-2 fs-7 fw-semibold text-primary">' +
-                        '<span class="spinner-border spinner-border-sm" role="status"></span>' +
-                        '<span>Memuat data...</span>' +
-                    '</div>' +
-                '</div>'
-            );
+    function destroyCharts() {
+        Object.keys(chartInstances).forEach(function (key) {
+            if (chartInstances[key]) {
+                chartInstances[key].destroy();
+                delete chartInstances[key];
+            }
+        });
+    }
+
+    function buildPalette(count) {
+        const base = [
+            '#4f46e5', '#0ea5e9', '#10b981', '#f59e0b',
+            '#ef4444', '#8b5cf6', '#ec4899', '#14b8a6',
+            '#6366f1', '#f97316'
+        ];
+        const colors = [];
+        for (let i = 0; i < count; i++) {
+            colors.push(base[i % base.length]);
+        }
+        return colors;
+    }
+
+    function renderMasterDashboardCharts() {
+        const dataEl = document.getElementById('masterDashboardChartData');
+        if (!dataEl || typeof Chart === 'undefined') {
+            return;
+        }
+
+        let payload = {};
+        try {
+            payload = JSON.parse(dataEl.textContent || '{}');
+        } catch (e) {
+            return;
+        }
+
+        destroyCharts();
+
+        // 1. Grafik Distribusi User per Role (Bar)
+        const usersRoleCtx = document.getElementById('chartUsersPerRole');
+        if (usersRoleCtx && payload.usersPerRole) {
+            chartInstances.usersPerRole = new Chart(usersRoleCtx, {
+                type: 'bar',
+                data: {
+                    labels: payload.usersPerRole.labels || [],
+                    datasets: [{
+                        label: 'Jumlah User',
+                        data: payload.usersPerRole.counts || [],
+                        backgroundColor: 'rgba(79, 70, 229, 0.85)',
+                        borderColor: '#4f46e5',
+                        borderWidth: 1,
+                        borderRadius: 8,
+                        maxBarThickness: 42
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { precision: 0 }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 2. Grafik Komposisi & Status Akun User (Doughnut)
+        const compCtx = document.getElementById('chartUserComposition');
+        if (compCtx && payload.userComposition) {
+            chartInstances.userComposition = new Chart(compCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: payload.userComposition.labels || [],
+                    datasets: [{
+                        data: payload.userComposition.counts || [],
+                        backgroundColor: ['#4f46e5', '#0ea5e9', '#94a3b8'],
+                        borderWidth: 2,
+                        borderColor: '#ffffff'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '64%',
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { boxWidth: 12, padding: 14, font: { size: 12 } }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 3. Grafik Distribusi Permission per Module (Horizontal Bar)
+        const permModuleCtx = document.getElementById('chartPermissionsPerModule');
+        if (permModuleCtx && payload.permissionsPerModule) {
+            const labels = payload.permissionsPerModule.labels || [];
+            chartInstances.permissionsPerModule = new Chart(permModuleCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Jumlah Permission',
+                        data: payload.permissionsPerModule.counts || [],
+                        backgroundColor: buildPalette(labels.length),
+                        borderRadius: 6,
+                        maxBarThickness: 28
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            ticks: { precision: 0 }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 4. Grafik Cakupan Permission per Role (Bar)
+        const permRoleCtx = document.getElementById('chartPermissionsPerRole');
+        if (permRoleCtx && payload.permissionsPerRole) {
+            chartInstances.permissionsPerRole = new Chart(permRoleCtx, {
+                type: 'bar',
+                data: {
+                    labels: payload.permissionsPerRole.labels || [],
+                    datasets: [{
+                        label: 'Total Permission',
+                        data: payload.permissionsPerRole.counts || [],
+                        backgroundColor: 'rgba(16, 185, 129, 0.85)',
+                        borderColor: '#10b981',
+                        borderWidth: 1,
+                        borderRadius: 8,
+                        maxBarThickness: 42
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { precision: 0 }
+                        }
+                    }
+                }
+            });
         }
     }
 
     function loadDashboardAsync() {
-        const params = {
-            search: $('#filterSearch').val() || '',
+        AppApi.loadHtml("{{ route('master.dashboard.async') }}", {
             role: $('#filterRole').val() || ''
-        };
-
-        showAsyncLoading();
-
-        $.ajax({
-            url: "{{ route('master.dashboard.async') }}",
-            method: 'GET',
-            data: params,
-            success: function (html) {
-                $('#asyncContainer').html(html);
-            },
-            error: function () {
-                $('#asyncContainer').html('<div class="alert alert-danger fs-7 rounded-3">Gagal memuat data dashboard secara asynchronous.</div>');
+        }, '#asyncContainer', {
+            errorMessage: 'Gagal memuat data dashboard secara asynchronous.',
+            onSuccess: function () {
+                renderMasterDashboardCharts();
             }
         });
     }
@@ -91,8 +228,11 @@ $(document).ready(function () {
         loadDashboardAsync();
     });
 
+    $('#filterRole').on('change', function () {
+        loadDashboardAsync();
+    });
+
     $('#btnResetFilter').on('click', function () {
-        $('#filterSearch').val('');
         $('#filterRole').val('');
         loadDashboardAsync();
     });

@@ -7,6 +7,9 @@ use Illuminate\View\View;
 
 class DomainsController extends Controller
 {
+    /**
+     * Menampilkan halaman pemantauan domain dan sertifikat SSL.
+     */
     public function index(): View
     {
         return view('monitoring.domains.index');

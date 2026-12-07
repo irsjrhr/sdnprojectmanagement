@@ -29,9 +29,9 @@ Dokumen ini merinci rencana implementasi arsitektur **3-Tier Services Pipeline**
 2. **`App\Services\Core\Pattern\ResponseContract`**:
    - Standar output service (`success_ok()`, `created()`, `bad_request()`, `unauthorized()`, `too_many_requests()`, `not_found()`, `server_error()`).
 3. **`App\Services\Core\Pattern\BaseBusinessService`**:
-   - Properti `$DTO_payload`, helper `$this->payload()`, `$this->getPayloadValue()`, serta pencatatan otomatis ke `LogService` pada `BUSINESS_PIPELINE`.
+   - Properti `$payloadData` (`array`), helper `$this->payload()`, `$this->getPayloadValue()`, serta pencatatan otomatis ke `LogService` (`log_services.payload`) pada `BUSINESS_PIPELINE`.
 4. **`App\Services\Core\Process\{ProcessSync, ProcessAsync}`**:
-   - Resolve worker via `app($businessClass)`, injeksi `DTO_payload`, validasi method, dan catat `Log::info()` / `Log::error()` ke `laravel.log`.
+   - Resolve worker via `app($businessClass)`, injeksi array `$payloadData`, validasi method, dan catat `Log::info()` / `Log::error()` ke `laravel.log`.
 5. **`App\Services\Core\Pattern\InterfaceFaceCade`**:
    - Entrypoint `static::execute($method, $payload, $async = false)` yang menentukan worker via `getBusinessClass()`.
 

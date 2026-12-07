@@ -129,6 +129,13 @@
 
     <!-- Application Core Script -->
     <script src="{{ asset('assets/js/app.js') }}"></script>
+    <!-- Generic AJAX API Client & Debug Config -->
+    <script>
+        window.APP_API_CONFIG = {
+            debug: {{ config('app.debug') ? 'true' : 'false' }}
+        };
+    </script>
+    <script src="{{ asset('assets/js/api-client.js') }}"></script>
     <!-- Splash Screen Curtain Animation Controller -->
     <script src="{{ asset('assets/js/splash_screen.js') }}"></script>
 

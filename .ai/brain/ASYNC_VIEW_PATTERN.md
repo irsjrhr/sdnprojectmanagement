@@ -1,56 +1,68 @@
-# Pattern Fitur View Async (Standar Modul Master)
+# Pattern Fitur View Async (Standar Modul Master & Fitur Baru)
 
-Pattern ini digunakan sebagai standar untuk seluruh fitur list/tabel asynchronous di **SDN Project Management** (mengacu pada implementasi di `Master\UsersController`, `RoleController`, `PermissionController`, `PermissionModuleController`, dan `DashboardController`).
+Pattern ini digunakan sebagai standar resmi untuk seluruh fitur list/tabel asynchronous dan dashboard analitik di **SDN Project Management** (mengacu pada implementasi di `Master\DashboardController`, `UsersController`, `RoleController`, `PermissionController`, dan `PermissionModuleController`).
 
 ---
 
 ## 1. Struktur File per Menu
-- **Controller**: `app/Http/Controllers/{Module}/{Menu}Controller.php` (`index()` + `indexAsync(Request $request)`)
+- **Facade**: `app/Services/{Domain}Services/FaceCade/{Menu}Facade.php`
+- **Business Service**: `app/Services/{Domain}Services/BusinessClass/{Menu}Service.php` (`get_filters()`, `get_data()`, `store()`, `update()`, `destroy()`)
+- **Controller**: `app/Http/Controllers/{Module}/{Menu}Controller.php` (0-Query HTTP Interface + PHPDoc di setiap method)
 - **View Shell**: `resources/views/{module}/{menu}/index.blade.php`
 - **View Async Partial**: `resources/views/{module}/{menu}/index_async.blade.php`
 
 ---
 
 ## 2. Pola Route (`routes/web.php`)
+Di dalam grup middleware modul, pisahkan **[FE]** dan **[BE - SERVICE]** secara berdekatan:
 ```php
-Route::get('/{menu}', [{Menu}Controller::class, 'index'])->name('{menu}');
-Route::get('/{menu}/async', [{Menu}Controller::class, 'indexAsync'])->name('{menu}.async');
+// --- Module: {Menu} ---
+Route::middleware('role_or_permission:super admin|{module}.{menu}.manage')->group(function () {
+    // [FE] View Halaman & Partial Async
+    Route::get('/{menu}', [{Menu}Controller::class, 'index'])->name('{menu}');
+    Route::get('/{menu}/async', [{Menu}Controller::class, 'indexAsync'])->name('{menu}.async');
+
+    // [BE - SERVICE] Mutasi Data (Prefix URL: /{module}/api-data/...)
+    Route::prefix('api-data')->group(function () {
+        Route::post('/{menu}', [{Menu}Controller::class, 'store'])->name('{menu}.store');
+        Route::put('/{menu}/{{param}}', [{Menu}Controller::class, 'update'])->name('{menu}.update');
+        Route::delete('/{menu}/{{param}}', [{Menu}Controller::class, 'destroy'])->name('{menu}.destroy');
+    });
+});
 ```
 
 ---
 
-## 3. Pola Controller (`index` & `indexAsync`)
+## 3. Pola Controller (`0-Query` via `Facade::execute`)
 ```php
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+// SECTION: VIEW / CLIENT FE (Rendering Shell & Partial HTML Async)
+// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+/**
+ * Menampilkan halaman utama {Menu} beserta data dropdown filter.
+ */
 public function index(): View
 {
-    // Hanya load data dropdown filter / modal (opsional)
+    $res = {Menu}Facade::execute('get_filters', recordLog: false);
+    // extract filter data...
     return view('{module}.{menu}.index');
 }
 
+/**
+ * Memuat partial HTML tabel daftar {Menu} secara asynchronous dengan filter & paginasi.
+ */
 public function indexAsync(Request $request): View
 {
-    $search = trim((string) $request->query('search', ''));
-    $perPage = (int) $request->query('per_page', 10);
-    $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
+    $res = {Menu}Facade::execute('get_data', $request->only(['search', 'per_page']), recordLog: false);
 
-    $items = collect();
-    $dbError = null;
-
-    try {
-        $query = Model::query()->orderBy('name');
-
-        if ($search !== '') {
-            $query->where('name', 'like', "%{$search}%");
-        }
-
-        $items = $query->paginate($perPage)->withQueryString();
-    } catch (\Throwable $e) {
-        $dbError = 'Gagal memuat data: ' . $e->getMessage();
-    }
-
-    return view('{module}.{menu}.index_async', compact('items', 'dbError'));
+    return view('{module}.{menu}.index_async', [
+        'items' => $res['data']['items'] ?? collect(),
+        'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data.'),
+    ]);
 }
 ```
+> Seluruh operasi `GET` pada Business Service menggunakan prefix `get_*` dan dipanggil dengan `recordLog: false`. Operasi `store`, `update`, `destroy` menggunakan default `recordLog: true` agar tercatat di `log_services`.
 
 ---
 
@@ -73,67 +85,17 @@ public function indexAsync(Request $request): View
        </button>
    </form>
    ```
-2. **Kontainer Async + Loading Overlay + Event Delegation**:
+2. **Kontainer Async + Generic `AppApi` (`public/assets/js/api-client.js`) + Event Delegation**:
+   - `AppApi` otomatis menangani `X-CSRF-TOKEN`, loading overlay pada `container`, spinner pada `button`, ekstraksi error Laravel, Toast notification (`window.showAppToast`), serta console debug log.
+   - Untuk modal edit, arahkan `action` form ke `url('{module}/api-data/{menu}')`:
    ```javascript
-   function showAsyncLoading() {
-       const $container = $('#asyncTableContainer');
-       $container.addClass('position-relative');
-       if (!$container.find('.async-loading-overlay').length) {
-           $container.append(
-               '<div class="async-loading-overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center rounded-4" style="background: rgba(255,255,255,0.7); backdrop-filter: blur(1px); z-index: 10;">' +
-                   '<div class="bg-white border shadow-sm rounded-3 px-3 py-2 d-flex align-items-center gap-2 fs-7 fw-semibold text-primary">' +
-                       '<span class="spinner-border spinner-border-sm" role="status"></span>' +
-                       '<span>Memuat data...</span>' +
-                   '</div>' +
-               '</div>'
-           );
-       }
-   }
-
-   function loadDataAsync(pageUrl) {
-       const url = pageUrl || "{{ route('{module}.{menu}.async') }}";
-       const params = pageUrl ? {} : {
-           search: $('#filterSearch').val() || '',
-           per_page: $('#filterPerPage').val() || 10
-       };
-
-       showAsyncLoading();
-
-       $.ajax({
-           url: url,
-           method: 'GET',
-           data: params,
-           success: function (html) {
-               $('#asyncTableContainer').html(html);
-           },
-           error: function () {
-               $('#asyncTableContainer').html('<div class="alert alert-danger fs-7 rounded-3">Gagal memuat data.</div>');
-           }
-       });
-   }
-
-   $('#filterForm').on('submit', function (e) {
-       e.preventDefault();
-       loadDataAsync();
-   });
-
-   $('#btnResetFilter').on('click', function () {
-       $('#filterSearch').val('');
-       $('#filterPerPage').val('10');
-       loadDataAsync();
-   });
-
-   $(document).on('click', '#asyncTableContainer .pagination a', function (e) {
-       e.preventDefault();
-       const href = $(this).attr('href');
-       if (href) loadDataAsync(href);
+   $(document).on('click', '.btn-edit-item', function () {
+       $('#editItemForm').attr('action', "{{ url('{module}/api-data/{menu}') }}/" + $(this).data('id'));
    });
    ```
 
 ---
 
 ## 5. Pola View Partial (`index_async.blade.php`)
-- Tampilkan `$dbError` jika tidak kosong.
-- Render tabel Bootstrap 5 (`@forelse ($items as $item) ... @empty ... @endforelse`).
-- Gunakan `{{ $items->links('pagination::bootstrap-5') }}` di footer card saat `$items instanceof \Illuminate\Pagination\LengthAwarePaginator && $items->total() > 0`.
-- Seluruh aksi tombol di dalam baris tabel (Edit/Detail) wajib memakai **event delegation** (`$(document).on('click', '.btn-edit-...', ...)`) pada `index.blade.php`.
+- **Untuk Halaman Tabel**: tampilkan `$dbError` jika ada, render tabel Bootstrap 5 (`@forelse`), dan tampilkan `{{ $items->links('pagination::bootstrap-5') }}` di footer card.
+- **Untuk Halaman Dashboard Analitik** (seperti `master/dashboard/index_async.blade.php`): tampilkan KPI cards + `<canvas>` grafik **Chart.js** dengan data JSON dalam `<script type="application/json" id="...">` yang di-render lewat callback `onSuccess` milik `AppApi.loadHtml(...)`.

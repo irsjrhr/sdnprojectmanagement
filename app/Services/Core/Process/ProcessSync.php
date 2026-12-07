@@ -16,22 +16,36 @@ use Throwable;
  */
 class ProcessSync
 {
-    public static function run(string $businessClass, string $method, array $payload = [], ?string $transactionId = null): array
-    {
+    /**
+     * Me-resolve worker Business Class via IoC, menyuntikkan array payload, mengeksekusi method 0-parameter,
+     * dan memastikan hasil eksekusi tercatat ke log_services (bila $recordLog = true) serta laravel.log.
+     *
+     * @param  array<string, mixed>  $payload
+     */
+    public static function run(
+        string $businessClass,
+        string $method,
+        array $payload = [],
+        ?string $transactionId = null,
+        bool $recordLog = true
+    ): array {
         $txId = PipelineContext::start($transactionId);
         $startedAt = microtime(true);
 
-        Log::info('[PROCESSING_PIPELINE][SYNC] Memulai eksekusi', [
-            'transaction_id' => $txId,
-            'business_class' => $businessClass,
-            'method' => $method,
-        ]);
+        if ($recordLog) {
+            Log::info('[PROCESSING_PIPELINE][SYNC] Memulai eksekusi', [
+                'transaction_id' => $txId,
+                'business_class' => $businessClass,
+                'method' => $method,
+            ]);
+        }
 
         try {
             if (! class_exists($businessClass)) {
                 throw new InvalidArgumentException("Business class {$businessClass} tidak ditemukan.");
             }
 
+            // Resolve instance child Business Class via IoC container (mewarisi BaseBusinessService)
             $worker = app($businessClass);
 
             if (! method_exists($worker, $method)) {
@@ -39,14 +53,16 @@ class ProcessSync
             }
 
             if ($worker instanceof BaseBusinessService) {
-                $worker->DTO_payload = $payload;
+                $worker->payloadData = $payload;
             }
 
             $result = $worker->{$method}();
             $response = is_array($result) ? $result : ResponseContract::success_ok('Eksekusi selesai.', $result);
             $duration = microtime(true) - $startedAt;
 
-            if ($worker instanceof BaseBusinessService) {
+            // Karena $worker adalah object child class (extends BaseBusinessService),
+            // pemanggilan recordServiceLog() membuat static::class di BaseBusinessService merujuk ke $businessClass
+            if ($recordLog && $worker instanceof BaseBusinessService) {
                 $worker->recordServiceLog($method, 'SYNC', $response, $duration);
             }
 
@@ -62,7 +78,7 @@ class ProcessSync
                 'error' => $e->getMessage(),
             ]);
 
-            if (isset($worker) && $worker instanceof BaseBusinessService) {
+            if ($recordLog && isset($worker) && $worker instanceof BaseBusinessService) {
                 $worker->recordServiceLog($method, 'SYNC', $response, $duration, errorTrace: $e->getTraceAsString());
             }
 

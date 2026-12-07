@@ -14,6 +14,12 @@ use Illuminate\Support\Facades\Log;
  */
 class ProcessAsync
 {
+    /**
+     * Menjadwalkan eksekusi Business Class ke background queue melalui RunPipelineServiceJob
+     * dan langsung mengembalikan HTTP 202 beserta transaction_id pelacakan.
+     *
+     * @param  array<string, mixed>  $payload
+     */
     public static function run(string $businessClass, string $method, array $payload = []): array
     {
         $txId = PipelineContext::start();
@@ -24,6 +30,7 @@ class ProcessAsync
             'method' => $method,
         ]);
 
+        // Job queue nantinya memanggil ProcessSync::run(), sehingga mekanisme inheritance & static::class log_services tetap berjalan sama
         RunPipelineServiceJob::dispatch($businessClass, $method, $payload, $txId);
 
         PipelineContext::clear();

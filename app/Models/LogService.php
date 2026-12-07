@@ -24,7 +24,7 @@ class LogService extends Model
         'pipeline_stage',
         'service_name',
         'method_active',
-        'dto_class',
+        'payload',
         'queue_job_id',
         'endpoint_url',
         'http_method',
@@ -44,6 +44,7 @@ class LogService extends Model
     protected $casts = [
         'http_status' => 'integer',
         'execution_time_seconds' => 'decimal:4',
+        'payload' => 'array',
         'user_login_payload' => 'array',
         'request_headers' => 'array',
         'request_payload' => 'array',

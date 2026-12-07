@@ -7,6 +7,9 @@ use Illuminate\View\View;
 
 class KanbanController extends Controller
 {
+    /**
+     * Menampilkan halaman konfigurasi default papan Kanban.
+     */
     public function index(): View
     {
         return view('setting.kanban.index');

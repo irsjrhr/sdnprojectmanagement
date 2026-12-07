@@ -2,17 +2,27 @@
 
 ## Tech Stack
 - **Framework**: Laravel 12 (`PHP ^8.2`)
-- **Frontend**: Blade Templates, Bootstrap 5.3, FontAwesome 6, jQuery 3.7, Tailwind CSS v4 (Vite)
-- **Auth & RBAC**: Laravel Session Auth (`AuthFacade` -> `AuthService`) + `LdapAuthService` (`@sdn.id`) + `spatie/laravel-permission` (`^6.25`) pada `db_sdnprojectmanagement`
-- **Services & Audit**: 3-Tier Services Pipeline (`FaceCade -> ProcessSync/Async -> BusinessClass`) + Model Observers + Dual Logging (`log_services` & `log_models`)
+- **Frontend**: Blade Templates, Bootstrap 5.3, FontAwesome 6, jQuery 3.7, Chart.js 4.4 (Dashboard Analytics), Tailwind CSS v4 (Vite)
+- **Auth & RBAC**: Laravel Session Auth (`AuthFacade` -> `AuthService`, `PasswordRecoveryFacade` -> `PasswordRecoveryService`) + `LdapAuthService` (`@sdn.id`) + `spatie/laravel-permission` (`^6.25`) pada `db_sdnprojectmanagement`
+- **Services & Audit**: 3-Tier Services Pipeline (`FaceCade -> ProcessSync/Async -> BusinessClass`) + Model Observers + Dual Logging (`log_services` & `log_models`). Pada `BaseBusinessService::recordServiceLog()`, `service_name` memakai `static::class` (*Late Static Binding*) karena `$worker` di-resolve oleh `ProcessSync` sebagai instance child class yang mewarisi `BaseBusinessService`.
 
-## Modular Structure
-- **Controllers**: Terorganisir per modul (`Master`, `Monitoring`, `Setting`, `Workspace`, `Workspace\Documentation`), dengan 1 controller per menu sebagai thin HTTP interface.
-- **Services**: `app/Services/Core/` (Pipeline Engine), `app/Services/MasterServices/`, `app/Services/AuthServices/`.
-- **Observers & Traits**: `app/Observers/{Model}Observer.php` + `app/Traits/Auditable.php` (didaftarkan di `AppServiceProvider::boot()`).
-- **Views**: Terstruktur paralel di `resources/views/{module}/{menu}/index.blade.php` (dan `index_async.blade.php` untuk halaman tabel async).
-- **Routes**: `routes/web.php` (terproteksi middleware `auth`) dan `routes/auth.php` (`login`, `logout`, `forgot-password`, `otp`, `reset-password`).
+## Blueprint Pengembangan Fitur Baru (End-to-End Standard)
+1. **Model & Observer**: Buat Model + `{Model}Observer` (dengan `Auditable::recordModelAudit` + `validateDeleteSoft()`) lalu daftarkan di `AppServiceProvider::boot()`.
+2. **Services 3-Tier**:
+   - Buat `{Name}Facade` (extends `InterfaceFaceCade`) dan `{Name}Service` (extends `BaseBusinessService`).
+   - Seluruh method menggunakan **0 parameter** dan membaca input lewat `$this->getPayloadValue(...)`.
+   - Method read-only memakai prefix **`get_*`** (mis. `get_filters()`, `get_data()`) dan dipanggil dengan `recordLog: false`.
+   - Method mutasi (`store`, `update`, `destroy`, dll.) memakai default `recordLog: true` agar tercatat ke `log_services.payload` + `log_models`.
+3. **Controller (0-Query HTTP Interface)**:
+   - Terorganisir per modul (`Master`, `Monitoring`, `Setting`, `Workspace`, `Workspace\Documentation`), dengan 1 controller per menu.
+   - Dipisahkan dengan blok komentar `SECTION: VIEW / CLIENT FE` dan `SECTION: SERVICE / SERVER BE`.
+   - Setiap method wajib memiliki komentar fungsional PHPDoc (`/** ... */`).
+4. **Routes (`routes/web.php` & `routes/auth.php`)**:
+   - Dalam grup modul di `routes/web.php`, pisahkan `[FE] View Halaman & Partial Async` (`GET`) dan `[BE - SERVICE] Mutasi Data` (`POST`/`PUT`/`DELETE` di bawah `Route::prefix('api-data')`).
+5. **Views & JS (`resources/views/{module}/{menu}/`)**:
+   - Shell `index.blade.php` + partial `index_async.blade.php` yang dimuat melalui `AppApi.loadHtml(...)` (`public/assets/js/api-client.js`).
+   - Halaman analytics dashboard (seperti `/master/dashboard`) menyajikan KPI cards + grafik **Chart.js** berbasis agregasi master data.
 
 ## Database Topology (`config/database.php`)
-1. `db_sdnprojectmanagement` (**Database Utama**, `driver: sqlsrv`): membaca `AUTH_DB_DATABASE` (default `db_sdnprojectmanagement`) dengan kredensial SQL Server (`DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_ENCRYPT`, `DB_TRUST_SERVER_CERTIFICATE`), digunakan sebagai database utama aplikasi sekaligus autentikasi & RBAC (`User`, `Role`, `Permission`).
+1. `db_sdnprojectmanagement` (**Database Utama**, `driver: sqlsrv`): membaca `AUTH_DB_DATABASE` (default `db_sdnprojectmanagement`) dengan kredensial SQL Server (`DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_ENCRYPT`, `DB_TRUST_SERVER_CERTIFICATE`), digunakan sebagai database utama aplikasi sekaligus autentikasi & RBAC (`User`, `Role`, `Permission`, `PermissionModule`, `LogService`, `LogModel`).
 2. `sqlsrv` & `identity_db`: koneksi sekunder/legacy yang tetap tersedia di `config/database.php` jika diperlukan integrasi lintas database.

@@ -12,33 +12,33 @@ use Throwable;
 
 /**
  * Base class untuk seluruh Business Class (Tier 3) pada 3-Tier Services Pipeline.
- * Menangani akses DTO_payload dan pencatatan eksekusi ke tabel log_services.
+ * Menangani akses array payload dan pencatatan eksekusi ke tabel log_services.
  */
 abstract class BaseBusinessService
 {
     /**
-     * Payload DTO yang diinjeksikan oleh ProcessSync / ProcessAsync.
+     * Array payload yang diinjeksikan oleh ProcessSync / ProcessAsync.
      *
      * @var array<string, mixed>
      */
-    public array $DTO_payload = [];
+    public array $payloadData = [];
 
     /**
-     * Mengambil seluruh payload DTO.
+     * Mengambil seluruh array payload yang dikirimkan ke Business Class.
      *
      * @return array<string, mixed>
      */
     protected function payload(): array
     {
-        return $this->DTO_payload;
+        return $this->payloadData;
     }
 
     /**
-     * Mengambil satu nilai dari payload DTO berdasarkan key.
+     * Mengambil satu nilai dari array payload berdasarkan key dengan fallback default.
      */
     protected function getPayloadValue(string $key, mixed $default = null): mixed
     {
-        return $this->DTO_payload[$key] ?? $default;
+        return $this->payloadData[$key] ?? $default;
     }
 
     /**
@@ -50,7 +50,6 @@ abstract class BaseBusinessService
         string $executionType,
         array $response,
         float $durationSeconds,
-        ?string $dtoClass = null,
         ?string $queueJobId = null,
         ?string $errorTrace = null
     ): void {
@@ -58,7 +57,7 @@ abstract class BaseBusinessService
             $request = app()->bound('request') ? request() : null;
             $user = Auth::user();
 
-            $sanitizedPayload = $this->sanitizeSensitiveKeys($this->DTO_payload);
+            $sanitizedPayload = $this->sanitizeSensitiveKeys($this->payloadData);
 
             LogService::create([
                 'transaction_id' => PipelineContext::getTransactionId(),
@@ -67,9 +66,10 @@ abstract class BaseBusinessService
                 'execution_time_seconds' => round($durationSeconds, 4),
                 'execution_type_algorithme' => $executionType,
                 'pipeline_stage' => 'BUSINESS_PIPELINE',
+                // Late Static Binding: static::class mengambil FQCN child class (misal UserService) yang mewarisi BaseBusinessService
                 'service_name' => static::class,
                 'method_active' => $method,
-                'dto_class' => $dtoClass,
+                'payload' => $sanitizedPayload,
                 'queue_job_id' => $queueJobId,
                 'endpoint_url' => $request?->fullUrl(),
                 'http_method' => $request?->method(),

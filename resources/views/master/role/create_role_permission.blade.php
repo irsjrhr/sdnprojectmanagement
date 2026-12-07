@@ -139,35 +139,17 @@ $(document).ready(function () {
     });
 
     $('#btnUpdateAll').on('click', function () {
-        const $btn = $(this);
         const $form = $('#updateRolePermForm');
-        const originalHtml = $btn.html();
-
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
-
-        $.ajax({
-            url: $form.attr('action'),
-            method: 'POST',
-            headers: { 'Accept': 'application/json' },
-            data: $form.serialize(),
-            success: function (res) {
-                $btn.prop('disabled', false).html(originalHtml);
-                window.showAppToast(res.message || 'Permission berhasil disimpan.', 'success');
-            },
-            error: function (xhr) {
-                $btn.prop('disabled', false).html(originalHtml);
-                const msg = xhr.responseJSON?.message || 'Gagal menyimpan permission.';
-                window.showAppToast(msg, 'error');
-            }
+        AppApi.post($form.attr('action'), $form.serialize(), {
+            button: this,
+            loadingText: 'Saving...',
+            errorMessage: 'Gagal menyimpan permission.'
         });
     });
 
     $('.btn-update-card').on('click', function () {
-        const $btn = $(this);
-        const groupKey = $btn.data('group');
-        const groupName = $btn.data('group-name');
-        const originalHtml = $btn.html();
-
+        const groupKey = $(this).data('group');
+        const groupName = $(this).data('group-name');
         const groupPermissions = [];
         const selectedPermissions = [];
 
@@ -179,29 +161,13 @@ $(document).ready(function () {
             }
         });
 
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span>');
-
-        $.ajax({
-            url: "{{ route('master.role.storegrouprolepermission', Crypt::encrypt($role->id)) }}",
-            method: 'POST',
-            headers: {
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
-                'Accept': 'application/json'
-            },
-            data: {
-                group_name: groupName,
-                group_permissions: groupPermissions,
-                selected_permissions: selectedPermissions
-            },
-            success: function (res) {
-                $btn.prop('disabled', false).html(originalHtml);
-                window.showAppToast(res.message || `Permission modul ${groupName} berhasil disimpan.`, 'success');
-            },
-            error: function (xhr) {
-                $btn.prop('disabled', false).html(originalHtml);
-                const msg = xhr.responseJSON?.message || `Gagal menyimpan permission modul ${groupName}.`;
-                window.showAppToast(msg, 'error');
-            }
+        AppApi.post("{{ route('master.role.storegrouprolepermission', Crypt::encrypt($role->id)) }}", {
+            group_name: groupName,
+            group_permissions: groupPermissions,
+            selected_permissions: selectedPermissions
+        }, {
+            button: this,
+            errorMessage: `Gagal menyimpan permission modul ${groupName}.`
         });
     });
 });

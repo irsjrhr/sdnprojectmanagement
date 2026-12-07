@@ -7,6 +7,9 @@ use Illuminate\View\View;
 
 class TrackingVersionController extends Controller
 {
+    /**
+     * Menampilkan halaman pelacakan riwayat versi dokumentasi proyek.
+     */
     public function index(): View
     {
         return view('workspace.documentation.tracking-version.index');

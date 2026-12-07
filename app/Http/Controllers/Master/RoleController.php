@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Master;
 
 use App\Http\Controllers\Controller;
-use App\Models\Permission;
 use App\Models\Role;
 use App\Services\MasterServices\FaceCade\RoleFacade;
 use Illuminate\Http\JsonResponse;
@@ -14,40 +13,38 @@ use Illuminate\View\View;
 
 class RoleController extends Controller
 {
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: VIEW / CLIENT FE (Rendering Shell & Partial HTML Async)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+    /**
+     * Menampilkan halaman utama Master Role.
+     */
     public function index(): View
     {
         return view('master.role.index');
     }
 
+    /**
+     * Memuat partial HTML tabel daftar role secara asynchronous dengan filter pencarian, guard, dan paginasi.
+     */
     public function indexAsync(Request $request): View
     {
-        $search = trim((string) $request->query('search', ''));
-        $guard = trim((string) $request->query('guard', ''));
-        $perPage = (int) $request->query('per_page', 10);
-        $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
+        $res = RoleFacade::execute('get_data', $request->only(['search', 'guard', 'per_page']), recordLog: false);
 
-        $roles = collect();
-        $dbError = null;
-
-        try {
-            $query = Role::withCount(['users', 'permissions'])->orderBy('name');
-
-            if ($search !== '') {
-                $query->where('name', 'like', "%{$search}%");
-            }
-
-            if ($guard !== '') {
-                $query->where('guard_name', $guard);
-            }
-
-            $roles = $query->paginate($perPage)->withQueryString();
-        } catch (\Throwable $e) {
-            $dbError = 'Gagal memuat data role dari db_sdnprojectmanagement: '.$e->getMessage();
-        }
-
-        return view('master.role.index_async', compact('roles', 'dbError'));
+        return view('master.role.index_async', [
+            'roles' => $res['data']['roles'] ?? collect(),
+            'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data role.'),
+        ]);
     }
 
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: SERVICE / SERVER BE (Mutasi Data via 3-Tier Services Pipeline)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+    /**
+     * Memvalidasi input dan menyimpan data role baru melalui RoleFacade.
+     */
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -62,6 +59,9 @@ class RoleController extends Controller
             : back()->withInput()->with('error', $res['message'] ?? 'Gagal menambah role.');
     }
 
+    /**
+     * Memvalidasi input dan memperbarui nama role yang dipilih melalui RoleFacade.
+     */
     public function update(Request $request, Role $role): RedirectResponse
     {
         $validated = $request->validate([
@@ -76,6 +76,9 @@ class RoleController extends Controller
             : back()->withInput()->with('error', $res['message'] ?? 'Gagal memperbarui role.');
     }
 
+    /**
+     * Menghapus data role yang dipilih melalui RoleFacade.
+     */
     public function destroy(Role $role): RedirectResponse
     {
         $res = RoleFacade::execute('destroy', ['role_id' => $role->id]);
@@ -85,24 +88,31 @@ class RoleController extends Controller
             : back()->with('error', $res['message'] ?? 'Gagal menghapus role.');
     }
 
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: VIEW / CLIENT FE (Halaman Terpisah Pengaturan Role Permission)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
     /**
      * Menampilkan halaman pengaturan permission untuk role tertentu (URL terenkripsi).
      */
     public function createRolePermission(string $id): View|RedirectResponse
     {
-        try {
-            $roleId = Crypt::decrypt($id);
-            $role = Role::findOrFail($roleId);
-            $permissions = Permission::with('module')->orderBy('name')->get()->groupBy(function ($perm) {
-                return $perm->module?->name ?? ucfirst(explode('.', $perm->name)[0] ?? 'General');
-            });
-            $rolePermissions = $role->permissions->pluck('name')->toArray();
+        $res = RoleFacade::execute('get_role_permission_data', ['encrypted_id' => $id], recordLog: false);
 
-            return view('master.role.create_role_permission', compact('role', 'permissions', 'rolePermissions'));
-        } catch (\Throwable $e) {
-            return redirect()->route('master.role')->with('error', 'Gagal membuka pengaturan permission role: '.$e->getMessage());
+        if (! ($res['success'] ?? false)) {
+            return redirect()->route('master.role')->with('error', $res['message'] ?? 'Gagal membuka pengaturan permission role.');
         }
+
+        return view('master.role.create_role_permission', [
+            'role' => $res['data']['role'],
+            'permissions' => $res['data']['permissions'],
+            'rolePermissions' => $res['data']['rolePermissions'],
+        ]);
     }
+
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: SERVICE / SERVER BE (Mutasi Role Permission via 3-Tier Pipeline)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     /**
      * Menyimpan seluruh permission yang dipilih untuk role tertentu melalui RoleFacade.

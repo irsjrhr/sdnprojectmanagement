@@ -7,6 +7,9 @@ use Illuminate\View\View;
 
 class SecurityController extends Controller
 {
+    /**
+     * Menampilkan halaman pengaturan kebijakan keamanan aplikasi.
+     */
     public function index(): View
     {
         return view('setting.security.index');

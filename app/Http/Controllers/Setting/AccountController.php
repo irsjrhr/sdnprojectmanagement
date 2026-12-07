@@ -7,6 +7,9 @@ use Illuminate\View\View;
 
 class AccountController extends Controller
 {
+    /**
+     * Menampilkan halaman pengaturan profil akun pengguna.
+     */
     public function index(): View
     {
         return view('setting.account.index');

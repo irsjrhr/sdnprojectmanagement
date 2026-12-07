@@ -1,0 +1,34 @@
+================================================================================
+CATATAN PEGANGAN — MEKANISME `static::class` & `recordServiceLog()` PADA PIPELINE
+Project: SDN Project Management
+================================================================================
+
+1. PERTANYAAN:
+   "'service_name' => static::class di BaseBusinessService::recordServiceLog()
+    itu ngambil dari mana? Kok dia bisa ambil nama class di luar class dia?"
+
+2. JAWABAN & PENJELASAN ALURNYA:
+   - `UserService`, `RoleService`, `PermissionService`, `AuthService`, dll. adalah
+     CHILD CLASS yang meng-`extends BaseBusinessService` (pewarisan / inheritance).
+   - Method `recordServiceLog()` berada di PARENT CLASS (`BaseBusinessService`),
+     sehingga seluruh child class otomatis mewarisi method tersebut.
+   - Di `ProcessSync::run()`, PHP membuat instance object dari child class-nya:
+       $worker = app($businessClass); // contoh: instance UserService
+       $worker->recordServiceLog(...);
+   - Untuk eksekusi async, `ProcessAsync::run()` mengirim job `RunPipelineServiceJob`
+     ke queue, yang di dalam `handle()`-nya juga memanggil `ProcessSync::run(...)`.
+
+3. KENAPA BUKAN `BaseBusinessService` YANG TERCETAK? (Late Static Binding):
+   - Di PHP, ada perbedaan mendasar antara `self::class` dan `static::class`:
+     * `self::class`   -> selalu menunjuk ke class tempat kode itu ditulis
+                          (hasilnya: App\Services\Core\Pattern\BaseBusinessService).
+     * `static::class` -> menggunakan Late Static Binding saat runtime, menunjuk ke
+                          class ASLI dari object ($worker) yang sedang memanggilnya
+                          (hasilnya: App\Services\MasterServices\BusinessClass\UserService).
+
+4. RINGKASAN SINGKAT (1 KALIMAT):
+   Karena `recordServiceLog()` ada di parent class (`BaseBusinessService`), lalu
+   `ProcessSync` membuat object dari child class (`UserService`, `RoleService`, dll.)
+   dan memanggil `$worker->recordServiceLog()`, maka `static::class` otomatis
+   mengarah ke class milik object `$worker` yang sedang dipanggil saat itu.
+================================================================================

@@ -11,39 +11,38 @@ use Illuminate\View\View;
 
 class PermissionModuleController extends Controller
 {
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: VIEW / CLIENT FE (Rendering Shell & Partial HTML Async)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+    /**
+     * Menampilkan halaman utama Master Permission Module.
+     */
     public function index(): View
     {
         return view('master.permission-module.index');
     }
 
+    /**
+     * Memuat partial HTML tabel daftar permission module secara asynchronous dengan filter pencarian dan paginasi.
+     */
     public function indexAsync(Request $request): View
     {
-        $search = trim((string) $request->query('search', ''));
-        $perPage = (int) $request->query('per_page', 10);
-        $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
+        $res = PermissionModuleFacade::execute('get_data', $request->only(['search', 'per_page']), recordLog: false);
 
-        $modules = collect();
-        $dbError = null;
-
-        try {
-            $query = PermissionModule::withCount('permissions')->orderBy('name');
-
-            if ($search !== '') {
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('slug', 'like', "%{$search}%")
-                        ->orWhere('description', 'like', "%{$search}%");
-                });
-            }
-
-            $modules = $query->paginate($perPage)->withQueryString();
-        } catch (\Throwable $e) {
-            $dbError = 'Gagal memuat data permission module dari db_sdnprojectmanagement: '.$e->getMessage();
-        }
-
-        return view('master.permission-module.index_async', compact('modules', 'dbError'));
+        return view('master.permission-module.index_async', [
+            'modules' => $res['data']['modules'] ?? collect(),
+            'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data permission module.'),
+        ]);
     }
 
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: SERVICE / SERVER BE (Mutasi Data via 3-Tier Services Pipeline)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+    /**
+     * Memvalidasi input dan menyimpan data permission module baru melalui PermissionModuleFacade.
+     */
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -59,6 +58,9 @@ class PermissionModuleController extends Controller
             : back()->withInput()->with('error', $res['message'] ?? 'Gagal menambah permission module.');
     }
 
+    /**
+     * Memvalidasi input dan memperbarui data permission module yang dipilih melalui PermissionModuleFacade.
+     */
     public function update(Request $request, PermissionModule $permissionModule): RedirectResponse
     {
         $validated = $request->validate([
@@ -75,6 +77,9 @@ class PermissionModuleController extends Controller
             : back()->withInput()->with('error', $res['message'] ?? 'Gagal memperbarui permission module.');
     }
 
+    /**
+     * Menghapus data permission module yang dipilih melalui PermissionModuleFacade.
+     */
     public function destroy(PermissionModule $permissionModule): RedirectResponse
     {
         $res = PermissionModuleFacade::execute('destroy', ['module_id' => $permissionModule->id]);

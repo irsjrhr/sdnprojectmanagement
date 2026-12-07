@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\MasterServices\BusinessClass;
 
+use App\Models\Role;
 use App\Models\User;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
@@ -12,6 +13,47 @@ use Illuminate\Support\Facades\Hash;
 
 class UserService extends BaseBusinessService
 {
+    /**
+     * Mengambil daftar role untuk filter dan modal pada halaman Users.
+     */
+    public function get_filters(): array
+    {
+        return ResponseContract::success_ok('Filter users dimuat.', [
+            'roles' => Role::orderBy('name')->get(),
+        ]);
+    }
+
+    /**
+     * Mengambil daftar user terpaginasi dengan filter pencarian dan role.
+     */
+    public function get_data(): array
+    {
+        $search = trim((string) $this->getPayloadValue('search', ''));
+        $roleFilter = trim((string) $this->getPayloadValue('role', ''));
+        $perPage = (int) $this->getPayloadValue('per_page', 10);
+        $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
+
+        $query = User::with('roles')->orderBy('name');
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search) {
+                $q->where('name', 'like', "%{$search}%")
+                    ->orWhere('username', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
+            });
+        }
+
+        if ($roleFilter === 'no_role') {
+            $query->doesntHave('roles');
+        } elseif ($roleFilter !== '') {
+            $query->whereHas('roles', fn ($q) => $q->where('name', $roleFilter));
+        }
+
+        return ResponseContract::success_ok('Data users dimuat.', [
+            'users' => $query->paginate($perPage)->withQueryString(),
+        ]);
+    }
+
     /**
      * @DTO Payload Requirements:
      * - name (string)

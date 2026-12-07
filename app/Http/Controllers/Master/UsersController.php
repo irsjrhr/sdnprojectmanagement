@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Master;
 
 use App\Http\Controllers\Controller;
-use App\Models\Role;
 use App\Models\User;
 use App\Services\MasterServices\FaceCade\UserFacade;
 use Illuminate\Http\RedirectResponse;
@@ -12,54 +11,41 @@ use Illuminate\View\View;
 
 class UsersController extends Controller
 {
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: VIEW / CLIENT FE (Rendering Shell & Partial HTML Async)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+    /**
+     * Menampilkan halaman utama Master Users beserta daftar role untuk filter dan form.
+     */
     public function index(): View
     {
-        $roles = collect();
-
-        try {
-            $roles = Role::orderBy('name')->get();
-        } catch (\Throwable $e) {
-            // Ditangani oleh async endpoint
-        }
+        $res = UserFacade::execute('get_filters', recordLog: false);
+        $roles = $res['data']['roles'] ?? collect();
 
         return view('master.users.index', compact('roles'));
     }
 
+    /**
+     * Memuat partial HTML tabel daftar user secara asynchronous dengan filter pencarian, role, dan paginasi.
+     */
     public function indexAsync(Request $request): View
     {
-        $search = trim((string) $request->query('search', ''));
-        $roleFilter = trim((string) $request->query('role', ''));
-        $perPage = (int) $request->query('per_page', 10);
-        $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
+        $res = UserFacade::execute('get_data', $request->only(['search', 'role', 'per_page']), recordLog: false);
 
-        $users = collect();
-        $dbError = null;
-
-        try {
-            $query = User::with('roles')->orderBy('name');
-
-            if ($search !== '') {
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhere('username', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
-                });
-            }
-
-            if ($roleFilter === 'no_role') {
-                $query->doesntHave('roles');
-            } elseif ($roleFilter !== '') {
-                $query->whereHas('roles', fn ($q) => $q->where('name', $roleFilter));
-            }
-
-            $users = $query->paginate($perPage)->withQueryString();
-        } catch (\Throwable $e) {
-            $dbError = 'Gagal memuat data user dari db_sdnprojectmanagement: '.$e->getMessage();
-        }
-
-        return view('master.users.index_async', compact('users', 'dbError'));
+        return view('master.users.index_async', [
+            'users' => $res['data']['users'] ?? collect(),
+            'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data user.'),
+        ]);
     }
 
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: SERVICE / SERVER BE (Mutasi Data via 3-Tier Services Pipeline)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+    /**
+     * Memvalidasi input dan menyimpan akun user baru beserta penugasan role-nya melalui UserFacade.
+     */
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -77,6 +63,9 @@ class UsersController extends Controller
             : back()->withInput()->with('error', $res['message'] ?? 'Gagal menambah user.');
     }
 
+    /**
+     * Memvalidasi input dan memperbarui profil serta role akun user yang dipilih melalui UserFacade.
+     */
     public function update(Request $request, User $user): RedirectResponse
     {
         $validated = $request->validate([
@@ -95,6 +84,9 @@ class UsersController extends Controller
             : back()->withInput()->with('error', $res['message'] ?? 'Gagal memperbarui user.');
     }
 
+    /**
+     * Menghapus akun user yang dipilih melalui UserFacade dengan menyertakan ID aktor penghapus.
+     */
     public function destroy(User $user): RedirectResponse
     {
         $res = UserFacade::execute('destroy', [

@@ -7,6 +7,9 @@ use Illuminate\View\View;
 
 class NotificationsController extends Controller
 {
+    /**
+     * Menampilkan halaman pengaturan preferensi notifikasi pengguna dan sistem.
+     */
     public function index(): View
     {
         return view('setting.notifications.index');

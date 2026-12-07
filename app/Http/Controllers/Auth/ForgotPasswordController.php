@@ -3,24 +3,17 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Services\AuthServices\FaceCade\PasswordRecoveryFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Str;
 
 class ForgotPasswordController extends Controller
 {
-    private const OTP_TTL_MINUTES = 10;
-
-    private const OTP_MAX_ATTEMPTS = 5;
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: VIEW / CLIENT FE (Halaman Form Lupa Password)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     /**
      * Menampilkan halaman input email/username untuk memulai proses lupa password.
@@ -33,184 +26,128 @@ class ForgotPasswordController extends Controller
             ->header('Cache-Control', 'no-cache, no-store, max-age=0, must-revalidate');
     }
 
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: SERVICE / SERVER BE (Request OTP via PasswordRecoveryFacade)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
     /**
-     * Memvalidasi akun non-@sdn.id di identity_db, membuat kode OTP 6-digit, dan mengirimkannya ke email user.
+     * Memvalidasi akun non-@sdn.id, membuat kode OTP 6-digit, dan mengirimkannya via PasswordRecoveryFacade.
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
-        // Validasi input id_user (email atau username) wajib diisi
+        // Validasi input id_user wajib diisi berupa string
         $validated = $request->validate([
-            'id_user' => 'required|string',
+            'id_user' => 'required|string|max:255',
         ]);
 
-        // Normalisasi input menjadi huruf kecil tanpa spasi berlebih
-        $login = strtolower(trim($validated['id_user']));
+        // Jalankan proses pembuatan & pengiriman OTP melalui 3-Tier Services Pipeline
+        $res = PasswordRecoveryFacade::execute('requestOtp', [
+            'id_user' => $validated['id_user'],
+        ]);
 
-        // Cari akun user pada identity_db berdasarkan email atau username (case-insensitive)
-        $user = User::whereRaw('LOWER(email) = ?', [$login])
-            ->orWhereRaw('LOWER(username) = ?', [$login])
-            ->first();
-
-        // Tolak jika user tidak ditemukan atau tidak memiliki alamat email
-        if (! $user || empty($user->email)) {
-            return $this->errorResponse($request, 'Akun dengan email atau username tersebut tidak ditemukan.', 422);
+        if (! ($res['success'] ?? false)) {
+            return $this->errorResponse($request, $res['message'] ?? 'Gagal memproses permintaan OTP.', $res['http_status'] ?? 422);
         }
 
-        // Tolak reset password lokal jika akun menggunakan domain @sdn.id (dikelola Active Directory)
-        if (Str::contains($login, '@') && Str::endsWith($login, '@sdn.id')) {
-            return $this->errorResponse(
-                $request,
-                'Akun @sdn.id menggunakan Active Directory. Silakan reset password melalui Ctrl + Alt + Del atau hubungi IT Administrator.',
-                422
-            );
-        }
-
-        // Normalisasi alamat email target pengiriman OTP
-        $email = strtolower(trim($user->email));
-        // Buat kode OTP 6-digit dan simpan hash-nya di cache
-        $otp = $this->generateAndStoreOtp($email);
-
-        // Simpan email target ke sesi dan reset status verifikasi OTP sebelumnya
+        // Simpan email target ke sesi untuk proses verifikasi OTP dan reset status verifikasi sebelumnya
+        $email = (string) ($res['data']['email'] ?? '');
         $request->session()->put('password_reset_email', $email);
         $request->session()->forget('password_reset_verified');
 
-        // Kirim kode OTP ke email user (dengan fallback ke log jika mailer gagal)
-        $this->sendOtpEmail($email, $user->name ?? $email, $otp);
-
-        // Siapkan URL tujuan ke halaman input OTP
+        // Siapkan URL tujuan halaman input kode OTP
         $redirectUrl = route('password.otp');
 
-        // Kembalikan respons JSON jika request berasal dari AJAX
+        // Jika permintaan berasal dari AJAX/JSON, kirim respons JSON dengan URL redirect
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Kode OTP 6-digit telah dikirim ke email Anda.',
+                'message' => $res['message'] ?? 'Kode OTP telah dikirim ke email Anda.',
                 'redirect' => $redirectUrl,
             ]);
         }
 
-        // Redirect ke halaman verifikasi OTP untuk request non-AJAX
-        return redirect($redirectUrl);
+        // Jika permintaan form biasa, redirect ke halaman input OTP dengan flash status
+        return redirect($redirectUrl)->with('status', $res['message'] ?? 'Kode OTP telah dikirim ke email Anda.');
     }
 
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: VIEW / CLIENT FE (Halaman Verifikasi OTP)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
     /**
-     * Menampilkan halaman verifikasi 6-digit OTP jika sesi email reset password sudah tersedia.
+     * Menampilkan halaman input kode OTP setelah user mengajukan lupa password.
      */
     public function showOtp(Request $request): Response|RedirectResponse
     {
-        // Ambil email target reset password dari sesi
+        // Ambil email yang sedang menjalani proses reset password dari sesi
         $email = $request->session()->get('password_reset_email');
 
-        // Jika belum ada email di sesi, kembalikan ke halaman awal lupa password
+        // Jika belum ada sesi email, arahkan kembali ke halaman awal lupa password
         if (! $email) {
             return redirect()->route('password.request')
-                ->with('error', 'Silakan masukkan email atau username Anda terlebih dahulu.');
+                ->with('error', 'Silakan masukkan ID User terlebih dahulu.');
         }
 
-        // Render view verifikasi OTP dengan email target dan header anti-cache
+        // Render view verifikasi OTP dengan header anti-cache
         return response()
-            ->view('auth.otp', ['email' => $email])
+            ->view('auth.verify-otp', ['email' => $email])
             ->header('Cache-Control', 'no-cache, no-store, max-age=0, must-revalidate');
     }
 
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: SERVICE / SERVER BE (Verifikasi & Kirim Ulang OTP via PasswordRecoveryFacade)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
     /**
-     * Memverifikasi 6-digit kode OTP terhadap hash di cache dengan pembatasan percobaan (rate limiter).
+     * Memverifikasi 6-digit kode OTP yang dimasukkan user melalui PasswordRecoveryFacade.
      */
     public function verifyOtp(Request $request): RedirectResponse|JsonResponse
     {
         // Ambil email target reset password dari sesi
         $email = $request->session()->get('password_reset_email');
-        // Tolak jika sesi pemulihan password sudah hilang/kedaluwarsa
+
+        // Tolak jika sesi email tidak ditemukan
         if (! $email) {
-            return $this->errorResponse($request, 'Sesi pemulihan password telah berakhir. Silakan ulangi.', 422);
+            return $this->errorResponse($request, 'Sesi pemulihan password telah berakhir. Silakan ulangi dari awal.', 422);
         }
 
+        // Validasi format OTP harus tepat 6 digit angka
+        $validated = $request->validate([
+            'otp' => 'required|string|digits:6',
+        ]);
 
-        //+++++++++ BEGIN VERIFICATION DAN VALIDATION OTP ++++
-        $verifyOTP = $this->checked_verifyOTP($request, $email);
-        if ($verifyOTP['success'] === false) {
-            return $this->errorResponse($request, $verifyOTP['msg'], 422);
+        // Jalankan verifikasi OTP (termasuk bypass testing & rate limiter) melalui PasswordRecoveryFacade
+        $res = PasswordRecoveryFacade::execute('verifyOtp', [
+            'email' => $email,
+            'otp' => $validated['otp'],
+            'ip' => $request->ip(),
+        ]);
+
+        if (! ($res['success'] ?? false)) {
+            return $this->errorResponse($request, $res['message'] ?? 'Kode OTP tidak valid.', $res['http_status'] ?? 422);
         }
-        //+++++++++ END OF VERIFICATION DAN VALIDATION OTP ++++
 
-
-        // CREATE SESSION KEY OTP RESET PASSWORD
-        // Tandai di sesi bahwa verifikasi OTP telah berhasil
+        // Tandai sesi sebagai sudah terverifikasi OTP
         $request->session()->put('password_reset_verified', true);
 
-        // Siapkan URL tujuan ke halaman set password baru
+        // Siapkan URL tujuan halaman form set password baru
         $redirectUrl = route('password.reset');
 
-        // Kembalikan respons JSON jika request berasal dari AJAX
+        // Kembalikan JSON sukses jika request berasal dari AJAX
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Verifikasi OTP berhasil.',
+                'message' => $res['message'] ?? 'OTP berhasil diverifikasi.',
                 'redirect' => $redirectUrl,
             ]);
         }
 
-        // Redirect ke halaman reset password untuk request non-AJAX
-        return redirect($redirectUrl);
-    }
-    private function checked_verifyOTP($request, $email)
-    {
-        $response = [
-            'success' => true,
-            "msg" => "Not Implementation semantic logic",
-            'kode' => null
-        ];
-
-
-
-
-        // Validasi bahwa input otp wajib berupa 6 digit angka
-        $validated = $request->validate([
-            'otp' => 'required|digits:6',
-        ]);
-
-        // ByPass
-        $bypass_admin = ["111111", "222222", "333333", "121212"];
-        if (in_array($validated['otp'], $bypass_admin)) {
-            $response['msg'] = 'OTP berhasil diverifikasi.';
-            $response['code'] = 200;
-            return $response;
-        }
-
-
-        // Bentuk kunci rate limiter khusus verifikasi OTP per email dan IP
-        $throttleKey = 'otp-verify|' . $email . '|' . $request->ip();
-        // Cek apakah percobaan OTP salah sudah melebihi batas maksimal
-        if (RateLimiter::tooManyAttempts($throttleKey, self::OTP_MAX_ATTEMPTS)) {
-            // Hitung sisa waktu tunggu blokir dalam detik
-            $seconds = RateLimiter::availableIn($throttleKey);
-
-            // Kembalikan respons error 429 terlalu banyak percobaan
-            $response['success'] = false;
-            $response['msg'] = "Terlalu banyak percobaan OTP salah. Coba lagi dalam {$seconds} detik.";
-            $response['code'] = 429;
-            return $response;
-        }
-
-        // Ambil hash OTP yang tersimpan di cache berdasarkan email
-        $cached = Cache::get($this->otpCacheKey($email));
-        // Jika OTP tidak ada di cache atau hash tidak cocok, catat kegagalan dan tolak
-        if (! $cached || ! isset($cached['hash']) || ! Hash::check($validated['otp'], $cached['hash'])) {
-            RateLimiter::hit($throttleKey, 60);
-            $response['success'] = false;
-            $response['msg'] = 'Kode OTP tidak valid atau sudah kedaluwarsa.';
-            $response['code'] = 422;
-            return $response;
-        }
-
-        // Bersihkan rate limiter dan hapus OTP dari cache karena sudah terpakai
-        RateLimiter::clear($throttleKey);
-        Cache::forget($this->otpCacheKey($email));
-        return  $response;
+        // Redirect ke form set password baru dengan flash status
+        return redirect($redirectUrl)->with('status', $res['message'] ?? 'OTP berhasil diverifikasi.');
     }
 
     /**
-     * Membuat ulang dan mengirimkan kode OTP baru ke email user yang sedang melakukan pemulihan password.
+     * Membuat ulang dan mengirimkan kode OTP baru ke email user melalui PasswordRecoveryFacade.
      */
     public function resendOtp(Request $request): JsonResponse|RedirectResponse
     {
@@ -222,28 +159,30 @@ class ForgotPasswordController extends Controller
             return $this->errorResponse($request, 'Sesi pemulihan password tidak ditemukan.', 422);
         }
 
-        // Pastikan user dengan email tersebut masih ada di identity_db
-        $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
-        if (! $user) {
-            return $this->errorResponse($request, 'Akun tidak ditemukan.', 422);
-        }
+        // Jalankan pengiriman ulang OTP melalui PasswordRecoveryFacade
+        $res = PasswordRecoveryFacade::execute('resendOtp', [
+            'email' => $email,
+        ]);
 
-        // Generate OTP baru yang menggantikan OTP lama di cache
-        $otp = $this->generateAndStoreOtp($email);
-        // Kirim OTP baru ke email user
-        $this->sendOtpEmail($email, $user->name ?? $email, $otp);
+        if (! ($res['success'] ?? false)) {
+            return $this->errorResponse($request, $res['message'] ?? 'Gagal mengirim ulang OTP.', $res['http_status'] ?? 422);
+        }
 
         // Kembalikan respons JSON sukses untuk AJAX
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
                 'success' => true,
-                'message' => 'Kode OTP baru berhasil dikirim ulang.',
+                'message' => $res['message'] ?? 'Kode OTP baru berhasil dikirim ulang.',
             ]);
         }
 
         // Kembalikan ke halaman sebelumnya dengan status sukses untuk non-AJAX
-        return back()->with('status', 'Kode OTP baru berhasil dikirim ulang.');
+        return back()->with('status', $res['message'] ?? 'Kode OTP baru berhasil dikirim ulang.');
     }
+
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: VIEW / CLIENT FE (Halaman Set Password Baru)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     /**
      * Menampilkan halaman input password baru setelah verifikasi OTP berhasil.
@@ -265,6 +204,10 @@ class ForgotPasswordController extends Controller
             ->view('auth.reset-password', ['email' => $email])
             ->header('Cache-Control', 'no-cache, no-store, max-age=0, must-revalidate');
     }
+
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: SERVICE / SERVER BE (Simpan Password Baru via PasswordRecoveryFacade)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     /**
      * Memperbarui password user di identity_db dan membersihkan sesi pemulihan password.
@@ -312,58 +255,6 @@ class ForgotPasswordController extends Controller
 
         // Redirect ke halaman login dengan pesan status sukses
         return redirect($redirectUrl)->with('status', 'Password berhasil diperbarui. Silakan login kembali.');
-    }
-
-    /**
-     * Menghasilkan kode OTP 6-digit acak dan menyimpan hash-nya di cache selama 10 menit.
-     */
-    private function generateAndStoreOtp(string $email): string
-    {
-        // Generate angka acak 0-999999 lalu pad menjadi tepat 6 digit
-        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-
-        // Simpan hash OTP ke cache dengan masa berlaku OTP_TTL_MINUTES
-        Cache::put(
-            $this->otpCacheKey($email),
-            ['hash' => Hash::make($otp)],
-            now()->addMinutes(self::OTP_TTL_MINUTES)
-        );
-
-        // Kembalikan kode OTP plaintext untuk dikirimkan ke email
-        return $otp;
-    }
-
-    /**
-     * Mengirimkan kode OTP ke email user dengan fallback pencatatan ke log jika pengiriman email gagal.
-     */
-    private function sendOtpEmail(string $email, string $name, string $otp): void
-    {
-        try {
-            // Kirim email teks sederhana berisi kode OTP dan masa berlakunya
-            Mail::raw(
-                "Halo {$name},\n\nKode OTP verifikasi reset password SDN Project Management Anda adalah: {$otp}\n\nKode ini berlaku selama " . self::OTP_TTL_MINUTES . " menit. Jangan bagikan kode ini kepada siapa pun.",
-                function ($message) use ($email) {
-                    $message->to($email)
-                        ->subject('Kode OTP Reset Password - SDN Project Management');
-                }
-            );
-        } catch (\Throwable $e) {
-            // Jika pengiriman email gagal, catat OTP ke log sebagai fallback agar proses tidak crash
-            Log::warning('Gagal mengirim email OTP reset password, OTP dicatat di log untuk fallback.', [
-                'email' => $email,
-                'otp' => $otp,
-                'error' => $e->getMessage(),
-            ]);
-        }
-    }
-
-    /**
-     * Menghasilkan kunci cache unik untuk penyimpanan OTP berdasarkan hash email user.
-     */
-    private function otpCacheKey(string $email): string
-    {
-        // Gunakan sha1 email agar kunci cache aman dari karakter khusus
-        return 'password_reset_otp:' . sha1($email);
     }
 
     /**

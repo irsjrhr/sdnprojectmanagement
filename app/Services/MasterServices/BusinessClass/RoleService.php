@@ -4,14 +4,61 @@ declare(strict_types=1);
 
 namespace App\Services\MasterServices\BusinessClass;
 
+use App\Models\Permission;
 use App\Models\Role;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use App\Traits\Auditable;
+use Illuminate\Support\Facades\Crypt;
 use Spatie\Permission\PermissionRegistrar;
 
 class RoleService extends BaseBusinessService
 {
+    /**
+     * Mengambil daftar role terpaginasi dengan filter pencarian dan guard.
+     */
+    public function get_data(): array
+    {
+        $search = trim((string) $this->getPayloadValue('search', ''));
+        $guard = trim((string) $this->getPayloadValue('guard', ''));
+        $perPage = (int) $this->getPayloadValue('per_page', 10);
+        $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
+
+        $query = Role::withCount(['users', 'permissions'])->orderBy('name');
+
+        if ($search !== '') {
+            $query->where('name', 'like', "%{$search}%");
+        }
+
+        if ($guard !== '') {
+            $query->where('guard_name', $guard);
+        }
+
+        return ResponseContract::success_ok('Data roles dimuat.', [
+            'roles' => $query->paginate($perPage)->withQueryString(),
+        ]);
+    }
+
+    /**
+     * Mengambil data role beserta seluruh permission yang dikelompokkan per modul.
+     */
+    public function get_role_permission_data(): array
+    {
+        $encryptedId = (string) $this->getPayloadValue('encrypted_id');
+        $roleId = Crypt::decrypt($encryptedId);
+        $role = Role::findOrFail($roleId);
+
+        $permissions = Permission::with('module')->orderBy('name')->get()->groupBy(function ($perm) {
+            return $perm->module?->name ?? ucfirst(explode('.', $perm->name)[0] ?? 'General');
+        });
+
+        return ResponseContract::success_ok('Data permission role dimuat.', [
+            'role' => $role,
+            'permissions' => $permissions,
+            'rolePermissions' => $role->permissions->pluck('name')->toArray(),
+        ]);
+    }
+
     /**
      * @DTO Payload Requirements:
      * - name (string)

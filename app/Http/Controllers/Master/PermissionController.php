@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Master;
 
 use App\Http\Controllers\Controller;
 use App\Models\Permission;
-use App\Models\PermissionModule;
 use App\Services\MasterServices\FaceCade\PermissionFacade;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,53 +11,41 @@ use Illuminate\View\View;
 
 class PermissionController extends Controller
 {
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: VIEW / CLIENT FE (Rendering Shell & Partial HTML Async)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+    /**
+     * Menampilkan halaman utama Master Permission beserta daftar modul untuk filter dan dropdown form.
+     */
     public function index(): View
     {
-        $modules = collect();
-
-        try {
-            $modules = PermissionModule::orderBy('name')->get();
-        } catch (\Throwable $e) {
-            // Ditangani oleh async endpoint
-        }
+        $res = PermissionFacade::execute('get_filters', recordLog: false);
+        $modules = $res['data']['modules'] ?? collect();
 
         return view('master.permission.index', compact('modules'));
     }
 
+    /**
+     * Memuat partial HTML tabel daftar permission secara asynchronous dengan filter pencarian, modul, dan paginasi.
+     */
     public function indexAsync(Request $request): View
     {
-        $search = trim((string) $request->query('search', ''));
-        $moduleId = trim((string) $request->query('module_id', ''));
-        $perPage = (int) $request->query('per_page', 10);
-        $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
+        $res = PermissionFacade::execute('get_data', $request->only(['search', 'module_id', 'per_page']), recordLog: false);
 
-        $permissions = collect();
-        $dbError = null;
-
-        try {
-            $query = Permission::with(['roles', 'module'])->orderBy('name');
-
-            if ($search !== '') {
-                $query->where(function ($q) use ($search) {
-                    $q->where('name', 'like', "%{$search}%")
-                        ->orWhereHas('module', fn ($m) => $m->where('name', 'like', "%{$search}%"));
-                });
-            }
-
-            if ($moduleId === 'unassigned') {
-                $query->whereNull('module_id');
-            } elseif ($moduleId !== '') {
-                $query->where('module_id', (int) $moduleId);
-            }
-
-            $permissions = $query->paginate($perPage)->withQueryString();
-        } catch (\Throwable $e) {
-            $dbError = 'Gagal memuat data permission dari db_sdnprojectmanagement: '.$e->getMessage();
-        }
-
-        return view('master.permission.index_async', compact('permissions', 'dbError'));
+        return view('master.permission.index_async', [
+            'permissions' => $res['data']['permissions'] ?? collect(),
+            'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data permission.'),
+        ]);
     }
 
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+    // SECTION: SERVICE / SERVER BE (Mutasi Data via 3-Tier Services Pipeline)
+    // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+    /**
+     * Memvalidasi input dan menyimpan data permission baru melalui PermissionFacade.
+     */
     public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
@@ -74,6 +61,9 @@ class PermissionController extends Controller
             : back()->withInput()->with('error', $res['message'] ?? 'Gagal menambah permission.');
     }
 
+    /**
+     * Memvalidasi input dan memperbarui data permission yang dipilih melalui PermissionFacade.
+     */
     public function update(Request $request, Permission $permission): RedirectResponse
     {
         $validated = $request->validate([
@@ -89,6 +79,9 @@ class PermissionController extends Controller
             : back()->withInput()->with('error', $res['message'] ?? 'Gagal memperbarui permission.');
     }
 
+    /**
+     * Menghapus data permission yang dipilih melalui PermissionFacade.
+     */
     public function destroy(Permission $permission): RedirectResponse
     {
         $res = PermissionFacade::execute('destroy', ['permission_id' => $permission->id]);

@@ -7,6 +7,9 @@ use Illuminate\View\View;
 
 class BrdController extends Controller
 {
+    /**
+     * Menampilkan halaman dokumen BRD (Business Requirement Document) proyek.
+     */
     public function index(): View
     {
         return view('workspace.documentation.brd.index');
