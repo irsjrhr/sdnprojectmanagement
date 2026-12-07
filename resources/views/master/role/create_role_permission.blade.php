@@ -54,15 +54,26 @@
                     <div class="card shadow-sm border rounded-4 overflow-hidden bg-white h-100">
                         <div class="card-header bg-primary text-white py-3 px-4 d-flex align-items-center justify-content-between">
                             <span class="fw-bold fs-6">{{ $groupName }}</span>
-                            <div class="form-check form-switch mb-0">
-                                <input
-                                    class="form-check-input permission-group-toggle"
-                                    type="checkbox"
-                                    role="switch"
-                                    id="groupToggle_{{ $groupKey }}"
+                            <div class="d-flex align-items-center gap-2">
+                                <div class="form-check form-switch mb-0">
+                                    <input
+                                        class="form-check-input permission-group-toggle"
+                                        type="checkbox"
+                                        role="switch"
+                                        id="groupToggle_{{ $groupKey }}"
+                                        data-group="{{ $groupKey }}"
+                                        title="Pilih semua {{ $groupName }}"
+                                    >
+                                </div>
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-light text-primary fw-semibold px-2.5 py-1 rounded-2 btn-update-card"
                                     data-group="{{ $groupKey }}"
-                                    title="Pilih semua {{ $groupName }}"
+                                    data-group-name="{{ $groupName }}"
+                                    title="Simpan permission modul {{ $groupName }}"
                                 >
+                                    <i class="fa-solid fa-check me-1"></i> Update
+                                </button>
                             </div>
                         </div>
                         <div class="card-body p-3">
@@ -133,7 +144,6 @@ $(document).ready(function () {
         const originalHtml = $btn.html();
 
         $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
-        $('#rolePermAlert').addClass('d-none').removeClass('alert-success alert-danger');
 
         $.ajax({
             url: $form.attr('action'),
@@ -142,18 +152,55 @@ $(document).ready(function () {
             data: $form.serialize(),
             success: function (res) {
                 $btn.prop('disabled', false).html(originalHtml);
-                $('#rolePermAlert')
-                    .addClass('alert-success')
-                    .html('<i class="fa-solid fa-circle-check me-1"></i> ' + (res.message || 'Permission berhasil disimpan.'))
-                    .removeClass('d-none');
+                window.showAppToast(res.message || 'Permission berhasil disimpan.', 'success');
             },
             error: function (xhr) {
                 $btn.prop('disabled', false).html(originalHtml);
                 const msg = xhr.responseJSON?.message || 'Gagal menyimpan permission.';
-                $('#rolePermAlert')
-                    .addClass('alert-danger')
-                    .html('<i class="fa-solid fa-circle-exclamation me-1"></i> ' + msg)
-                    .removeClass('d-none');
+                window.showAppToast(msg, 'error');
+            }
+        });
+    });
+
+    $('.btn-update-card').on('click', function () {
+        const $btn = $(this);
+        const groupKey = $btn.data('group');
+        const groupName = $btn.data('group-name');
+        const originalHtml = $btn.html();
+
+        const groupPermissions = [];
+        const selectedPermissions = [];
+
+        $(`.permission-checkbox[data-group="${groupKey}"]`).each(function () {
+            const val = $(this).val();
+            groupPermissions.push(val);
+            if ($(this).is(':checked')) {
+                selectedPermissions.push(val);
+            }
+        });
+
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span>');
+
+        $.ajax({
+            url: "{{ route('master.role.storegrouprolepermission', Crypt::encrypt($role->id)) }}",
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content'),
+                'Accept': 'application/json'
+            },
+            data: {
+                group_name: groupName,
+                group_permissions: groupPermissions,
+                selected_permissions: selectedPermissions
+            },
+            success: function (res) {
+                $btn.prop('disabled', false).html(originalHtml);
+                window.showAppToast(res.message || `Permission modul ${groupName} berhasil disimpan.`, 'success');
+            },
+            error: function (xhr) {
+                $btn.prop('disabled', false).html(originalHtml);
+                const msg = xhr.responseJSON?.message || `Gagal menyimpan permission modul ${groupName}.`;
+                window.showAppToast(msg, 'error');
             }
         });
     });

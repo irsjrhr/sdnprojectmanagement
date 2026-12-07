@@ -19,5 +19,7 @@ Aplikasi manajemen proyek internal SDN berbasis Laravel 12 dengan arsitektur mod
 - [Entity Relationship Diagram (ERD)](ERD.md)
 - [Flowchart Sistem](FLOWCHART.md)
 - [Implementation Plan](IMPLEMENTATION_PLAN.md)
+- [Implementation Plan — Services Pipeline & Observer](SERVICES_AND_OBSERVER_IMPLEMENTATION_PLAN.md)
 - [Panduan Autentikasi & RBAC (`db_sdnprojectmanagement`)](AUTH_AND_RBAC_GUIDE.md)
 - [SQL DDL Autentikasi & RBAC (`db_sdnprojectmanagement`)](../database/sql/db_sdnprojectmanagement_auth_rbac_ddl.sql)
+- [SQL DDL Service & Model Audit Logs (`db_sdnprojectmanagement`)](../database/sql/db_sdnprojectmanagement_logging_ddl.sql)

@@ -63,9 +63,69 @@
         </main>
     </div>
 
+    <!-- Toast Notification Container (Global CRUD Feedback) -->
+    <div class="toast-container position-fixed top-0 end-0 p-3" id="appToastContainer" style="z-index: 1090;"></div>
+
     <!-- Core Libraries: jQuery & Bootstrap 5 Bundle JS -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+    <!-- Global Toast Helper -->
+    <script>
+        window.showAppToast = function (message, type = 'success') {
+            const container = document.getElementById('appToastContainer');
+            if (!container || !message) return;
+
+            const palette = {
+                success: { bg: 'text-bg-success', icon: 'fa-circle-check', title: 'Berhasil' },
+                error:   { bg: 'text-bg-danger',  icon: 'fa-circle-exclamation', title: 'Gagal' },
+                danger:  { bg: 'text-bg-danger',  icon: 'fa-circle-exclamation', title: 'Gagal' },
+                warning: { bg: 'text-bg-warning', icon: 'fa-triangle-exclamation', title: 'Peringatan' },
+                info:    { bg: 'text-bg-primary', icon: 'fa-circle-info', title: 'Informasi' }
+            };
+            const cfg = palette[type] || palette.info;
+
+            const toastEl = document.createElement('div');
+            toastEl.className = `toast align-items-center ${cfg.bg} border-0 shadow-lg rounded-3 mb-2`;
+            toastEl.setAttribute('role', 'alert');
+            toastEl.setAttribute('aria-live', 'assertive');
+            toastEl.setAttribute('aria-atomic', 'true');
+
+            toastEl.innerHTML = `
+                <div class="d-flex">
+                    <div class="toast-body d-flex align-items-center gap-2 fs-7 fw-medium">
+                        <i class="fa-solid ${cfg.icon} fs-6"></i>
+                        <span></span>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                </div>
+            `;
+            toastEl.querySelector('.toast-body span').textContent = message;
+            container.appendChild(toastEl);
+
+            const instance = new bootstrap.Toast(toastEl, { delay: 4000 });
+            toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
+            instance.show();
+        };
+
+        document.addEventListener('DOMContentLoaded', function () {
+            @if (session('success'))
+                window.showAppToast(@json(session('success')), 'success');
+            @endif
+            @if (session('error'))
+                window.showAppToast(@json(session('error')), 'error');
+            @endif
+            @if (session('warning'))
+                window.showAppToast(@json(session('warning')), 'warning');
+            @endif
+            @if (session('status'))
+                window.showAppToast(@json(session('status')), 'info');
+            @endif
+            @if ($errors->any())
+                window.showAppToast(@json($errors->first()), 'error');
+            @endif
+        });
+    </script>
 
     <!-- Application Core Script -->
     <script src="{{ asset('assets/js/app.js') }}"></script>

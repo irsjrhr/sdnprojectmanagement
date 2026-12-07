@@ -4,9 +4,9 @@ namespace App\Http\Controllers\Master;
 
 use App\Http\Controllers\Controller;
 use App\Models\PermissionModule;
+use App\Services\MasterServices\FaceCade\PermissionModuleFacade;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 use Illuminate\View\View;
 
 class PermissionModuleController extends Controller
@@ -52,20 +52,11 @@ class PermissionModuleController extends Controller
             'description' => 'nullable|string|max:255',
         ]);
 
-        try {
-            $name = trim($validated['name']);
-            $slug = ! empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($name);
+        $res = PermissionModuleFacade::execute('store', $validated);
 
-            $module = PermissionModule::create([
-                'name' => $name,
-                'slug' => $slug,
-                'description' => $validated['description'] ?? null,
-            ]);
-
-            return redirect()->route('master.permission-module')->with('success', "Module '{$module->name}' berhasil ditambahkan.");
-        } catch (\Throwable $e) {
-            return back()->withInput()->with('error', 'Gagal menambah permission module: '.$e->getMessage());
-        }
+        return ($res['success'] ?? false)
+            ? redirect()->route('master.permission-module')->with('success', $res['message'])
+            : back()->withInput()->with('error', $res['message'] ?? 'Gagal menambah permission module.');
     }
 
     public function update(Request $request, PermissionModule $permissionModule): RedirectResponse
@@ -76,35 +67,20 @@ class PermissionModuleController extends Controller
             'description' => 'nullable|string|max:255',
         ]);
 
-        try {
-            $name = trim($validated['name']);
-            $slug = ! empty($validated['slug']) ? Str::slug($validated['slug']) : Str::slug($name);
+        $validated['module_id'] = $permissionModule->id;
+        $res = PermissionModuleFacade::execute('update', $validated);
 
-            $permissionModule->update([
-                'name' => $name,
-                'slug' => $slug,
-                'description' => $validated['description'] ?? null,
-            ]);
-
-            return redirect()->route('master.permission-module')->with('success', "Module '{$permissionModule->name}' berhasil diperbarui.");
-        } catch (\Throwable $e) {
-            return back()->withInput()->with('error', 'Gagal memperbarui permission module: '.$e->getMessage());
-        }
+        return ($res['success'] ?? false)
+            ? redirect()->route('master.permission-module')->with('success', $res['message'])
+            : back()->withInput()->with('error', $res['message'] ?? 'Gagal memperbarui permission module.');
     }
 
     public function destroy(PermissionModule $permissionModule): RedirectResponse
     {
-        try {
-            if ($permissionModule->permissions()->count() > 0) {
-                return back()->with('error', "Module '{$permissionModule->name}' masih digunakan oleh permission aktif.");
-            }
+        $res = PermissionModuleFacade::execute('destroy', ['module_id' => $permissionModule->id]);
 
-            $name = $permissionModule->name;
-            $permissionModule->delete();
-
-            return redirect()->route('master.permission-module')->with('success', "Module '{$name}' berhasil dihapus.");
-        } catch (\Throwable $e) {
-            return back()->with('error', 'Gagal menghapus permission module: '.$e->getMessage());
-        }
+        return ($res['success'] ?? false)
+            ? redirect()->route('master.permission-module')->with('success', $res['message'])
+            : back()->with('error', $res['message'] ?? 'Gagal menghapus permission module.');
     }
 }

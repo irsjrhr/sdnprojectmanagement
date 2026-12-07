@@ -5,9 +5,9 @@ namespace App\Http\Controllers\Master;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Models\User;
+use App\Services\MasterServices\FaceCade\UserFacade;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
 
 class UsersController extends Controller
@@ -70,21 +70,11 @@ class UsersController extends Controller
             'role' => 'nullable|string|exists:db_sdnprojectmanagement.roles,name',
         ]);
 
-        try {
-            $user = User::create([
-                'name' => trim($validated['name']),
-                'username' => ! empty($validated['username']) ? strtolower(trim($validated['username'])) : null,
-                'email' => strtolower(trim($validated['email'])),
-                'password' => Hash::make($validated['password']),
-            ]);
+        $res = UserFacade::execute('store', $validated);
 
-            // Penjagaan 1 User = 1 Role
-            $user->syncRoles(! empty($validated['role']) ? [$validated['role']] : []);
-
-            return redirect()->route('master.users')->with('success', "User '{$user->name}' berhasil ditambahkan.");
-        } catch (\Throwable $e) {
-            return back()->withInput()->with('error', 'Gagal menambah user: '.$e->getMessage());
-        }
+        return ($res['success'] ?? false)
+            ? redirect()->route('master.users')->with('success', $res['message'])
+            : back()->withInput()->with('error', $res['message'] ?? 'Gagal menambah user.');
     }
 
     public function update(Request $request, User $user): RedirectResponse
@@ -97,41 +87,23 @@ class UsersController extends Controller
             'role' => 'nullable|string|exists:db_sdnprojectmanagement.roles,name',
         ]);
 
-        try {
-            $payload = [
-                'name' => trim($validated['name']),
-                'username' => ! empty($validated['username']) ? strtolower(trim($validated['username'])) : null,
-                'email' => strtolower(trim($validated['email'])),
-            ];
+        $validated['user_id'] = $user->id;
+        $res = UserFacade::execute('update', $validated);
 
-            if (! empty($validated['password'])) {
-                $payload['password'] = Hash::make($validated['password']);
-            }
-
-            $user->update($payload);
-
-            // Penjagaan 1 User = 1 Role (otomatis mengganti role sebelumnya)
-            $user->syncRoles(! empty($validated['role']) ? [$validated['role']] : []);
-
-            return redirect()->route('master.users')->with('success', "User '{$user->name}' berhasil diperbarui.");
-        } catch (\Throwable $e) {
-            return back()->withInput()->with('error', 'Gagal memperbarui user: '.$e->getMessage());
-        }
+        return ($res['success'] ?? false)
+            ? redirect()->route('master.users')->with('success', $res['message'])
+            : back()->withInput()->with('error', $res['message'] ?? 'Gagal memperbarui user.');
     }
 
     public function destroy(User $user): RedirectResponse
     {
-        if ($user->id === auth()->id()) {
-            return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri yang sedang login.');
-        }
+        $res = UserFacade::execute('destroy', [
+            'user_id' => $user->id,
+            'actor_id' => auth()->id(),
+        ]);
 
-        try {
-            $name = $user->name;
-            $user->delete();
-
-            return redirect()->route('master.users')->with('success', "User '{$name}' berhasil dihapus.");
-        } catch (\Throwable $e) {
-            return back()->with('error', 'Gagal menghapus user: '.$e->getMessage());
-        }
+        return ($res['success'] ?? false)
+            ? redirect()->route('master.users')->with('success', $res['message'])
+            : back()->with('error', $res['message'] ?? 'Gagal menghapus user.');
     }
 }

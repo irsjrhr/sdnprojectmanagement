@@ -46,9 +46,9 @@ Seluruh halaman monitoring dilengkapi komponen `monitoring.partials.domain-selec
 - **Domains** (`Monitoring\DomainsController`): Pemeriksaan FQDN, HTTP status, latency ping, dan masa berlaku sertifikat SSL/TLS.
 
 ## 5. Spesifikasi Modul Master (`/master/*`)
-Seluruh menu di modul Master menggunakan pola **GET Asynchronous (`index` + `indexAsync`)** dengan form filter berbasis tombol **Cari**, pagination AJAX, dan loading overlay:
+Seluruh menu di modul Master menggunakan pola **GET Asynchronous (`index` + `indexAsync`)** dengan form filter berbasis tombol **Cari**, pagination AJAX, loading overlay, serta notifikasi **Bootstrap 5 Toast** pada setiap operasi CRUD:
 - **Dashboard** (`Master\DashboardController`): Statistik jumlah user, role, permission, recent users (filter search & role), dan distribusi role.
-- **Role** (`Master\RoleController`): CRUD nama Role pada `db_sdnprojectmanagement.roles` (modal tambah/edit nama saja), serta halaman terpisah **`createrolepermission`** (ID terenkripsi `Crypt::encrypt`) untuk mengatur banyak permission per role per group module.
+- **Role** (`Master\RoleController`): CRUD nama Role pada `db_sdnprojectmanagement.roles` (modal tambah/edit nama saja), serta halaman terpisah **`createrolepermission`** (ID terenkripsi `Crypt::encrypt`) dengan tombol **Update All** dan tombol **Update per Card** (`storeGroupRolePermission`) untuk mengatur banyak permission per role per group module.
 - **Permission** (`Master\PermissionController`): CRUD Permission pada `db_sdnprojectmanagement.permissions` terhubung ke `permission_module` (`module_id`), filter module, dan modal **Roles Terkait** (menggantikan tabel matrix).
 - **Permission Module** (`Master\PermissionModuleController`): CRUD Master pengelompokan modul (`name`, `slug`, `description`) pada `db_sdnprojectmanagement.permission_module`.
 - **Users** (`Master\UsersController`): Manajemen user pada `db_sdnprojectmanagement.users` dengan aturan **1 User = 1 Role** (radio button 2 kolom + DOM search di modal), tombol **Edit Permission** ke halaman `createrolepermission` role terkait, serta filter search & role.

@@ -19,14 +19,15 @@ Semua proses autentikasi (`config/auth.php` -> `App\Models\User`) dan autorisasi
   - `role_has_permissions`
 - Skrip SQL Server DDL tersedia di [db_sdnprojectmanagement_auth_rbac_ddl.sql](../database/sql/db_sdnprojectmanagement_auth_rbac_ddl.sql).
 
-## 3. Alur Login & Logout
+## 3. Alur Login & Logout (`AuthFacade` -> `AuthService`)
 - **Login Page** (`GET /login`): Menampilkan template **2-Column Split Curtain** (`resources/views/auth/login.blade.php`).
 - **Submit Login** (`POST /login`):
+  - Diproses melalui **3-Tier Services Pipeline** (`AuthFacade::execute('login', ...)`), sehingga setiap percobaan login (sukses, gagal 401, maupun rate-limit 429) otomatis tercatat ke tabel `log_services` (password disamarkan `***REDACTED***`).
   - Email `@sdn.id`: diverifikasi ke LDAP Active Directory melalui `LdapAuthService`, lalu dicek keberadaannya di `db_sdnprojectmanagement.users`.
   - Non-`@sdn.id`: diverifikasi menggunakan `email` atau `username` + `password` di `db_sdnprojectmanagement.users`.
   - Rate limiting aktif: 5 kali gagal dalam 60 detik akan memblokir sementara.
   - Mendukung request AJAX (`public/assets/js/auth.js`) untuk animasi tirai sebelum redirect.
-- **Logout** (`POST /logout`): Mengakhiri sesi dan mengarahkan kembali ke halaman login.
+- **Logout** (`POST /logout`): Diproses melalui `AuthFacade::execute('logout')` (tercatat di `log_services`), mengakhiri sesi, dan mengarahkan kembali ke halaman login.
 
 ## 4. Alur Lupa Password & Reset Password (3 Tahap)
 Fitur pemulihan kata sandi di [ForgotPasswordController.php](file:///c:/xampp/htdocs/My_Script/sdnprojectmanagement/app/Http/Controllers/Auth/ForgotPasswordController.php) berjalan tanpa tabel database tambahan (OTP disimpan ter-hash di `Cache` selama 10 menit):

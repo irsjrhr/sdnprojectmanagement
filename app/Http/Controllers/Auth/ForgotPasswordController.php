@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AuthServices\FaceCade\PasswordRecoveryFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -284,15 +285,15 @@ class ForgotPasswordController extends Controller
             'password' => 'required|string|min:8|confirmed',
         ]);
 
-        // Ambil record user dari identity_db berdasarkan email
-        $user = User::whereRaw('LOWER(email) = ?', [$email])->first();
-        if (! $user) {
-            return $this->errorResponse($request, 'Akun tidak ditemukan.', 422);
-        }
+        // Jalankan pembaruan password melalui 3-Tier Services Pipeline (PasswordRecoveryFacade)
+        $res = PasswordRecoveryFacade::execute('resetPassword', [
+            'email' => $email,
+            'password' => $validated['password'],
+        ]);
 
-        // Simpan hash password baru ke tabel users di identity_db
-        $user->password = Hash::make($validated['password']);
-        $user->save();
+        if (! ($res['success'] ?? false)) {
+            return $this->errorResponse($request, $res['message'] ?? 'Gagal memperbarui password.', $res['http_status'] ?? 422);
+        }
 
         // Hapus seluruh data sesi proses reset password agar tidak bisa dipakai ulang
         $request->session()->forget(['password_reset_email', 'password_reset_verified']);

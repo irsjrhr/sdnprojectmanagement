@@ -5,10 +5,10 @@ namespace App\Http\Controllers\Master;
 use App\Http\Controllers\Controller;
 use App\Models\Permission;
 use App\Models\PermissionModule;
+use App\Services\MasterServices\FaceCade\PermissionFacade;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Spatie\Permission\PermissionRegistrar;
 
 class PermissionController extends Controller
 {
@@ -67,19 +67,11 @@ class PermissionController extends Controller
             'guard_name' => 'nullable|string|max:50',
         ]);
 
-        try {
-            $permission = Permission::create([
-                'name' => trim($validated['name']),
-                'module_id' => $validated['module_id'] ?? null,
-                'guard_name' => $validated['guard_name'] ?? 'web',
-            ]);
+        $res = PermissionFacade::execute('store', $validated);
 
-            app(PermissionRegistrar::class)->forgetCachedPermissions();
-
-            return redirect()->route('master.permission')->with('success', "Permission '{$permission->name}' berhasil ditambahkan.");
-        } catch (\Throwable $e) {
-            return back()->withInput()->with('error', 'Gagal menambah permission: '.$e->getMessage());
-        }
+        return ($res['success'] ?? false)
+            ? redirect()->route('master.permission')->with('success', $res['message'])
+            : back()->withInput()->with('error', $res['message'] ?? 'Gagal menambah permission.');
     }
 
     public function update(Request $request, Permission $permission): RedirectResponse
@@ -89,29 +81,20 @@ class PermissionController extends Controller
             'module_id' => 'nullable|integer|exists:db_sdnprojectmanagement.permission_module,id',
         ]);
 
-        try {
-            $permission->update([
-                'name' => trim($validated['name']),
-                'module_id' => $validated['module_id'] ?? null,
-            ]);
-            app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $validated['permission_id'] = $permission->id;
+        $res = PermissionFacade::execute('update', $validated);
 
-            return redirect()->route('master.permission')->with('success', "Permission '{$permission->name}' berhasil diperbarui.");
-        } catch (\Throwable $e) {
-            return back()->withInput()->with('error', 'Gagal memperbarui permission: '.$e->getMessage());
-        }
+        return ($res['success'] ?? false)
+            ? redirect()->route('master.permission')->with('success', $res['message'])
+            : back()->withInput()->with('error', $res['message'] ?? 'Gagal memperbarui permission.');
     }
 
     public function destroy(Permission $permission): RedirectResponse
     {
-        try {
-            $name = $permission->name;
-            $permission->delete();
-            app(PermissionRegistrar::class)->forgetCachedPermissions();
+        $res = PermissionFacade::execute('destroy', ['permission_id' => $permission->id]);
 
-            return redirect()->route('master.permission')->with('success', "Permission '{$name}' berhasil dihapus.");
-        } catch (\Throwable $e) {
-            return back()->with('error', 'Gagal menghapus permission: '.$e->getMessage());
-        }
+        return ($res['success'] ?? false)
+            ? redirect()->route('master.permission')->with('success', $res['message'])
+            : back()->with('error', $res['message'] ?? 'Gagal menghapus permission.');
     }
 }

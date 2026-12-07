@@ -17,5 +17,5 @@ Setiap modul memiliki folder controller dan folder view tersendiri, dengan **1 c
 
 ## 4. Template UI, Async Table & Frontend
 - Halaman login dan pemulihan password wajib menggunakan template **Enterprise 2-Column Split Curtain** bawaan `SDN_MockupProjectKanban` (`resources/views/auth/{login,forgot-password,otp,reset-password}.blade.php` + `public/assets/js/auth.js` + `public/assets/css/styles.css`).
-- Layout utama aplikasi menggunakan `resources/views/layouts/app.blade.php` dengan `navbar.blade.php`, `sidebar.blade.php`, dan `splash_screen.blade.php` (tanpa duplikasi transisi link di `splash_screen.js`).
+- Layout utama aplikasi menggunakan `resources/views/layouts/app.blade.php` dengan `navbar.blade.php`, `sidebar.blade.php`, `splash_screen.blade.php` (tanpa duplikasi transisi link di `splash_screen.js`), serta **Global Bootstrap 5 Toast** (`window.showAppToast`) untuk seluruh umpan balik CRUD.
 - **Pola Data Table Async**: Halaman daftar data menggunakan `index()` (shell + filter form) dan `indexAsync()` (`GET .../async` merender `index_async.blade.php`), dengan pemicu search/filter berbasis **submit tombol Cari** (`#filterForm`), pagination AJAX, serta **loading overlay** (`showAsyncLoading()`) di atas kontainer tabel. Rujuk pola lengkap di `.ai/brain/ASYNC_VIEW_PATTERN.md`.

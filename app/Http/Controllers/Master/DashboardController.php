@@ -23,7 +23,6 @@ class DashboardController extends Controller
 
         return view('master.dashboard.index', compact('roles'));
     }
-
     public function indexAsync(Request $request): View
     {
         $search = trim((string) $request->query('search', ''));
@@ -52,13 +51,13 @@ class DashboardController extends Controller
             }
 
             if ($roleFilter !== '') {
-                $usersQuery->whereHas('roles', fn ($q) => $q->where('name', $roleFilter));
+                $usersQuery->whereHas('roles', fn($q) => $q->where('name', $roleFilter));
             }
 
             $recentUsers = $usersQuery->take(8)->get();
             $roles = Role::withCount('users')->orderBy('name')->get();
         } catch (\Throwable $e) {
-            $dbError = 'Koneksi ke database db_sdnprojectmanagement belum tersedia: '.$e->getMessage();
+            $dbError = 'Koneksi ke database db_sdnprojectmanagement belum tersedia: ' . $e->getMessage();
         }
 
         return view('master.dashboard.index_async', compact(

@@ -49,16 +49,6 @@
 </section>
 
 <div class="view-wrapper flex-grow-1 p-4">
-    @if (session('success'))
-        <div class="alert alert-success fs-7 rounded-3 mb-3">{{ session('success') }}</div>
-    @endif
-    @if (session('error'))
-        <div class="alert alert-danger fs-7 rounded-3 mb-3">{{ session('error') }}</div>
-    @endif
-    @if ($errors->any())
-        <div class="alert alert-danger fs-7 rounded-3 mb-3">{{ $errors->first() }}</div>
-    @endif
-
     <div id="asyncTableContainer">
         <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
             <div class="spinner-border text-primary mx-auto mb-2" role="status"></div>

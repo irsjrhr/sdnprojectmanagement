@@ -88,6 +88,7 @@ Route::middleware('auth')->group(function () {
             Route::delete('/role/{role}', [RoleController::class, 'destroy'])->name('role.destroy');
             Route::get('/role/{id}/createrolepermission', [RoleController::class, 'createRolePermission'])->name('role.createrolepermission');
             Route::post('/role/{id}/storerolepermission', [RoleController::class, 'storeRolePermission'])->name('role.storerolepermission');
+            Route::post('/role/{id}/storegrouprolepermission', [RoleController::class, 'storeGroupRolePermission'])->name('role.storegrouprolepermission');
         });
 
         Route::middleware('role_or_permission:super admin|master.permission.manage')->group(function () {
