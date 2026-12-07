@@ -1,0 +1,14 @@
+<?php
+
+namespace App\Http\Controllers\Setting;
+
+use App\Http\Controllers\Controller;
+use Illuminate\View\View;
+
+class KanbanController extends Controller
+{
+    public function index(): View
+    {
+        return view('setting.kanban.index');
+    }
+}

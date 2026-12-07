@@ -1,0 +1,59 @@
+# Panduan Autentikasi & Autorisasi (`identity_db` + `spatie_`)
+
+## 1. Konfigurasi Environment (`.env`)
+Pastikan variabel berikut terisi dengan benar pada `.env`:
+- `DB_CONNECTION=sqlsrv`
+- `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_ENCRYPT`, `DB_TRUST_SERVER_CERTIFICATE`
+- `DB_DATABASE` (database aplikasi)
+- `IDENTITY_DB_DATABASE=identity_db` (database pusat autentikasi & RBAC)
+- Opsional LDAP Active Directory: `LDAP_HOST`, `LDAP_PORT`, `LDAP_BASE_DN`, `LDAP_TIMEOUT`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD`
+
+## 2. Koneksi & Tabel yang Digunakan
+Semua proses autentikasi dan autorisasi mengarah ke koneksi `identity_db`:
+- Tabel user: `users` (`App\Models\User`)
+- Tabel Spatie RBAC (`config/permission.php`):
+  - `spatie_roles` (`App\Models\Role`)
+  - `spatie_permissions` (`App\Models\Permission`)
+  - `spatie_model_has_permissions`
+  - `spatie_model_has_roles`
+  - `spatie_role_has_permissions`
+
+## 3. Alur Login & Logout
+- **Login Page** (`GET /login`): Menampilkan template **2-Column Split Curtain** (`resources/views/auth/login.blade.php`).
+- **Submit Login** (`POST /login`):
+  - Email `@sdn.id`: diverifikasi ke LDAP Active Directory melalui `LdapAuthService`, lalu dicek keberadaannya di `identity_db.users`.
+  - Non-`@sdn.id`: diverifikasi menggunakan `email` atau `username` + `password` di `identity_db.users`.
+  - Rate limiting aktif: 5 kali gagal dalam 60 detik akan memblokir sementara.
+  - Mendukung request AJAX (`public/assets/js/auth.js`) untuk animasi tirai sebelum redirect.
+- **Logout** (`POST /logout`): Mengakhiri sesi dan mengarahkan kembali ke halaman login.
+
+## 4. Alur Lupa Password & Reset Password (3 Tahap)
+Fitur pemulihan kata sandi di [ForgotPasswordController.php](file:///c:/xampp/htdocs/My_Script/sdnprojectmanagement/app/Http/Controllers/Auth/ForgotPasswordController.php) berjalan tanpa tabel database tambahan (OTP disimpan ter-hash di `Cache` selama 10 menit):
+1. **Input Email / Username (`GET /forgot-password`, `POST /forgot-password`)**:
+   - Mencari user pada `identity_db.users` berdasarkan `email` atau `username`.
+   - Akun `@sdn.id` tidak diproses secara lokal karena password dikelola melalui Active Directory (`Ctrl + Alt + Del` / IT Administrator).
+   - Mengirim OTP 6-digit via `Mail` (fallback dicatat ke `storage/logs/laravel.log` jika mailer gagal).
+2. **Verifikasi OTP (`GET /forgot-password/otp`, `POST /forgot-password/otp`, `POST /forgot-password/otp/resend`)**:
+   - Input 6-box OTP divalidasi melalui `checked_verifyOTP()` dengan pembatasan percobaan (maks. 5 kali salah per `email|ip`).
+   - Tersedia tombol kirim ulang OTP setelah hitung mundur 90 detik di `auth.js`.
+3. **Set Password Baru (`GET /reset-password`, `POST /reset-password`)**:
+   - Hanya dapat diakses jika `password_reset_email` dan `password_reset_verified` valid di sesi.
+   - Memperbarui password user (min. 8 karakter + konfirmasi) di `identity_db.users`, lalu menghapus sesi reset dan mengarahkan kembali ke halaman login.
+
+## 5. Penggunaan Autorisasi di Route & Blade
+- **Route Middleware**:
+  ```php
+  Route::middleware(['auth', 'role:super admin|admin'])->group(function () { ... });
+  Route::middleware(['auth', 'permission:master.users.view'])->group(function () { ... });
+  ```
+- **Blade Directive**:
+  ```blade
+  @role('super admin')
+      ...
+  @endrole
+
+  @can('master.users.view')
+      ...
+  @endcan
+  ```
+- Role `'super admin'` otomatis memiliki seluruh permission melalui `Gate::before` di `app/Providers/AppServiceProvider.php`.
