@@ -1,8 +1,9 @@
 # SDN Project Management — Pedoman Agent AI & Standar Proyek
 
-## 1. Bahasa Komunikasi & Pesan Git
+## 1. Bahasa Komunikasi & Aturan Ketat Git
 - **Bahasa Indonesia**: Gunakan Bahasa Indonesia yang jelas, ringkas, dan to-the-point dalam setiap penjelasan, dokumentasi, maupun pesan commit Git.
-- **Pesan Commit**: Gunakan format konvensional berbahasa Indonesia (misal: `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`).
+- **DILARANG Operasi Git Otomatis**: Agent **TIDAK BOLEH** menjalankan operasi Git (`git init`, `git add`, `git commit`, `git push`, `git pull`, `git merge`, `git rebase`, `git reset`, `git checkout`, `git remote`, dll.) secara otomatis setelah membuat atau mengubah kode. Operasi Git **HANYA** boleh dijalankan apabila user secara eksplisit memerintahkannya.
+- **Pesan Commit**: Jika diminta melakukan commit, gunakan format konvensional berbahasa Indonesia (misal: `feat:`, `fix:`, `refactor:`, `docs:`, `chore:`).
 
 ## 2. Arsitektur Modular Controller & View
 Setiap modul memiliki folder controller dan folder view tersendiri, dengan **1 controller per menu**:
@@ -12,9 +13,9 @@ Setiap modul memiliki folder controller dan folder view tersendiri, dengan **1 c
 
 ## 3. Database & Larangan Migrasi Sepihak
 - **DILARANG** menjalankan `php artisan migrate`, `migrate:fresh`, `db:seed`, atau operasi perubahan skema database secara otomatis tanpa instruksi eksplisit dari user.
-- Aplikasi menggunakan dua koneksi utama di `config/database.php`:
+- Aplikasi menggunakan koneksi di `config/database.php`:
   - `sqlsrv` (`DB_DATABASE`, schema `DB_SCHEMA`) sebagai database utama aplikasi.
-  - `identity_db` (`IDENTITY_DB_DATABASE`) khusus untuk tabel autentikasi (`users`) dan autorisasi (`spatie_*`).
+  - `db_sdnprojectmanagement` (`AUTH_DB_DATABASE`, default `db_sdnprojectmanagement`) khusus untuk tabel autentikasi (`users`) dan autorisasi (`roles`, `permissions`, `model_has_roles`, `model_has_permissions`, `role_has_permissions`).
 
 ## 4. Template UI & Frontend
 - Halaman login wajib menggunakan template **Enterprise 2-Column Split Curtain** bawaan `SDN_MockupProjectKanban` (`resources/views/auth/login.blade.php` + `public/assets/js/auth.js` + `public/assets/css/styles.css`).

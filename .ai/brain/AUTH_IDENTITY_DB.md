@@ -1,9 +1,9 @@
 # Auth & Identity DB Brain Notes
 
 ## Key Files
-- `config/database.php` -> koneksi `identity_db`
-- `config/permission.php` -> model `App\Models\Role` & `App\Models\Permission`, prefix tabel `spatie_*`
-- `app/Models/User.php`, `app/Models/Role.php`, `app/Models/Permission.php` -> `$connection = 'identity_db'`
+- `config/database.php` -> koneksi `db_sdnprojectmanagement`
+- `config/permission.php` -> model `App\Models\Role` & `App\Models\Permission`, tabel standar Spatie (`roles`, `permissions`, `model_has_permissions`, `model_has_roles`, `role_has_permissions`)
+- `app/Models/User.php` (`$table = 'users'`), `app/Models/Role.php` (`$table = 'roles'`), `app/Models/Permission.php` (`$table = 'permissions'`) -> `$connection = 'db_sdnprojectmanagement'`
 - `app/Services/LdapAuthService.php` & `app/Exceptions/LdapAuthenticationException.php`
 - `app/Http/Controllers/Auth/AuthenticatedSessionController.php`
 - `app/Http/Controllers/Auth/ForgotPasswordController.php` (3-step recovery: `store` -> `verifyOtp`/`checked_verifyOTP` -> `resetPassword`)
@@ -12,7 +12,7 @@
 - `resources/views/auth/{login,forgot-password,otp,reset-password}.blade.php` & `public/assets/js/auth.js` -> 2-Column Split Curtain Auth UI
 
 ## Notes
-- Jangan menjalankan `php artisan migrate` untuk tabel Spatie atau `users` pada `sdnprojectmanagement`, karena tabel `users` dan `spatie_*` sudah dikelola terpusat di database `identity_db`.
+- Jangan menjalankan `php artisan migrate` untuk tabel Spatie atau `users` tanpa instruksi eksplisit; gunakan DDL di `documentation/sql/db_sdnprojectmanagement_auth_rbac_ddl.sql` pada database `db_sdnprojectmanagement`.
 - `SESSION_DRIVER=file` dan `CACHE_STORE=file` digunakan agar sesi login dan penyimpanan hash OTP tidak membutuhkan tabel tambahan di database aplikasi.
 - Pada `ForgotPasswordController::checked_verifyOTP()`, syntax kode bypass OTP yang dipasang user harus tetap dipertahankan.
 - Pada `.env`, pastikan `DB_CONNECTION=sqlsrv` tidak tertimpa oleh nilai lama jika melakukan konfigurasi ulang.

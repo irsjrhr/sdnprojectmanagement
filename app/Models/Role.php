@@ -6,6 +6,6 @@ use Spatie\Permission\Models\Role as SpatieRole;
 
 class Role extends SpatieRole
 {
-    protected $connection = 'identity_db';
-    protected $table = 'spatie_roles';
+    protected $connection = 'db_sdnprojectmanagement';
+    protected $table = 'roles';
 }

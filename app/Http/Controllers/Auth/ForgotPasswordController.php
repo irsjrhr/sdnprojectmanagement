@@ -56,7 +56,7 @@ class ForgotPasswordController extends Controller
         }
 
         // Tolak reset password lokal jika akun menggunakan domain @sdn.id (dikelola Active Directory)
-        if (Str::endsWith(strtolower($user->email), '@sdn.id')) {
+        if (Str::contains($login, '@') && Str::endsWith($login, '@sdn.id')) {
             return $this->errorResponse(
                 $request,
                 'Akun @sdn.id menggunakan Active Directory. Silakan reset password melalui Ctrl + Alt + Del atau hubungi IT Administrator.',

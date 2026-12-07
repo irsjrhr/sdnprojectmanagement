@@ -1,34 +1,34 @@
-# Aturan Autentikasi & Autorisasi (`identity_db` + `spatie_`)
+# Aturan Autentikasi & Autorisasi (`db_sdnprojectmanagement`)
 
 ## 1. Koneksi Database & Model
-Seluruh model autentikasi dan autorisasi **WAJIB** menggunakan koneksi `identity_db`:
-- `App\Models\User` (`$connection = 'identity_db'`, `$table = 'users'`, menggunakan trait `Spatie\Permission\Traits\HasRoles`).
-- `App\Models\Role` (extends `Spatie\Permission\Models\Role`, `$connection = 'identity_db'`).
-- `App\Models\Permission` (extends `Spatie\Permission\Models\Permission`, `$connection = 'identity_db'`).
+Seluruh model autentikasi dan autorisasi **WAJIB** menggunakan koneksi `db_sdnprojectmanagement` dengan nama tabel standar tanpa prefix `spatie_`:
+- `App\Models\User` (`$connection = 'db_sdnprojectmanagement'`, `$table = 'users'`, menggunakan trait `Spatie\Permission\Traits\HasRoles`).
+- `App\Models\Role` (extends `Spatie\Permission\Models\Role`, `$connection = 'db_sdnprojectmanagement'`, `$table = 'roles'`).
+- `App\Models\Permission` (extends `Spatie\Permission\Models\Permission`, `$connection = 'db_sdnprojectmanagement'`, `$table = 'permissions'`).
 
-## 2. Prefix Tabel Spatie (`config/permission.php`)
+## 2. Tabel Spatie (`config/permission.php`)
 Model dan nama tabel pada `config/permission.php` **WAJIB** mengarah ke:
 - `models.role` -> `App\Models\Role`
 - `models.permission` -> `App\Models\Permission`
 - `table_names`:
-  - `roles` -> `spatie_roles`
-  - `permissions` -> `spatie_permissions`
-  - `model_has_permissions` -> `spatie_model_has_permissions`
-  - `model_has_roles` -> `spatie_model_has_roles`
-  - `role_has_permissions` -> `spatie_role_has_permissions`
+  - `roles` -> `roles`
+  - `permissions` -> `permissions`
+  - `model_has_permissions` -> `model_has_permissions`
+  - `model_has_roles` -> `model_has_roles`
+  - `role_has_permissions` -> `role_has_permissions`
 
 ## 3. Alur Autentikasi (`AuthenticatedSessionController`)
 - Field login menerima `id_user` (email atau username) dan `password` + opsional `remember`.
 - Rate limiting: maksimal 5 percobaan per 60 detik per kombinasi `id_user|ip`.
-- Jika `id_user` berakhiran `@sdn.id`: autentikasi ke Active Directory via `App\Services\LdapAuthService`, lalu cocokkan record `User` di `identity_db`.
-- Selain `@sdn.id`: autentikasi lokal menggunakan `Auth::attempt` pada `email` lalu `username` di `identity_db`.
+- Jika `id_user` berakhiran `@sdn.id`: autentikasi ke Active Directory via `App\Services\LdapAuthService`, lalu cocokkan record `User` di `db_sdnprojectmanagement`.
+- Selain `@sdn.id`: autentikasi lokal menggunakan `Auth::attempt` pada `email` lalu `username` di `db_sdnprojectmanagement`.
 - Mendukung respons JSON (AJAX untuk animasi curtain `auth.js`) maupun redirect standar Laravel.
 
 ## 4. Alur Lupa Password (`ForgotPasswordController`)
 - Terdiri dari 3 tahap pada middleware `guest` (`routes/auth.php`):
-  1. **Request OTP** (`GET/POST /forgot-password`): Mencari akun pada `identity_db.users` berdasarkan `email` atau `username`. Akun `@sdn.id` ditolak untuk reset lokal karena password dikelola oleh Active Directory. Menghasilkan OTP 6-digit (berlaku 10 menit di `Cache`) dan mengirimkannya via `Mail` (fallback ke log jika mailer gagal).
+  1. **Request OTP** (`GET/POST /forgot-password`): Mencari akun pada `db_sdnprojectmanagement.users` berdasarkan `email` atau `username`. Akun `@sdn.id` ditolak untuk reset lokal karena password dikelola oleh Active Directory. Menghasilkan OTP 6-digit (berlaku 10 menit di `Cache`) dan mengirimkannya via `Mail` (fallback ke log jika mailer gagal).
   2. **Verifikasi OTP** (`GET/POST /forgot-password/otp`, `POST /forgot-password/otp/resend`): Memverifikasi 6-digit OTP melalui `checked_verifyOTP()` (dengan rate limiter 5 percobaan salah / 60 detik, serta mempertahankan syntax bypass yang telah dikonfigurasi pada controller) lalu menandai `password_reset_verified` di sesi.
-  3. **Reset Password** (`GET/POST /reset-password`): Memerlukan `password_reset_email` dan `password_reset_verified` di sesi, memperbarui `password` di `identity_db.users`, lalu membersihkan sesi reset.
+  3. **Reset Password** (`GET/POST /reset-password`): Memerlukan `password_reset_email` dan `password_reset_verified` di sesi, memperbarui `password` di `db_sdnprojectmanagement.users`, lalu membersihkan sesi reset.
 - Seluruh view (`login.blade.php`, `forgot-password.blade.php`, `otp.blade.php`, `reset-password.blade.php`) menggunakan template **2-Column Split Curtain** dan terhubung ke `public/assets/js/auth.js`.
 
 ## 5. Autorisasi & Middleware

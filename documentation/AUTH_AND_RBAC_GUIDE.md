@@ -1,28 +1,29 @@
-# Panduan Autentikasi & Autorisasi (`identity_db` + `spatie_`)
+# Panduan Autentikasi & Autorisasi (`db_sdnprojectmanagement`)
 
 ## 1. Konfigurasi Environment (`.env`)
 Pastikan variabel berikut terisi dengan benar pada `.env`:
 - `DB_CONNECTION=sqlsrv`
 - `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_ENCRYPT`, `DB_TRUST_SERVER_CERTIFICATE`
 - `DB_DATABASE` (database aplikasi)
-- `IDENTITY_DB_DATABASE=identity_db` (database pusat autentikasi & RBAC)
+- `AUTH_DB_DATABASE=db_sdnprojectmanagement` (database autentikasi & RBAC)
 - Opsional LDAP Active Directory: `LDAP_HOST`, `LDAP_PORT`, `LDAP_BASE_DN`, `LDAP_TIMEOUT`, `LDAP_BIND_DN`, `LDAP_BIND_PASSWORD`
 
 ## 2. Koneksi & Tabel yang Digunakan
-Semua proses autentikasi dan autorisasi mengarah ke koneksi `identity_db`:
+Semua proses autentikasi (`config/auth.php` -> `App\Models\User`) dan autorisasi mengarah ke koneksi `db_sdnprojectmanagement` pada `config/database.php` (`driver: sqlsrv`, default `db_sdnprojectmanagement`) tanpa prefix `spatie_`:
 - Tabel user: `users` (`App\Models\User`)
 - Tabel Spatie RBAC (`config/permission.php`):
-  - `spatie_roles` (`App\Models\Role`)
-  - `spatie_permissions` (`App\Models\Permission`)
-  - `spatie_model_has_permissions`
-  - `spatie_model_has_roles`
-  - `spatie_role_has_permissions`
+  - `roles` (`App\Models\Role`)
+  - `permissions` (`App\Models\Permission`)
+  - `model_has_permissions`
+  - `model_has_roles`
+  - `role_has_permissions`
+- Skrip SQL Server DDL tersedia di [db_sdnprojectmanagement_auth_rbac_ddl.sql](sql/db_sdnprojectmanagement_auth_rbac_ddl.sql).
 
 ## 3. Alur Login & Logout
 - **Login Page** (`GET /login`): Menampilkan template **2-Column Split Curtain** (`resources/views/auth/login.blade.php`).
 - **Submit Login** (`POST /login`):
-  - Email `@sdn.id`: diverifikasi ke LDAP Active Directory melalui `LdapAuthService`, lalu dicek keberadaannya di `identity_db.users`.
-  - Non-`@sdn.id`: diverifikasi menggunakan `email` atau `username` + `password` di `identity_db.users`.
+  - Email `@sdn.id`: diverifikasi ke LDAP Active Directory melalui `LdapAuthService`, lalu dicek keberadaannya di `db_sdnprojectmanagement.users`.
+  - Non-`@sdn.id`: diverifikasi menggunakan `email` atau `username` + `password` di `db_sdnprojectmanagement.users`.
   - Rate limiting aktif: 5 kali gagal dalam 60 detik akan memblokir sementara.
   - Mendukung request AJAX (`public/assets/js/auth.js`) untuk animasi tirai sebelum redirect.
 - **Logout** (`POST /logout`): Mengakhiri sesi dan mengarahkan kembali ke halaman login.
@@ -30,7 +31,7 @@ Semua proses autentikasi dan autorisasi mengarah ke koneksi `identity_db`:
 ## 4. Alur Lupa Password & Reset Password (3 Tahap)
 Fitur pemulihan kata sandi di [ForgotPasswordController.php](file:///c:/xampp/htdocs/My_Script/sdnprojectmanagement/app/Http/Controllers/Auth/ForgotPasswordController.php) berjalan tanpa tabel database tambahan (OTP disimpan ter-hash di `Cache` selama 10 menit):
 1. **Input Email / Username (`GET /forgot-password`, `POST /forgot-password`)**:
-   - Mencari user pada `identity_db.users` berdasarkan `email` atau `username`.
+   - Mencari user pada `db_sdnprojectmanagement.users` berdasarkan `email` atau `username`.
    - Akun `@sdn.id` tidak diproses secara lokal karena password dikelola melalui Active Directory (`Ctrl + Alt + Del` / IT Administrator).
    - Mengirim OTP 6-digit via `Mail` (fallback dicatat ke `storage/logs/laravel.log` jika mailer gagal).
 2. **Verifikasi OTP (`GET /forgot-password/otp`, `POST /forgot-password/otp`, `POST /forgot-password/otp/resend`)**:
@@ -38,7 +39,7 @@ Fitur pemulihan kata sandi di [ForgotPasswordController.php](file:///c:/xampp/ht
    - Tersedia tombol kirim ulang OTP setelah hitung mundur 90 detik di `auth.js`.
 3. **Set Password Baru (`GET /reset-password`, `POST /reset-password`)**:
    - Hanya dapat diakses jika `password_reset_email` dan `password_reset_verified` valid di sesi.
-   - Memperbarui password user (min. 8 karakter + konfirmasi) di `identity_db.users`, lalu menghapus sesi reset dan mengarahkan kembali ke halaman login.
+   - Memperbarui password user (min. 8 karakter + konfirmasi) di `db_sdnprojectmanagement.users`, lalu menghapus sesi reset dan mengarahkan kembali ke halaman login.
 
 ## 5. Penggunaan Autorisasi di Route & Blade
 - **Route Middleware**:

@@ -14,9 +14,9 @@ class User extends Authenticatable
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, HasRoles;
 
-    protected $connection = 'identity_db';
+    protected $connection = 'db_sdnprojectmanagement';
 
-    protected $table = 'spatie_users';
+    protected $table = 'users';
 
     /**
      * The attributes that are mass assignable.

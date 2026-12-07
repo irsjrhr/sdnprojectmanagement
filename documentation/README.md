@@ -14,4 +14,5 @@ Aplikasi manajemen proyek internal SDN berbasis Laravel 12 dengan arsitektur mod
    - `general`, `account`, `account-security`, `kanban`, `notifications`, `integrations`, `security`
 
 ## Dokumentasi Terkait
-- [Panduan Autentikasi & RBAC (`identity_db` + `spatie_`)](AUTH_AND_RBAC_GUIDE.md)
+- [Panduan Autentikasi & RBAC (`db_sdnprojectmanagement`)](AUTH_AND_RBAC_GUIDE.md)
+- [SQL DDL Autentikasi & RBAC (`db_sdnprojectmanagement`)](sql/db_sdnprojectmanagement_auth_rbac_ddl.sql)
