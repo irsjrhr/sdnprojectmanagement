@@ -25,7 +25,8 @@ const SPLASH_SELECTOR = '#appSplashScreen, .splash_screen'; // Selector DOM elem
      * Objek Controller Splash Screen menggunakan jQuery
      */
     const SplashScreen = {
-        // Status apakah splash screen sudah ditutup
+        // Status apakah splash screen sudah diinisialisasi / ditutup
+        hasInitialized: false,
         isDismissed: false,
 
         // Timer references
@@ -37,6 +38,11 @@ const SPLASH_SELECTOR = '#appSplashScreen, .splash_screen'; // Selector DOM elem
          * Inisialisasi awal saat halaman mulai dimuat
          */
         init: function () {
+            if (this.hasInitialized) {
+                return;
+            }
+            this.hasInitialized = true;
+
             const self = this;
             const $splash = $(SPLASH_SELECTOR);
 
@@ -88,9 +94,8 @@ const SPLASH_SELECTOR = '#appSplashScreen, .splash_screen'; // Selector DOM elem
                 });
             }
 
-            // Aktifkan proteksi spesifik untuk Back/Forward Navigation & transisi halaman
+            // Aktifkan proteksi spesifik untuk Back/Forward Navigation & error handling
             this.bindNavigationGuards();
-            this.bindLinkTransitions();
             this.bindErrorHandling();
         },
 

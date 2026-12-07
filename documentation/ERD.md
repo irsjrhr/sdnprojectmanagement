@@ -6,12 +6,13 @@ Seluruh entitas berikut dirancang untuk dijalankan pada database utama **`db_sdn
 
 ```mermaid
 erDiagram
-    users ||--o{ model_has_roles : "memiliki"
+    users ||--o{ model_has_roles : "memiliki (maks 1)"
     roles ||--o{ model_has_roles : "dimiliki"
     users ||--o{ model_has_permissions : "memiliki langsung"
     permissions ||--o{ model_has_permissions : "diberikan ke"
     roles ||--o{ role_has_permissions : "memiliki"
     permissions ||--o{ role_has_permissions : "dipetakan ke"
+    permission_module ||--o{ permissions : "mengelompokkan (module_id)"
 
     users ||--o{ projects : "memimpin (owner_id)"
     projects ||--o{ project_members : "beranggotakan"
@@ -52,8 +53,18 @@ erDiagram
         nvarchar guard_name
     }
 
+    permission_module {
+        bigint id PK
+        nvarchar name UK
+        nvarchar slug UK
+        nvarchar description
+        datetime2 created_at
+        datetime2 updated_at
+    }
+
     permissions {
         bigint id PK
+        bigint module_id FK
         nvarchar name
         nvarchar guard_name
     }

@@ -4,9 +4,14 @@
 Seluruh model autentikasi dan autorisasi **WAJIB** menggunakan koneksi `db_sdnprojectmanagement` dengan nama tabel standar tanpa prefix `spatie_`:
 - `App\Models\User` (`$connection = 'db_sdnprojectmanagement'`, `$table = 'users'`, menggunakan trait `Spatie\Permission\Traits\HasRoles`).
 - `App\Models\Role` (extends `Spatie\Permission\Models\Role`, `$connection = 'db_sdnprojectmanagement'`, `$table = 'roles'`).
-- `App\Models\Permission` (extends `Spatie\Permission\Models\Permission`, `$connection = 'db_sdnprojectmanagement'`, `$table = 'permissions'`).
+- `App\Models\Permission` (extends `Spatie\Permission\Models\Permission`, `$connection = 'db_sdnprojectmanagement'`, `$table = 'permissions'`, relasi `belongsTo` ke `PermissionModule` via `module_id`).
+- `App\Models\PermissionModule` (`$connection = 'db_sdnprojectmanagement'`, `$table = 'permission_module'`, relasi One-to-Many `hasMany` ke `Permission`).
 
-## 2. Tabel Spatie (`config/permission.php`)
+## 2. Aturan Bisnis RBAC (1 User = 1 Role, 1 Role = Banyak Permission)
+- Setiap user maksimal memiliki **1 role** (`UsersController` memvalidasi input tunggal `role` + `syncRoles`, dan di SQL Server dijaga oleh `UQ_model_has_roles_single_role_per_model`).
+- Setiap role dapat memiliki **banyak permission** yang dikelola pada halaman terpisah `master.role.createrolepermission` (`Crypt::encrypt($role->id)`), sedangkan modal pada `/master/role` hanya untuk tambah/edit nama role.
+
+## 3. Tabel Spatie (`config/permission.php`)
 Model dan nama tabel pada `config/permission.php` **WAJIB** mengarah ke:
 - `models.role` -> `App\Models\Role`
 - `models.permission` -> `App\Models\Permission`

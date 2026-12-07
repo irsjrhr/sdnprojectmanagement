@@ -65,6 +65,12 @@
                                 'active' => in_array($currentPage, ['master-permission', 'permission']),
                             ],
                             [
+                                'title' => 'Permission Module',
+                                'url' => route('master.permission-module'),
+                                'icon' => 'fa-solid fa-cubes',
+                                'active' => in_array($currentPage, ['master-permission-module', 'permission-module']),
+                            ],
+                            [
                                 'title' => 'Users List',
                                 'url' => route('master.users'),
                                 'icon' => 'fa-solid fa-users-gear',

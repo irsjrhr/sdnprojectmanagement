@@ -7,128 +7,98 @@
 @endphp
 
 @section('content')
-<!-- Page Header -->
-            <section class="project-header p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <div class="project-title-area d-flex align-items-center gap-3">
-                    <div class="project-icon-badge rounded-3 d-flex align-items-center justify-content-center text-white bg-dark">
-                        <i class="fa-regular fa-compass fs-4"></i>
-                    </div>
-                    <div>
-                        <h1 class="project-title h3 fw-extrabold mb-0">Master Administration</h1>
-                        <span class="text-muted fs-7">Control access rights, system roles, and user directory</span>
-                    </div>
-                </div>
-            </section>
+<section class="project-header p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="project-title-area d-flex align-items-center gap-3">
+        <div class="project-icon-badge rounded-3 d-flex align-items-center justify-content-center text-white bg-dark">
+            <i class="fa-regular fa-compass fs-4"></i>
+        </div>
+        <div>
+            <h1 class="project-title h3 fw-extrabold mb-0">Master Administration</h1>
+            <span class="text-muted fs-7">Control access rights, system roles, and user directory (db_sdnprojectmanagement)</span>
+        </div>
+    </div>
 
-            <!-- Master Dashboard Content -->
-            <div class="view-wrapper flex-grow-1 p-4">
-                <div class="row g-3 mb-4">
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card shadow-sm border rounded-4 p-3 bg-white">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                <div>
-                                    <span class="fs-8 text-uppercase fw-bold text-muted d-block mb-1">Total Users</span>
-                                    <h3 class="h4 fw-extrabold mb-0">28</h3>
-                                </div>
-                                <div class="stat-icon bg-primary-subtle text-primary rounded-3 p-3 d-flex align-items-center justify-content-center">
-                                    <i class="fa-solid fa-users-gear fs-4"></i>
-                                </div>
-                            </div>
-                            <span class="fs-8 text-success fw-semibold"><i class="fa-solid fa-circle-check"></i> 26 Active accounts</span>
-                        </div>
-                    </div>
+    <form id="filterForm" class="d-flex flex-wrap align-items-center gap-2">
+        <div class="input-group" style="width: 220px;">
+            <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted fs-8"></i></span>
+            <input type="text" class="form-control fs-7" id="filterSearch" placeholder="Cari recent user...">
+        </div>
+        <select class="form-select fs-7" id="filterRole" style="width: 170px;">
+            <option value="">Semua Role</option>
+            @foreach ($roles as $r)
+                <option value="{{ $r->name }}">{{ $r->name }}</option>
+            @endforeach
+        </select>
+        <button type="submit" class="btn btn-primary fs-7 fw-semibold" title="Terapkan Filter">
+            <i class="fa-solid fa-magnifying-glass me-1"></i> Cari
+        </button>
+        <button type="button" class="btn btn-light border fs-7" id="btnResetFilter" title="Reset Filter">
+            <i class="fa-solid fa-rotate-left"></i>
+        </button>
+    </form>
+</section>
 
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card shadow-sm border rounded-4 p-3 bg-white">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                <div>
-                                    <span class="fs-8 text-uppercase fw-bold text-muted d-block mb-1">Total Roles</span>
-                                    <h3 class="h4 fw-extrabold text-primary mb-0">5</h3>
-                                </div>
-                                <div class="stat-icon bg-info-subtle text-info rounded-3 p-3 d-flex align-items-center justify-content-center">
-                                    <i class="fa-solid fa-user-shield fs-4"></i>
-                                </div>
-                            </div>
-                            <span class="fs-8 text-muted fw-semibold">Admin, PM, Dev, QA, Viewer</span>
-                        </div>
-                    </div>
+<div class="view-wrapper flex-grow-1 p-4" id="asyncContainer">
+    <div class="text-center py-5 text-muted">
+        <div class="spinner-border text-primary mb-2" role="status"></div>
+        <div class="fs-7">Memuat data dashboard...</div>
+    </div>
+</div>
 
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card shadow-sm border rounded-4 p-3 bg-white">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                <div>
-                                    <span class="fs-8 text-uppercase fw-bold text-muted d-block mb-1">Permissions</span>
-                                    <h3 class="h4 fw-extrabold text-success mb-0">32</h3>
-                                </div>
-                                <div class="stat-icon bg-success-subtle text-success rounded-3 p-3 d-flex align-items-center justify-content-center">
-                                    <i class="fa-solid fa-key fs-4"></i>
-                                </div>
-                            </div>
-                            <span class="fs-8 text-muted fw-semibold">Granular system access rules</span>
-                        </div>
-                    </div>
+@push('scripts')
+<script>
+$(document).ready(function () {
+    let debounceTimer = null;
 
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card shadow-sm border rounded-4 p-3 bg-white">
-                            <div class="d-flex align-items-center justify-content-between mb-2">
-                                <div>
-                                    <span class="fs-8 text-uppercase fw-bold text-muted d-block mb-1">Security Health</span>
-                                    <h3 class="h4 fw-extrabold text-success mb-0">99.8%</h3>
-                                </div>
-                                <div class="stat-icon bg-warning-subtle text-warning rounded-3 p-3 d-flex align-items-center justify-content-center">
-                                    <i class="fa-solid fa-shield-halved fs-4"></i>
-                                </div>
-                            </div>
-                            <span class="fs-8 text-success fw-semibold"><i class="fa-solid fa-lock"></i> 2FA Enforced</span>
-                        </div>
-                    </div>
-                </div>
+    function showAsyncLoading() {
+        const $container = $('#asyncContainer');
+        $container.addClass('position-relative');
+        if (!$container.find('.async-loading-overlay').length) {
+            $container.append(
+                '<div class="async-loading-overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center rounded-4" style="background: rgba(255,255,255,0.7); backdrop-filter: blur(1px); z-index: 10;">' +
+                    '<div class="bg-white border shadow-sm rounded-3 px-3 py-2 d-flex align-items-center gap-2 fs-7 fw-semibold text-primary">' +
+                        '<span class="spinner-border spinner-border-sm" role="status"></span>' +
+                        '<span>Memuat data...</span>' +
+                    '</div>' +
+                '</div>'
+            );
+        }
+    }
 
-                <div class="row g-4">
-                    <div class="col-12 col-lg-8">
-                        <div class="card shadow-sm border rounded-4 p-4 bg-white">
-                            <h2 class="h6 fw-bold mb-3">Quick Navigation</h2>
-                            <div class="row g-3">
-                                <div class="col-md-4">
-                                    <a href="{{ route('master.role') }}" class="card text-decoration-none border rounded-3 p-3 text-center h-100 hover-shadow">
-                                        <i class="fa-solid fa-user-shield fs-2 text-primary mb-2"></i>
-                                        <h3 class="h6 fw-bold text-dark mb-1">Role Management</h3>
-                                        <span class="text-muted fs-8">Configure access groups</span>
-                                    </a>
-                                </div>
-                                <div class="col-md-4">
-                                    <a href="{{ route('master.permission') }}" class="card text-decoration-none border rounded-3 p-3 text-center h-100 hover-shadow">
-                                        <i class="fa-solid fa-key fs-2 text-warning mb-2"></i>
-                                        <h3 class="h6 fw-bold text-dark mb-1">Permissions</h3>
-                                        <span class="text-muted fs-8">Assign matrix capabilities</span>
-                                    </a>
-                                </div>
-                                <div class="col-md-4">
-                                    <a href="{{ route('master.users') }}" class="card text-decoration-none border rounded-3 p-3 text-center h-100 hover-shadow">
-                                        <i class="fa-solid fa-users-gear fs-2 text-success mb-2"></i>
-                                        <h3 class="h6 fw-bold text-dark mb-1">Users Directory</h3>
-                                        <span class="text-muted fs-8">Manage active accounts</span>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+    function loadDashboardAsync() {
+        const params = {
+            search: $('#filterSearch').val() || '',
+            role: $('#filterRole').val() || ''
+        };
 
-                    <div class="col-12 col-lg-4">
-                        <div class="card shadow-sm border rounded-4 p-4 bg-white">
-                            <h2 class="h6 fw-bold mb-3">Audit Log Summary</h2>
-                            <div class="d-flex flex-column gap-3 fs-7">
-                                <div>
-                                    <span class="fw-bold text-dark">Role 'Developer' modified</span>
-                                    <span class="d-block fs-8 text-muted">10 mins ago by Super Admin</span>
-                                </div>
-                                <div>
-                                    <span class="fw-bold text-dark">User 'Daniel Johnson' assigned to Dev Team</span>
-                                    <span class="d-block fs-8 text-muted">1 hour ago by Super Admin</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+        showAsyncLoading();
+
+        $.ajax({
+            url: "{{ route('master.dashboard.async') }}",
+            method: 'GET',
+            data: params,
+            success: function (html) {
+                $('#asyncContainer').html(html);
+            },
+            error: function () {
+                $('#asyncContainer').html('<div class="alert alert-danger fs-7 rounded-3">Gagal memuat data dashboard secara asynchronous.</div>');
+            }
+        });
+    }
+
+    $('#filterForm').on('submit', function (e) {
+        e.preventDefault();
+        loadDashboardAsync();
+    });
+
+    $('#btnResetFilter').on('click', function () {
+        $('#filterSearch').val('');
+        $('#filterRole').val('');
+        loadDashboardAsync();
+    });
+
+    loadDashboardAsync();
+});
+</script>
+@endpush
 @endsection

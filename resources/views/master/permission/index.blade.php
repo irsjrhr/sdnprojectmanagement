@@ -7,76 +7,253 @@
 @endphp
 
 @section('content')
-<!-- Page Header -->
-            <section class="project-header p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <div class="project-title-area d-flex align-items-center gap-3">
-                    <div class="project-icon-badge rounded-3 d-flex align-items-center justify-content-center text-white bg-warning">
-                        <i class="fa-solid fa-key fs-4"></i>
-                    </div>
-                    <div>
-                        <h1 class="project-title h3 fw-extrabold mb-0">Permissions Matrix</h1>
-                        <span class="text-muted fs-7">Manage system capabilities and feature flags</span>
-                    </div>
+<section class="project-header p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="project-title-area d-flex align-items-center gap-3">
+        <div class="project-icon-badge rounded-3 d-flex align-items-center justify-content-center text-white bg-warning">
+            <i class="fa-solid fa-key fs-4"></i>
+        </div>
+        <div>
+            <h1 class="project-title h3 fw-extrabold mb-0">Permissions Directory</h1>
+            <span class="text-muted fs-7">Manage system capabilities and inspect assigned roles</span>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <form id="filterForm" class="d-flex flex-wrap align-items-center gap-2">
+            <div class="input-group" style="width: 210px;">
+                <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted fs-8"></i></span>
+                <input type="text" class="form-control fs-7" id="filterSearch" placeholder="Cari permission...">
+            </div>
+            <select class="form-select fs-7" id="filterModule" style="width: 165px;">
+                <option value="">Semua Module</option>
+                @foreach ($modules as $mod)
+                    <option value="{{ $mod->id }}">{{ $mod->name }}</option>
+                @endforeach
+                <option value="unassigned">Unassigned</option>
+            </select>
+            <select class="form-select fs-7" id="filterPerPage" style="width: 110px;">
+                <option value="10">10 / hal</option>
+                <option value="25">25 / hal</option>
+                <option value="50">50 / hal</option>
+                <option value="100">100 / hal</option>
+            </select>
+            <button type="submit" class="btn btn-outline-primary fs-7 fw-semibold" title="Terapkan Filter">
+                <i class="fa-solid fa-magnifying-glass me-1"></i> Cari
+            </button>
+            <button type="button" class="btn btn-light border fs-7" id="btnResetFilter" title="Reset Filter">
+                <i class="fa-solid fa-rotate-left"></i>
+            </button>
+        </form>
+        <a href="{{ route('master.permission-module') }}" class="btn btn-light border px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2">
+            <i class="fa-solid fa-cubes text-info"></i> Modules
+        </a>
+        <button class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addPermissionModal">
+            <i class="fa-solid fa-plus"></i> Add Permission
+        </button>
+    </div>
+</section>
+
+<div class="view-wrapper flex-grow-1 p-4">
+    @if (session('success'))
+        <div class="alert alert-success fs-7 rounded-3 mb-3">
+            <i class="fa-solid fa-circle-check me-1"></i> {{ session('success') }}
+        </div>
+    @endif
+    @if (session('error'))
+        <div class="alert alert-danger fs-7 rounded-3 mb-3">
+            <i class="fa-solid fa-circle-exclamation me-1"></i> {{ session('error') }}
+        </div>
+    @endif
+    @if ($errors->any())
+        <div class="alert alert-danger fs-7 rounded-3 mb-3">
+            <i class="fa-solid fa-circle-exclamation me-1"></i> {{ $errors->first() }}
+        </div>
+    @endif
+
+    <div id="asyncTableContainer">
+        <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
+            <div class="spinner-border text-primary mx-auto mb-2" role="status"></div>
+            <div class="fs-7">Memuat data permission...</div>
+        </div>
+    </div>
+</div>
+
+<!-- View Assigned Roles Modal -->
+<div class="modal fade" id="viewRolesModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title fw-bold mb-0">Roles Terkait</h5>
+                    <small class="text-muted font-monospace fs-8" id="viewRolesPermName"></small>
                 </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="viewRolesBody"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
 
-                <button class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-sm">
-                    <i class="fa-solid fa-plus"></i> Add Permission
-                </button>
-            </section>
-
-            <!-- Permissions Matrix Table -->
-            <div class="view-wrapper flex-grow-1 p-4">
-                <div class="card shadow-sm border rounded-4 overflow-hidden bg-white">
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
-                            <thead class="table-light">
-                                <tr class="fs-8 text-uppercase text-muted">
-                                    <th class="ps-4">Permission Name</th>
-                                    <th>Module</th>
-                                    <th>Guard</th>
-                                    <th>Admin</th>
-                                    <th>Manager</th>
-                                    <th>Dev</th>
-                                    <th class="pe-4 text-end">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody class="fs-7">
-                                <tr>
-                                    <td class="ps-4 fw-bold text-dark">projects.create</td>
-                                    <td><span class="badge bg-primary-subtle text-primary">Workspace</span></td>
-                                    <td><code>web</code></td>
-                                    <td><i class="fa-solid fa-check text-success"></i></td>
-                                    <td><i class="fa-solid fa-check text-success"></i></td>
-                                    <td><i class="fa-solid fa-xmark text-muted"></i></td>
-                                    <td class="pe-4 text-end">
-                                        <button class="btn btn-sm btn-light border"><i class="fa-solid fa-pen"></i></button>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="ps-4 fw-bold text-dark">tasks.update</td>
-                                    <td><span class="badge bg-primary-subtle text-primary">Workspace</span></td>
-                                    <td><code>web</code></td>
-                                    <td><i class="fa-solid fa-check text-success"></i></td>
-                                    <td><i class="fa-solid fa-check text-success"></i></td>
-                                    <td><i class="fa-solid fa-check text-success"></i></td>
-                                    <td class="pe-4 text-end">
-                                        <button class="btn btn-sm btn-light border"><i class="fa-solid fa-pen"></i></button>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td class="ps-4 fw-bold text-dark">users.manage</td>
-                                    <td><span class="badge bg-dark-subtle text-dark">Master</span></td>
-                                    <td><code>web</code></td>
-                                    <td><i class="fa-solid fa-check text-success"></i></td>
-                                    <td><i class="fa-solid fa-xmark text-muted"></i></td>
-                                    <td><i class="fa-solid fa-xmark text-muted"></i></td>
-                                    <td class="pe-4 text-end">
-                                        <button class="btn btn-sm btn-light border"><i class="fa-solid fa-pen"></i></button>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
+<!-- Add Permission Modal -->
+<div class="modal fade" id="addPermissionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" action="{{ route('master.permission.store') }}" class="modal-content rounded-4">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Add Permission</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold fs-7">Module</label>
+                    <select name="module_id" class="form-select">
+                        <option value="">-- Pilih Module --</option>
+                        @foreach ($modules as $mod)
+                            <option value="{{ $mod->id }}">{{ $mod->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold fs-7">Permission Name</label>
+                    <input type="text" name="name" class="form-control" placeholder="e.g. workspace.kanban-project.manage" required>
                 </div>
             </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Save Permission</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Edit Permission Modal -->
+<div class="modal fade" id="editPermissionModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <form method="POST" id="editPermissionForm" class="modal-content rounded-4">
+            @csrf
+            @method('PUT')
+            <div class="modal-header">
+                <h5 class="modal-title fw-bold">Edit Permission</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold fs-7">Module</label>
+                    <select name="module_id" id="editPermissionModuleId" class="form-select">
+                        <option value="">-- Pilih Module --</option>
+                        @foreach ($modules as $mod)
+                            <option value="{{ $mod->id }}">{{ $mod->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold fs-7">Permission Name</label>
+                    <input type="text" name="name" id="editPermissionName" class="form-control" required>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="submit" class="btn btn-primary">Update Permission</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+@push('scripts')
+<script>
+$(document).ready(function () {
+    let debounceTimer = null;
+
+    function showAsyncLoading() {
+        const $container = $('#asyncTableContainer');
+        $container.addClass('position-relative');
+        if (!$container.find('.async-loading-overlay').length) {
+            $container.append(
+                '<div class="async-loading-overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center rounded-4" style="background: rgba(255,255,255,0.7); backdrop-filter: blur(1px); z-index: 10;">' +
+                    '<div class="bg-white border shadow-sm rounded-3 px-3 py-2 d-flex align-items-center gap-2 fs-7 fw-semibold text-primary">' +
+                        '<span class="spinner-border spinner-border-sm" role="status"></span>' +
+                        '<span>Memuat data...</span>' +
+                    '</div>' +
+                '</div>'
+            );
+        }
+    }
+
+    function loadPermissionsAsync(pageUrl) {
+        const url = pageUrl || "{{ route('master.permission.async') }}";
+        const params = pageUrl ? {} : {
+            search: $('#filterSearch').val() || '',
+            module_id: $('#filterModule').val() || '',
+            per_page: $('#filterPerPage').val() || 10
+        };
+
+        showAsyncLoading();
+
+        $.ajax({
+            url: url,
+            method: 'GET',
+            data: params,
+            success: function (html) {
+                $('#asyncTableContainer').html(html);
+            },
+            error: function () {
+                $('#asyncTableContainer').html('<div class="alert alert-danger fs-7 rounded-3">Gagal memuat data permission.</div>');
+            }
+        });
+    }
+
+    $('#filterForm').on('submit', function (e) {
+        e.preventDefault();
+        loadPermissionsAsync();
+    });
+
+    $('#btnResetFilter').on('click', function () {
+        $('#filterSearch').val('');
+        $('#filterModule').val('');
+        $('#filterPerPage').val('10');
+        loadPermissionsAsync();
+    });
+
+    $(document).on('click', '#asyncTableContainer .pagination a', function (e) {
+        e.preventDefault();
+        const href = $(this).attr('href');
+        if (href) loadPermissionsAsync(href);
+    });
+
+    $(document).on('click', '.btn-edit-perm', function () {
+        $('#editPermissionForm').attr('action', "{{ url('master/permission') }}/" + $(this).data('id'));
+        $('#editPermissionName').val($(this).data('name'));
+        $('#editPermissionModuleId').val($(this).data('module-id') || '');
+    });
+
+    $(document).on('click', '.btn-view-roles', function () {
+        const permName = $(this).data('name');
+        const roles = $(this).data('roles') || [];
+        $('#viewRolesPermName').text(permName);
+
+        if (!roles.length) {
+            $('#viewRolesBody').html('<div class="text-center text-muted fs-7 py-3">Belum ada role yang dipetakan secara eksplisit ke permission ini.</div>');
+            return;
+        }
+
+        const html = '<div class="list-group list-group-flush">' + roles.map(r => `
+            <div class="list-group-item d-flex align-items-center justify-content-between px-0">
+                <span class="fw-semibold text-dark fs-7">
+                    <i class="fa-solid fa-user-shield text-primary me-2"></i>${r.name}
+                </span>
+                <a href="${r.url}" class="btn btn-sm btn-outline-primary fs-8">
+                    <i class="fa-solid fa-key me-1"></i> Kelola
+                </a>
+            </div>
+        `).join('') + '</div>';
+        $('#viewRolesBody').html(html);
+    });
+
+    loadPermissionsAsync();
+});
+</script>
+@endpush
 @endsection

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Master\DashboardController as MasterDashboardController;
 use App\Http\Controllers\Master\PermissionController;
+use App\Http\Controllers\Master\PermissionModuleController;
 use App\Http\Controllers\Master\RoleController;
 use App\Http\Controllers\Master\UsersController;
 use App\Http\Controllers\Monitoring\DashboardController as MonitoringDashboardController;
@@ -73,10 +74,43 @@ Route::middleware('auth')->group(function () {
 
     Route::prefix('master')->name('master.')->group(function () {
         Route::get('/', fn () => redirect()->route('master.dashboard'))->name('index');
-        Route::get('/dashboard', [MasterDashboardController::class, 'index'])->name('dashboard');
-        Route::get('/role', [RoleController::class, 'index'])->name('role');
-        Route::get('/permission', [PermissionController::class, 'index'])->name('permission');
-        Route::get('/users', [UsersController::class, 'index'])->name('users');
+
+        Route::middleware('role_or_permission:super admin|master.dashboard.view')->group(function () {
+            Route::get('/dashboard', [MasterDashboardController::class, 'index'])->name('dashboard');
+            Route::get('/dashboard/async', [MasterDashboardController::class, 'indexAsync'])->name('dashboard.async');
+        });
+
+        Route::middleware('role_or_permission:super admin|master.role.manage')->group(function () {
+            Route::get('/role', [RoleController::class, 'index'])->name('role');
+            Route::get('/role/async', [RoleController::class, 'indexAsync'])->name('role.async');
+            Route::post('/role', [RoleController::class, 'store'])->name('role.store');
+            Route::put('/role/{role}', [RoleController::class, 'update'])->name('role.update');
+            Route::delete('/role/{role}', [RoleController::class, 'destroy'])->name('role.destroy');
+            Route::get('/role/{id}/createrolepermission', [RoleController::class, 'createRolePermission'])->name('role.createrolepermission');
+            Route::post('/role/{id}/storerolepermission', [RoleController::class, 'storeRolePermission'])->name('role.storerolepermission');
+        });
+
+        Route::middleware('role_or_permission:super admin|master.permission.manage')->group(function () {
+            Route::get('/permission', [PermissionController::class, 'index'])->name('permission');
+            Route::get('/permission/async', [PermissionController::class, 'indexAsync'])->name('permission.async');
+            Route::post('/permission', [PermissionController::class, 'store'])->name('permission.store');
+            Route::put('/permission/{permission}', [PermissionController::class, 'update'])->name('permission.update');
+            Route::delete('/permission/{permission}', [PermissionController::class, 'destroy'])->name('permission.destroy');
+
+            Route::get('/permission-module', [PermissionModuleController::class, 'index'])->name('permission-module');
+            Route::get('/permission-module/async', [PermissionModuleController::class, 'indexAsync'])->name('permission-module.async');
+            Route::post('/permission-module', [PermissionModuleController::class, 'store'])->name('permission-module.store');
+            Route::put('/permission-module/{permissionModule}', [PermissionModuleController::class, 'update'])->name('permission-module.update');
+            Route::delete('/permission-module/{permissionModule}', [PermissionModuleController::class, 'destroy'])->name('permission-module.destroy');
+        });
+
+        Route::middleware('role_or_permission:super admin|master.users.manage')->group(function () {
+            Route::get('/users', [UsersController::class, 'index'])->name('users');
+            Route::get('/users/async', [UsersController::class, 'indexAsync'])->name('users.async');
+            Route::post('/users', [UsersController::class, 'store'])->name('users.store');
+            Route::put('/users/{user}', [UsersController::class, 'update'])->name('users.update');
+            Route::delete('/users/{user}', [UsersController::class, 'destroy'])->name('users.destroy');
+        });
     });
 
     Route::prefix('setting')->name('setting.')->group(function () {
