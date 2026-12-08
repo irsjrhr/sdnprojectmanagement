@@ -93,16 +93,28 @@
             <div class="modal-body">
                 <div class="mb-3">
                     <label class="form-label fw-semibold fs-7">Module</label>
-                    <select name="module_id" class="form-select">
-                        <option value="">-- Pilih Module --</option>
+                    <select name="module_id" id="addPermissionModuleId" class="form-select">
+                        <option value="" data-prefix="">-- Pilih Module --</option>
                         @foreach ($modules as $mod)
-                            <option value="{{ $mod->id }}">{{ $mod->name }}</option>
+                            @php
+                                $prefix = $mod->app
+                                    ? strtolower($mod->app->slug . '.' . $mod->slug . '.')
+                                    : strtolower($mod->slug . '.');
+                            @endphp
+                            <option value="{{ $mod->id }}" data-prefix="{{ $prefix }}">
+                                {{ $mod->app ? $mod->app->name . ' — ' : '' }}{{ $mod->name }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold fs-7">Permission Name</label>
-                    <input type="text" name="name" class="form-control" placeholder="e.g. workspace.kanban-project.manage" required>
+                    <label class="form-label fw-semibold fs-7">Permission Name <span class="text-muted fw-normal fs-8">(format: app.module.fiture)</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-primary fw-semibold fs-7 d-none" id="addPermissionPrefix"></span>
+                        <input type="text" id="addPermissionFeature" class="form-control" placeholder="fiture.action (e.g. kanban-project.manage)" required>
+                    </div>
+                    <input type="hidden" name="name" id="addPermissionFullName">
+                    <small class="text-muted fs-8 mt-1 d-block">Preview: <code id="addPermissionPreview">-</code></small>
                 </div>
             </div>
             <div class="modal-footer">
@@ -127,15 +139,27 @@
                 <div class="mb-3">
                     <label class="form-label fw-semibold fs-7">Module</label>
                     <select name="module_id" id="editPermissionModuleId" class="form-select">
-                        <option value="">-- Pilih Module --</option>
+                        <option value="" data-prefix="">-- Pilih Module --</option>
                         @foreach ($modules as $mod)
-                            <option value="{{ $mod->id }}">{{ $mod->name }}</option>
+                            @php
+                                $prefix = $mod->app
+                                    ? strtolower($mod->app->slug . '.' . $mod->slug . '.')
+                                    : strtolower($mod->slug . '.');
+                            @endphp
+                            <option value="{{ $mod->id }}" data-prefix="{{ $prefix }}">
+                                {{ $mod->app ? $mod->app->name . ' — ' : '' }}{{ $mod->name }}
+                            </option>
                         @endforeach
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold fs-7">Permission Name</label>
-                    <input type="text" name="name" id="editPermissionName" class="form-control" required>
+                    <label class="form-label fw-semibold fs-7">Permission Name <span class="text-muted fw-normal fs-8">(format: app.module.fiture)</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light text-primary fw-semibold fs-7 d-none" id="editPermissionPrefix"></span>
+                        <input type="text" id="editPermissionFeature" class="form-control" placeholder="fiture.action" required>
+                    </div>
+                    <input type="hidden" name="name" id="editPermissionFullName">
+                    <small class="text-muted fs-8 mt-1 d-block">Preview: <code id="editPermissionPreview">-</code></small>
                 </div>
             </div>
             <div class="modal-footer">
@@ -180,10 +204,43 @@ $(document).ready(function () {
         if (href) loadPermissionsAsync(href);
     });
 
+    function syncPermissionPrefix(selectSel, prefixSel, featureSel, hiddenSel, previewSel) {
+        const prefix = $(selectSel).find('option:selected').data('prefix') || '';
+        let feature = ($(featureSel).val() || '').trim();
+
+        if (prefix && feature.toLowerCase().startsWith(prefix.toLowerCase())) {
+            feature = feature.slice(prefix.length);
+            $(featureSel).val(feature);
+        }
+
+        if (prefix) {
+            $(prefixSel).text(prefix).removeClass('d-none');
+        } else {
+            $(prefixSel).text('').addClass('d-none');
+        }
+
+        const fullName = prefix + feature;
+        $(hiddenSel).val(fullName);
+        $(previewSel).text(fullName || '-');
+    }
+
+    $('#addPermissionModuleId, #addPermissionFeature').on('change input', function () {
+        syncPermissionPrefix('#addPermissionModuleId', '#addPermissionPrefix', '#addPermissionFeature', '#addPermissionFullName', '#addPermissionPreview');
+    });
+
+    $('#editPermissionModuleId, #editPermissionFeature').on('change input', function () {
+        syncPermissionPrefix('#editPermissionModuleId', '#editPermissionPrefix', '#editPermissionFeature', '#editPermissionFullName', '#editPermissionPreview');
+    });
+
+    $('#addPermissionModal').on('shown.bs.modal', function () {
+        syncPermissionPrefix('#addPermissionModuleId', '#addPermissionPrefix', '#addPermissionFeature', '#addPermissionFullName', '#addPermissionPreview');
+    });
+
     $(document).on('click', '.btn-edit-perm', function () {
         $('#editPermissionForm').attr('action', "{{ url('master/api-data/permission') }}/" + $(this).data('id'));
-        $('#editPermissionName').val($(this).data('name'));
         $('#editPermissionModuleId').val($(this).data('module-id') || '');
+        $('#editPermissionFeature').val($(this).data('name') || '');
+        syncPermissionPrefix('#editPermissionModuleId', '#editPermissionPrefix', '#editPermissionFeature', '#editPermissionFullName', '#editPermissionPreview');
     });
 
     $(document).on('click', '.btn-view-roles', function () {

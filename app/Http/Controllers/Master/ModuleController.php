@@ -49,12 +49,7 @@ class ModuleController extends Controller
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
-        $validated = $request->validate([
-            'app_id' => 'nullable|integer|exists:db_sdnprojectmanagement.app,id',
-            'name' => 'required|string|max:100|unique:db_sdnprojectmanagement.module,name',
-            'slug' => 'nullable|string|max:100|unique:db_sdnprojectmanagement.module,slug',
-            'description' => 'nullable|string|max:255',
-        ]);
+        $validated = $request->validate($this->moduleValidationRules($request));
 
         $res = ModuleFacade::execute('store', $validated);
 
@@ -66,12 +61,7 @@ class ModuleController extends Controller
      */
     public function update(Request $request, Module $module): RedirectResponse|JsonResponse
     {
-        $validated = $request->validate([
-            'app_id' => 'nullable|integer|exists:db_sdnprojectmanagement.app,id',
-            'name' => 'required|string|max:100|unique:db_sdnprojectmanagement.module,name,'.$module->id,
-            'slug' => 'nullable|string|max:100|unique:db_sdnprojectmanagement.module,slug,'.$module->id,
-            'description' => 'nullable|string|max:255',
-        ]);
+        $validated = $request->validate($this->moduleValidationRules($request, $module->id));
 
         $validated['module_id'] = $module->id;
         $res = ModuleFacade::execute('update', $validated);
@@ -87,5 +77,42 @@ class ModuleController extends Controller
         $res = ModuleFacade::execute('destroy', ['module_id' => $module->id]);
 
         return $this->crudResponse($request, $res, 'master.module', 'Gagal menghapus module.');
+    }
+
+    /**
+     * Menyusun aturan validasi Module dengan keunikan name & slug per app_id.
+     *
+     * @return array<string, mixed>
+     */
+    private function moduleValidationRules(Request $request, ?int $ignoreId = null): array
+    {
+        $appId = $request->filled('app_id') ? (int) $request->input('app_id') : null;
+
+        $uniquePerApp = function (string $column, string $label) use ($appId, $ignoreId): \Closure {
+            return function (string $attribute, mixed $value, \Closure $fail) use ($column, $label, $appId, $ignoreId): void {
+                $normalized = trim((string) $value);
+                if ($normalized === '') {
+                    return;
+                }
+
+                $query = Module::whereRaw("LOWER({$column}) = ?", [strtolower($normalized)])
+                    ->when($appId === null, fn ($q) => $q->whereNull('app_id'), fn ($q) => $q->where('app_id', $appId));
+
+                if ($ignoreId !== null) {
+                    $query->where('id', '!=', $ignoreId);
+                }
+
+                if ($query->exists()) {
+                    $fail("{$label} module '{$normalized}' sudah digunakan pada App yang dipilih.");
+                }
+            };
+        };
+
+        return [
+            'app_id' => 'nullable|integer|exists:db_sdnprojectmanagement.app,id',
+            'name' => ['required', 'string', 'max:100', $uniquePerApp('name', 'Nama')],
+            'slug' => ['nullable', 'string', 'max:100', $uniquePerApp('slug', 'Slug')],
+            'description' => 'nullable|string|max:255',
+        ];
     }
 }

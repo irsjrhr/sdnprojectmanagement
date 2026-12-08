@@ -30,7 +30,20 @@
                         </td>
                         <td><code>{{ $mod->slug }}</code></td>
                         <td class="text-secondary">{{ $mod->description ?? '-' }}</td>
-                        <td><span class="badge bg-info-subtle text-info">{{ $mod->permissions_count }} Permissions</span></td>
+                        <td>
+                            <button
+                                type="button"
+                                class="btn btn-sm bg-info-subtle text-info border-0 fw-semibold btn-view-permissions"
+                                data-name="{{ $mod->name }}"
+                                data-app="{{ $mod->app->name ?? '-' }}"
+                                data-permissions='@json($mod->permissions->map(fn ($p) => ["id" => $p->id, "name" => $p->name, "guard_name" => $p->guard_name])->values())'
+                                data-bs-toggle="modal"
+                                data-bs-target="#viewModulePermissionsModal"
+                                title="Lihat Daftar Permission"
+                            >
+                                <i class="fa-solid fa-key me-1"></i> {{ $mod->permissions_count }} {{ Str::plural('Permission', $mod->permissions_count) }}
+                            </button>
+                        </td>
                         <td class="pe-4 text-end">
                             <button
                                 type="button"

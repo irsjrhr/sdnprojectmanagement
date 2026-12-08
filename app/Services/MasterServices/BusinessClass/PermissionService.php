@@ -18,7 +18,7 @@ class PermissionService extends BaseBusinessService
     public function get_filters(): array
     {
         return ResponseContract::success_ok('Filter permissions dimuat.', [
-            'modules' => Module::orderBy('name')->get(),
+            'modules' => Module::with('app')->orderBy('name')->get(),
         ]);
     }
 
@@ -60,9 +60,17 @@ class PermissionService extends BaseBusinessService
      */
     public function store(): array
     {
+        $moduleId = $this->getPayloadValue('module_id');
+        $moduleId = $moduleId ? (int) $moduleId : null;
+        $name = trim((string) $this->getPayloadValue('name'));
+
+        if ($error = $this->validatePermissionPrefix($moduleId, $name)) {
+            return $error;
+        }
+
         $permission = Permission::create([
-            'name' => trim((string) $this->getPayloadValue('name')),
-            'module_id' => $this->getPayloadValue('module_id'),
+            'name' => $name,
+            'module_id' => $moduleId,
             'guard_name' => (string) $this->getPayloadValue('guard_name', 'web'),
         ]);
 
@@ -85,14 +93,57 @@ class PermissionService extends BaseBusinessService
             return ResponseContract::not_found('Permission tidak ditemukan.');
         }
 
+        $moduleId = $this->getPayloadValue('module_id');
+        $moduleId = $moduleId ? (int) $moduleId : null;
+        $name = trim((string) $this->getPayloadValue('name'));
+
+        if ($error = $this->validatePermissionPrefix($moduleId, $name)) {
+            return $error;
+        }
+
         $permission->update([
-            'name' => trim((string) $this->getPayloadValue('name')),
-            'module_id' => $this->getPayloadValue('module_id'),
+            'name' => $name,
+            'module_id' => $moduleId,
         ]);
 
         app(PermissionRegistrar::class)->forgetCachedPermissions();
 
         return ResponseContract::success_ok("Permission '{$permission->name}' berhasil diperbarui.", $permission);
+    }
+
+    /**
+     * Memastikan nama permission diawali prefix <app.slug>.<module.slug>. sesuai relasi Module & App.
+     */
+    private function validatePermissionPrefix(?int $moduleId, string $name): ?array
+    {
+        if (! $moduleId) {
+            return null;
+        }
+
+        $module = Module::with('app')->find($moduleId);
+        if (! $module) {
+            return null;
+        }
+
+        $appSlug = $module->app?->slug;
+        $expectedPrefix = $appSlug
+            ? strtolower("{$appSlug}.{$module->slug}.")
+            : strtolower("{$module->slug}.");
+
+        if (! str_starts_with(strtolower($name), $expectedPrefix)) {
+            return ResponseContract::bad_request(
+                "Nama permission harus diawali prefix '{$expectedPrefix}' (format: app.module.fiture)."
+            );
+        }
+
+        $featurePart = trim(substr($name, strlen($expectedPrefix)));
+        if ($featurePart === '') {
+            return ResponseContract::bad_request(
+                "Nama fitur setelah prefix '{$expectedPrefix}' wajib diisi."
+            );
+        }
+
+        return null;
     }
 
     /**

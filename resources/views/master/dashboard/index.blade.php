@@ -240,10 +240,6 @@ $(document).ready(function () {
         loadDashboardAsync();
     });
 
-    $('#filterApp, #filterRole').on('change', function () {
-        loadDashboardAsync();
-    });
-
     $('#btnResetFilter').on('click', function () {
         $('#filterApp').val('');
         $('#filterRole').val('');

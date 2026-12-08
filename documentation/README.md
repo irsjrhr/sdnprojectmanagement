@@ -39,5 +39,8 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 - [SQL DDL Autentikasi & RBAC (`db_sdnprojectmanagement`)](../database/sql/db_sdnprojectmanagement_auth_rbac_ddl.sql)
 - [SQL DDL Service & Model Audit Logs (`db_sdnprojectmanagement`)](../database/sql/db_sdnprojectmanagement_logging_ddl.sql)
 - [SQL DDL Master App & Relasi `module.app_id`](../database/sql/db_sdnprojectmanagement_app_ddl.sql)
+- [SQL Alter Composite Unique Module per App (`UQ_module_app_name`, `UQ_module_app_slug`)](../database/sql/db_sdnprojectmanagement_module_unique_per_app.sql)
+- [SQL Update Concat `app.slug` ke `permissions.name` (`app.module.fiture`)](../database/sql/db_sdnprojectmanagement_concat_app_slug_permissions.sql)
+- [SQL Seed Module & Permission App Workspace](../database/sql/db_sdnprojectmanagement_workspace_modules_permissions_seed.sql)
 - [SQL Query Pengecekan Hierarki RBAC User](../database/sql/db_sdnprojectmanagement_check_user_rbac_hierarchy.sql)
 - [Catatan Tanya-Jawab: Late Static Binding (`static::class`) di Service Pipeline](notes/catatan_late_static_binding_service_pipeline.txt)

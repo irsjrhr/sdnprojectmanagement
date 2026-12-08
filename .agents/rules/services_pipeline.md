@@ -49,3 +49,12 @@ Seluruh operasi bisnis — baik mutasi data (`store`, `update`, `destroy`, `stor
   - `php artisan services:make-business-class {domain} {name}`
   - `php artisan services:run-facecade {facade} {method} [--payload=] [--async]`
   - `php artisan services:run-pipeline {worker} {method} [--payload=] [--async]`
+
+## 6. Checklist Wajib Pembuatan Halaman / Fitur / Module Baru
+1. **Database & RBAC**: Daftarkan `Module` di `dbo.module` (unik per `app_id`) + `Permission` format **`<app.slug>.<module.slug>.<fiture>`** di `dbo.permissions` dan `RbacSeeder.php`.
+2. **Model & Observer**: Buat Model + `{Model}Observer` (`Auditable` + `validateDeleteSoft()`) dan daftarkan di `AppServiceProvider::boot()`.
+3. **3-Tier Services**: Buat `{Name}Facade` + `{Name}Service` (0-parameter; `get_*` dengan `recordLog: false` untuk baca data, mutasi dengan `recordLog: true`).
+4. **Controller**: 0-Query HTTP Interface, pisahkan section `[FE]` vs `[BE]`, gunakan `$this->crudResponse(...)`, dan lengkapi PHPDoc pada setiap method.
+5. **Routes (`routes/web.php`)**: Pisahkan `[FE]` (`GET` & `GET .../async`) dan `[BE - SERVICE]` (`Route::prefix('api-data')`), serta pasang middleware `role_or_permission:super admin|<app.slug>.<module.slug>.<fiture>`.
+6. **View & Frontend JS**: Gunakan `index.blade.php` + `index_async.blade.php`, muat data via `AppApi.loadHtml(...)`, dan ikat mutasi CRUD modal/hapus lewat `AppApi.bindCrud(...)`.
+

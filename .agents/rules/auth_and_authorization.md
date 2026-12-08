@@ -8,9 +8,12 @@ Seluruh model autentikasi dan autorisasi **WAJIB** menggunakan koneksi `db_sdnpr
 - `App\Models\Module` (`$connection = 'db_sdnprojectmanagement'`, `$table = 'module'`, relasi `belongsTo` ke `App` via `app_id` dan One-to-Many `hasMany` ke `Permission`).
 - `App\Models\App` (`$connection = 'db_sdnprojectmanagement'`, `$table = 'app'`, relasi One-to-Many `hasMany` ke `Module` via `app_id`).
 
-## 2. Aturan Bisnis RBAC (1 User = 1 Role, 1 Role = Banyak Permission)
-- Setiap user maksimal memiliki **1 role** (`UsersController` memvalidasi input tunggal `role` + `syncRoles`, dan di SQL Server dijaga oleh `UQ_model_has_roles_single_role_per_model`).
-- Setiap role dapat memiliki **banyak permission** yang dikelola pada halaman terpisah `master.role.createrolepermission` (`Crypt::encrypt($role->id)`), sedangkan modal pada `/master/role` hanya untuk tambah/edit nama role.
+## 2. Aturan Bisnis RBAC (App -> Module -> Permission & 1 User = 1 Role)
+- **Hierarki 3 Level**: `App` (`1 - n` ke `Module` via `module.app_id`) -> `Module` (`1 - n` ke `Permission` via `permissions.module_id`).
+- **Unik Module per App**: `module.name` dan `module.slug` wajib unik **per `app_id`** (composite unique `(app_id, name)` & `(app_id, slug)`), sehingga nama/slug module yang sama boleh dipakai di App berbeda.
+- **Standar Penamaan Permission (`<app.slug>.<module.slug>.<fiture>`)**: Setiap permission yang terhubung ke `Module` & `App` **WAJIB** diawali prefix `<app.slug>.<module.slug>.` (contoh: `workspace.kanban-project.view`, `workspace.documentation.brd.view`). Aturan ini dijaga oleh UI modal (prefix terkunci) dan `PermissionService::validatePermissionPrefix()`.
+- **Proteksi Route**: Setiap halaman/fitur baru di `routes/web.php` **WAJIB** dilindungi middleware `role_or_permission:super admin|<app.slug>.<module.slug>.<fiture>`.
+- **1 User = 1 Role, 1 Role = Banyak Permission**: Setiap user maksimal memiliki **1 role** (`UsersController` memvalidasi input tunggal `role` + `syncRoles`, dan di SQL Server dijaga oleh `UQ_model_has_roles_single_role_per_model`), sedangkan setiap role dikelola pada halaman terpisah `master.role.createrolepermission` (`Crypt::encrypt($role->id)`).
 
 ## 3. Tabel Spatie (`config/permission.php`)
 Model dan nama tabel pada `config/permission.php` **WAJIB** mengarah ke:

@@ -42,25 +42,59 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('workspace')->name('workspace.')->group(function () {
-        Route::get('/dashboard', [WorkspaceDashboardController::class, 'index'])->name('dashboard');
-        Route::get('/kanban-project', [KanbanProjectController::class, 'index'])->name('kanban-project');
-        Route::get('/kanban-task', [KanbanTaskController::class, 'index'])->name('kanban-task');
-        Route::get('/calendar-timeline', [CalendarTimelineController::class, 'index'])->name('calendar-timeline');
-        Route::get('/timeline', fn () => redirect()->route('workspace.calendar-timeline'))->name('timeline');
-        Route::get('/teams', [TeamsController::class, 'index'])->name('teams');
-        Route::get('/sla', [SlaController::class, 'index'])->name('sla');
-        Route::get('/board', [BoardController::class, 'index'])->name('board');
-        Route::get('/messages', [MessagesController::class, 'index'])->name('messages');
-        Route::get('/category-status', [CategoryStatusController::class, 'index'])->name('category-status');
-        Route::get('/setting', [WorkspaceSettingController::class, 'index'])->name('setting');
+        Route::get('/dashboard', [WorkspaceDashboardController::class, 'index'])
+            ->middleware('role_or_permission:super admin|workspace.dashboard.view')
+            ->name('dashboard');
+        Route::get('/kanban-project', [KanbanProjectController::class, 'index'])
+            ->middleware('role_or_permission:super admin|workspace.kanban-project.view')
+            ->name('kanban-project');
+        Route::get('/kanban-task', [KanbanTaskController::class, 'index'])
+            ->middleware('role_or_permission:super admin|workspace.kanban-task.view')
+            ->name('kanban-task');
+        Route::get('/calendar-timeline', [CalendarTimelineController::class, 'index'])
+            ->middleware('role_or_permission:super admin|workspace.calendar-timeline.view')
+            ->name('calendar-timeline');
+        Route::get('/timeline', fn () => redirect()->route('workspace.calendar-timeline'))
+            ->middleware('role_or_permission:super admin|workspace.calendar-timeline.view')
+            ->name('timeline');
+        Route::get('/teams', [TeamsController::class, 'index'])
+            ->middleware('role_or_permission:super admin|workspace.teams.view')
+            ->name('teams');
+        Route::get('/sla', [SlaController::class, 'index'])
+            ->middleware('role_or_permission:super admin|workspace.sla.view')
+            ->name('sla');
+        Route::get('/board', [BoardController::class, 'index'])
+            ->middleware('role_or_permission:super admin|workspace.board.view')
+            ->name('board');
+        Route::get('/messages', [MessagesController::class, 'index'])
+            ->middleware('role_or_permission:super admin|workspace.messages.view')
+            ->name('messages');
+        Route::get('/category-status', [CategoryStatusController::class, 'index'])
+            ->middleware('role_or_permission:super admin|workspace.category-status.view')
+            ->name('category-status');
+        Route::get('/setting', [WorkspaceSettingController::class, 'index'])
+            ->middleware('role_or_permission:super admin|workspace.setting.view')
+            ->name('setting');
 
         Route::prefix('documentation')->name('documentation.')->group(function () {
-            Route::get('/brd', [BrdController::class, 'index'])->name('brd');
-            Route::get('/fsd', [FsdController::class, 'index'])->name('fsd');
-            Route::get('/prd', [PrdController::class, 'index'])->name('prd');
-            Route::get('/erd', [ErdController::class, 'index'])->name('erd');
-            Route::get('/blueprints', [BlueprintsController::class, 'index'])->name('blueprints');
-            Route::get('/tracking-version', [TrackingVersionController::class, 'index'])->name('tracking-version');
+            Route::get('/brd', [BrdController::class, 'index'])
+                ->middleware('role_or_permission:super admin|workspace.documentation.brd.view')
+                ->name('brd');
+            Route::get('/fsd', [FsdController::class, 'index'])
+                ->middleware('role_or_permission:super admin|workspace.documentation.fsd.view')
+                ->name('fsd');
+            Route::get('/prd', [PrdController::class, 'index'])
+                ->middleware('role_or_permission:super admin|workspace.documentation.prd.view')
+                ->name('prd');
+            Route::get('/erd', [ErdController::class, 'index'])
+                ->middleware('role_or_permission:super admin|workspace.documentation.erd.view')
+                ->name('erd');
+            Route::get('/blueprints', [BlueprintsController::class, 'index'])
+                ->middleware('role_or_permission:super admin|workspace.documentation.blueprints.view')
+                ->name('blueprints');
+            Route::get('/tracking-version', [TrackingVersionController::class, 'index'])
+                ->middleware('role_or_permission:super admin|workspace.documentation.tracking-version.view')
+                ->name('tracking-version');
         });
     });
 
@@ -77,14 +111,14 @@ Route::middleware('auth')->group(function () {
         Route::get('/', fn () => redirect()->route('master.dashboard'))->name('index');
 
         // --- Module: Dashboard Master ---
-        Route::middleware('role_or_permission:super admin|master.dashboard.view')->group(function () {
+        Route::middleware('role_or_permission:super admin|sdn-project-management.master.dashboard.view|master.dashboard.view')->group(function () {
             // [FE] View Halaman & Partial Async
             Route::get('/dashboard', [MasterDashboardController::class, 'index'])->name('dashboard');
             Route::get('/dashboard/async', [MasterDashboardController::class, 'indexAsync'])->name('dashboard.async');
         });
 
         // --- Module: Role & Role Permission ---
-        Route::middleware('role_or_permission:super admin|master.role.manage')->group(function () {
+        Route::middleware('role_or_permission:super admin|sdn-project-management.master.role.manage|master.role.manage')->group(function () {
             // [FE] View Halaman & Partial Async
             Route::get('/role', [RoleController::class, 'index'])->name('role');
             Route::get('/role/async', [RoleController::class, 'indexAsync'])->name('role.async');
@@ -101,7 +135,7 @@ Route::middleware('auth')->group(function () {
         });
 
         // --- Module: App & Module Management ---
-        Route::middleware('role_or_permission:super admin|master.permission.manage')->group(function () {
+        Route::middleware('role_or_permission:super admin|sdn-project-management.master.permission.manage|master.permission.manage')->group(function () {
             // [FE] View Halaman & Partial Async App
             Route::get('/app', [AppController::class, 'index'])->name('app');
             Route::get('/app/async', [AppController::class, 'indexAsync'])->name('app.async');
@@ -137,7 +171,7 @@ Route::middleware('auth')->group(function () {
         });
 
         // --- Module: Users ---
-        Route::middleware('role_or_permission:super admin|master.users.manage')->group(function () {
+        Route::middleware('role_or_permission:super admin|sdn-project-management.master.users.manage|master.users.manage')->group(function () {
             // [FE] View Halaman & Partial Async
             Route::get('/users', [UsersController::class, 'index'])->name('users');
             Route::get('/users/async', [UsersController::class, 'indexAsync'])->name('users.async');

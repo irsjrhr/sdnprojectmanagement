@@ -22,7 +22,7 @@
         <form id="filterForm" class="d-flex flex-wrap align-items-center gap-2">
             <div class="input-group" style="width: 210px;">
                 <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted fs-8"></i></span>
-                <input type="text" class="form-control fs-7" id="filterSearch" placeholder="Cari module / slug...">
+                <input type="text" class="form-control fs-7" id="filterSearch" placeholder="Cari nama module...">
             </div>
             <select class="form-select fs-7" id="filterApp" style="width: 170px;">
                 <option value="">Semua App</option>
@@ -140,6 +140,28 @@
     </div>
 </div>
 
+<!-- View Module Permissions Modal -->
+<div class="modal fade" id="viewModulePermissionsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-scrollable">
+        <div class="modal-content rounded-4">
+            <div class="modal-header">
+                <div>
+                    <h5 class="modal-title fw-bold mb-0">Daftar Permission: <span id="viewPermsModuleName" class="text-info"></span></h5>
+                    <small class="text-muted fs-8">App: <span id="viewPermsAppName" class="fw-semibold"></span></small>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="viewPermsBody"></div>
+            <div class="modal-footer">
+                <a href="{{ route('master.permission') }}" class="btn btn-outline-primary fs-7">
+                    <i class="fa-solid fa-key me-1"></i> Kelola Permissions
+                </a>
+                <button type="button" class="btn btn-light fs-7" data-bs-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 @push('scripts')
 <script>
 $(document).ready(function () {
@@ -152,16 +174,17 @@ $(document).ready(function () {
         };
 
         AppApi.loadHtml(url, params, '#asyncTableContainer', {
+            button: pageUrl ? null : $('#filterForm button[type="submit"]'),
             errorMessage: 'Gagal memuat data module.'
         });
     }
 
-    $('#filterForm').on('submit', function (e) {
+    $(document).on('submit', '#filterForm', function (e) {
         e.preventDefault();
         loadModulesAsync();
     });
 
-    $('#btnResetFilter').on('click', function () {
+    $(document).on('click', '#btnResetFilter', function () {
         $('#filterSearch').val('');
         $('#filterApp').val('');
         $('#filterPerPage').val('10');
@@ -180,6 +203,33 @@ $(document).ready(function () {
         $('#editModuleName').val($(this).data('name'));
         $('#editModuleSlug').val($(this).data('slug'));
         $('#editModuleDescription').val($(this).data('description'));
+    });
+
+    $(document).on('click', '.btn-view-permissions', function () {
+        const moduleName = $(this).data('name');
+        const appName = $(this).data('app') || '-';
+        const permissions = $(this).data('permissions') || [];
+
+        $('#viewPermsModuleName').text(moduleName);
+        $('#viewPermsAppName').text(appName);
+
+        if (!permissions.length) {
+            $('#viewPermsBody').html('<div class="text-center text-muted fs-7 py-4">Belum ada permission yang terdaftar pada module ini.</div>');
+            return;
+        }
+
+        const html = '<div class="list-group list-group-flush">' + permissions.map(function (perm) {
+            return `
+                <div class="list-group-item d-flex align-items-center justify-content-between px-0 py-2">
+                    <span class="fw-semibold text-dark fs-7">
+                        <i class="fa-solid fa-key text-success me-2"></i><code>${perm.name}</code>
+                    </span>
+                    <span class="badge bg-light text-secondary border">${perm.guard_name || 'web'}</span>
+                </div>
+            `;
+        }).join('') + '</div>';
+
+        $('#viewPermsBody').html(html);
     });
 
     AppApi.bindCrud({

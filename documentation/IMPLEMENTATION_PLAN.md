@@ -15,7 +15,7 @@ Dokumen ini menjadi panduan implementasi bertahap dari kondisi mockup + autentik
    - Jalankan `database/sql/db_sdnprojectmanagement_auth_rbac_ddl.sql` pada SQL Server `db_sdnprojectmanagement`.
    - Set `DB_CONNECTION=db_sdnprojectmanagement` dan `AUTH_DB_DATABASE=db_sdnprojectmanagement` pada `.env` environment target.
 2. **Seeding Role & Permission Awal**
-   - Definisikan permission per modul/menu (misal: `workspace.kanban-project.view`, `master.users.manage`, `monitoring.domains.view`, `setting.security.manage`).
+   - Definisikan permission per modul/menu (misal: `dashboard.kanban-project.view`, `master.users.manage`, `monitoring.domains.view`, `setting.security.manage`).
    - Terapkan middleware `role` / `permission` pada grup route di `routes/web.php` dan directive `@can` di `sidebar.blade.php`.
 
 ## Fase 2 — Modul Master & Setting (Minggu 2)

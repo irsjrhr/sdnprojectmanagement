@@ -32,15 +32,12 @@ class ModuleService extends BaseBusinessService
         $perPage = (int) $this->getPayloadValue('per_page', 10);
         $perPage = in_array($perPage, [10, 25, 50, 100], true) ? $perPage : 10;
 
-        $query = Module::with('app')->withCount('permissions')->orderBy('name');
+        $query = Module::with(['app', 'permissions' => fn ($q) => $q->orderBy('name')])
+            ->withCount('permissions')
+            ->orderBy('name');
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                    ->orWhere('slug', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%")
-                    ->orWhereHas('app', fn ($a) => $a->where('name', 'like', "%{$search}%"));
-            });
+            $query->where('name', 'like', "%{$search}%");
         }
 
         if ($appId === 'unassigned') {

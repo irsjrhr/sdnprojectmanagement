@@ -7,19 +7,21 @@
 - **Services & Audit**: 3-Tier Services Pipeline (`FaceCade -> ProcessSync/Async -> BusinessClass`) + Model Observers + Dual Logging (`log_services` & `log_models`). Pada `BaseBusinessService::recordServiceLog()`, `service_name` memakai `static::class` (*Late Static Binding*) karena `$worker` di-resolve oleh `ProcessSync` sebagai instance child class yang mewarisi `BaseBusinessService`.
 
 ## Blueprint Pengembangan Fitur Baru (End-to-End Standard)
-1. **Model & Observer**: Buat Model + `{Model}Observer` (dengan `Auditable::recordModelAudit` + `validateDeleteSoft()`) lalu daftarkan di `AppServiceProvider::boot()`.
-2. **Services 3-Tier**:
+1. **Hierarki RBAC (`App -> Module -> Permission`)**:
+   - Setiap fitur/halaman baru wajib memiliki entri `Module` (unik per `app_id`) dan `Permission` berformat **`<app.slug>.<module.slug>.<fiture>`** (terjaga di UI modal & `PermissionService`).
+2. **Model & Observer**: Buat Model + `{Model}Observer` (dengan `Auditable::recordModelAudit` + `validateDeleteSoft()`) lalu daftarkan di `AppServiceProvider::boot()`.
+3. **Services 3-Tier**:
    - Buat `{Name}Facade` (extends `InterfaceFaceCade`) dan `{Name}Service` (extends `BaseBusinessService`).
    - Seluruh method menggunakan **0 parameter** dan membaca input lewat `$this->getPayloadValue(...)`.
    - Method read-only memakai prefix **`get_*`** (mis. `get_filters()`, `get_data()`) dan dipanggil dengan `recordLog: false`.
    - Method mutasi (`store`, `update`, `destroy`, dll.) memakai default `recordLog: true` agar tercatat ke `log_services.payload` + `log_models`.
-3. **Controller (0-Query HTTP Interface)**:
+4. **Controller (0-Query HTTP Interface)**:
    - Terorganisir per modul (`Master`, `Monitoring`, `Setting`, `Workspace`, `Workspace\Documentation`), dengan 1 controller per menu.
-   - Dipisahkan dengan blok komentar `SECTION: VIEW / CLIENT FE` dan `SECTION: SERVICE / SERVER BE`.
+   - Dipisahkan dengan blok komentar `SECTION: VIEW / CLIENT FE` dan `SECTION: SERVICE / SERVER BE`, memakai `$this->crudResponse(...)` agar mendukung AJAX JSON & redirect.
    - Setiap method wajib memiliki komentar fungsional PHPDoc (`/** ... */`).
-4. **Routes (`routes/web.php` & `routes/auth.php`)**:
-   - Dalam grup modul di `routes/web.php`, pisahkan `[FE] View Halaman & Partial Async` (`GET`) dan `[BE - SERVICE] Mutasi Data` (`POST`/`PUT`/`DELETE` di bawah `Route::prefix('api-data')`).
-5. **Views & JS (`resources/views/{module}/{menu}/`)**:
+5. **Routes (`routes/web.php` & `routes/auth.php`)**:
+   - Dalam grup modul di `routes/web.php`, pisahkan `[FE] View Halaman & Partial Async` (`GET`) dan `[BE - SERVICE] Mutasi Data` (`POST`/`PUT`/`DELETE` di bawah `Route::prefix('api-data')`), dan lindungi dengan `role_or_permission:super admin|<app.slug>.<module.slug>.<fiture>`.
+6. **Views & JS (`resources/views/{module}/{menu}/`)**:
    - Shell `index.blade.php` + partial `index_async.blade.php` yang dimuat melalui `AppApi.loadHtml(...)` (`public/assets/js/api-client.js`), serta seluruh operasi CRUD (Add/Edit modal & Delete `.form-delete-async`) diikat secara asynchronous menggunakan `AppApi.bindCrud(...)`.
    - Halaman analytics dashboard (seperti `/master/dashboard`) menyajikan 5 KPI cards + 5 grafik **Chart.js** berbasis agregasi master data (`App`, `Module`, `Permission`, `Role`, `Users`).
 
