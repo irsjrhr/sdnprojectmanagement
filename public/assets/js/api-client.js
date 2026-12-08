@@ -315,6 +315,79 @@ window.APP_API_CONFIG = Object.assign({
                     }
                 });
             });
+        },
+
+        /**
+         * Mengikat HTML5 Drag & Drop pada kartu Kanban (.kanban-draggable-card) dan kolom (.kanban-dropzone).
+         */
+        bindKanbanDragDrop: function (config = {}) {
+            const self = this;
+            const statusUrlPrefix = config.statusUrlPrefix || '';
+            const errorMessage = config.errorMessage || 'Gagal memindahkan kartu Kanban.';
+            const onReload = typeof config.onReload === 'function' ? config.onReload : function () {};
+
+            let draggedId = null;
+            let sourceStatus = null;
+
+            $(document).on('dragstart', '.kanban-draggable-card', function (e) {
+                draggedId = $(this).data('id');
+                sourceStatus = $(this).data('status');
+                $(this).addClass('opacity-50');
+                if (e.originalEvent && e.originalEvent.dataTransfer) {
+                    e.originalEvent.dataTransfer.effectAllowed = 'move';
+                    e.originalEvent.dataTransfer.setData('text/plain', String(draggedId));
+                }
+            });
+
+            $(document).on('dragend', '.kanban-draggable-card', function () {
+                $(this).removeClass('opacity-50');
+                $('.kanban-dropzone').removeClass('bg-primary-subtle border border-2 border-primary rounded-3');
+            });
+
+            $(document).on('dragover dragenter', '.kanban-dropzone', function (e) {
+                e.preventDefault();
+                if (e.originalEvent && e.originalEvent.dataTransfer) {
+                    e.originalEvent.dataTransfer.dropEffect = 'move';
+                }
+                $(this).addClass('bg-primary-subtle border border-2 border-primary rounded-3');
+            });
+
+            $(document).on('dragleave', '.kanban-dropzone', function (e) {
+                if (e.target === this) {
+                    $(this).removeClass('bg-primary-subtle border border-2 border-primary rounded-3');
+                }
+            });
+
+            $(document).on('drop', '.kanban-dropzone', function (e) {
+                e.preventDefault();
+                $(this).removeClass('bg-primary-subtle border border-2 border-primary rounded-3');
+
+                const targetStatus = $(this).data('status');
+                if (!draggedId || !targetStatus || targetStatus === sourceStatus) {
+                    return;
+                }
+
+                const idToMove = draggedId;
+                const $card = $(`.kanban-draggable-card[data-id="${idToMove}"]`).first();
+                if ($card.length) {
+                    $card.detach().appendTo($(this));
+                }
+                draggedId = null;
+                sourceStatus = null;
+
+                self.patch(statusUrlPrefix + '/' + idToMove + '/status', {
+                    status: targetStatus
+                }, {
+                    container: config.container || '#asyncTableContainer',
+                    errorMessage: errorMessage,
+                    onSuccess: function () {
+                        onReload();
+                    },
+                    onError: function () {
+                        onReload();
+                    }
+                });
+            });
         }
     };
 

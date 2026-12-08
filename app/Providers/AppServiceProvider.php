@@ -7,11 +7,31 @@ use App\Models\Module;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
+use App\Models\WorkspaceBoard;
+use App\Models\WorkspaceBoardLink;
+use App\Models\WorkspaceDocument;
+use App\Models\WorkspaceDocumentVersion;
+use App\Models\WorkspaceMessage;
+use App\Models\WorkspaceProject;
+use App\Models\WorkspaceProjectMember;
+use App\Models\WorkspaceSetting;
+use App\Models\WorkspaceSlaPolicy;
+use App\Models\WorkspaceTask;
 use App\Observers\AppObserver;
 use App\Observers\ModuleObserver;
 use App\Observers\PermissionObserver;
 use App\Observers\RoleObserver;
 use App\Observers\UserObserver;
+use App\Observers\WorkspaceBoardLinkObserver;
+use App\Observers\WorkspaceBoardObserver;
+use App\Observers\WorkspaceDocumentObserver;
+use App\Observers\WorkspaceDocumentVersionObserver;
+use App\Observers\WorkspaceMessageObserver;
+use App\Observers\WorkspaceProjectMemberObserver;
+use App\Observers\WorkspaceProjectObserver;
+use App\Observers\WorkspaceSettingObserver;
+use App\Observers\WorkspaceSlaPolicyObserver;
+use App\Observers\WorkspaceTaskObserver;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -36,6 +56,18 @@ class AppServiceProvider extends ServiceProvider
         Role::observe(RoleObserver::class);
         Permission::observe(PermissionObserver::class);
         Module::observe(ModuleObserver::class);
+
+        // Workspace Fase 2 Observers
+        WorkspaceProject::observe(WorkspaceProjectObserver::class);
+        WorkspaceProjectMember::observe(WorkspaceProjectMemberObserver::class);
+        WorkspaceTask::observe(WorkspaceTaskObserver::class);
+        WorkspaceSlaPolicy::observe(WorkspaceSlaPolicyObserver::class);
+        WorkspaceBoard::observe(WorkspaceBoardObserver::class);
+        WorkspaceBoardLink::observe(WorkspaceBoardLinkObserver::class);
+        WorkspaceMessage::observe(WorkspaceMessageObserver::class);
+        WorkspaceDocument::observe(WorkspaceDocumentObserver::class);
+        WorkspaceDocumentVersion::observe(WorkspaceDocumentVersionObserver::class);
+        WorkspaceSetting::observe(WorkspaceSettingObserver::class);
 
         // Implicitly grant "super admin" role all permissions (matching sdnportal)
         Gate::before(function ($user, $ability) {

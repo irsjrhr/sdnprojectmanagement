@@ -24,6 +24,10 @@
 6. **Views & JS (`resources/views/{module}/{menu}/`)**:
    - Shell `index.blade.php` + partial `index_async.blade.php` yang dimuat melalui `AppApi.loadHtml(...)` (`public/assets/js/api-client.js`), serta seluruh operasi CRUD (Add/Edit modal & Delete `.form-delete-async`) diikat secara asynchronous menggunakan `AppApi.bindCrud(...)`.
    - Halaman analytics dashboard (seperti `/master/dashboard`) menyajikan 5 KPI cards + 5 grafik **Chart.js** berbasis agregasi master data (`App`, `Module`, `Permission`, `Role`, `Users`).
+   - Pada modul **Workspace — Kanban Task** (`/workspace/kanban-task`):
+     - `WorkspaceTask` mendukung kolom ekstensi `start_date`, `tags`, dan `subtasks_json` (`database/sql/db_sdnprojectmanagement_task_subtasks_alter.sql`) dengan pengecekan aman `TaskService::hasExtendedTaskColumns()` (`Schema::connection('db_sdnprojectmanagement')->hasColumn(...)`).
+     - `KanbanTaskController` menyediakan endpoint FE `sprintAnalyticsAsync` (`/workspace/kanban-task/sprint-analytics`) serta endpoint BE `updateStatus` (`PATCH /workspace/api-data/kanban-task/{task}/status`) dan `toggleSubtask` (`PATCH /workspace/api-data/kanban-task/{task}/subtask`).
+     - UI `workspace/kanban-task/index.blade.php` menggunakan header `bg-white border-bottom`, tab berurutan `Kanban Board` -> `Board & List View` -> `Portofolio Dashboard` -> `Sprint Analytics` -> `Calendar & Timeline` -> `Overview`, serta `overflow-x: auto` pada `#viewBoard` dan `#viewList` (termasuk grid 4 kolom pada Board & List Tasks View).
 
 ## Database Topology (`config/database.php`)
 1. `db_sdnprojectmanagement` (**Database Utama**, `driver: sqlsrv`): membaca `AUTH_DB_DATABASE` (default `db_sdnprojectmanagement`) dengan kredensial SQL Server (`DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_ENCRYPT`, `DB_TRUST_SERVER_CERTIFICATE`), digunakan sebagai database utama aplikasi sekaligus autentikasi & RBAC (`User`, `Role`, `Permission`, `Module`, `App`, `LogService`, `LogModel`).

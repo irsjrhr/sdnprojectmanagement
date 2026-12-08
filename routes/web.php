@@ -42,21 +42,78 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::prefix('workspace')->name('workspace.')->group(function () {
-        Route::get('/dashboard', [WorkspaceDashboardController::class, 'index'])
-            ->middleware('role_or_permission:super admin|workspace.dashboard.view')
-            ->name('dashboard');
-        Route::get('/kanban-project', [KanbanProjectController::class, 'index'])
-            ->middleware('role_or_permission:super admin|workspace.kanban-project.view')
-            ->name('kanban-project');
-        Route::get('/kanban-task', [KanbanTaskController::class, 'index'])
-            ->middleware('role_or_permission:super admin|workspace.kanban-task.view')
-            ->name('kanban-task');
+        // --- Module: Dashboard Workspace ---
+        Route::middleware('role_or_permission:super admin|workspace.dashboard.view')->group(function () {
+            // [FE] View Halaman & Partial Async
+            Route::get('/dashboard', [WorkspaceDashboardController::class, 'index'])->name('dashboard');
+            Route::get('/dashboard/async', [WorkspaceDashboardController::class, 'indexAsync'])->name('dashboard.async');
+        });
+
+        // --- Module: Kanban Project ---
+        Route::middleware('role_or_permission:super admin|workspace.kanban-project.view')->group(function () {
+            // [FE] View Halaman & Partial Async
+            Route::get('/kanban-project', [KanbanProjectController::class, 'index'])->name('kanban-project');
+            Route::get('/kanban-project/async', [KanbanProjectController::class, 'indexAsync'])->name('kanban-project.async');
+
+            // [BE - SERVICE] Mutasi Data (Prefix URL: /workspace/api-data/...)
+            Route::prefix('api-data')->group(function () {
+                Route::post('/kanban-project', [KanbanProjectController::class, 'store'])
+                    ->middleware('role_or_permission:super admin|workspace.kanban-project.create')
+                    ->name('kanban-project.store');
+                Route::put('/kanban-project/{project}', [KanbanProjectController::class, 'update'])
+                    ->middleware('role_or_permission:super admin|workspace.kanban-project.update')
+                    ->name('kanban-project.update');
+                Route::patch('/kanban-project/{project}/status', [KanbanProjectController::class, 'updateStatus'])
+                    ->middleware('role_or_permission:super admin|workspace.kanban-project.update')
+                    ->name('kanban-project.status');
+                Route::delete('/kanban-project/{project}', [KanbanProjectController::class, 'destroy'])
+                    ->middleware('role_or_permission:super admin|workspace.kanban-project.delete')
+                    ->name('kanban-project.destroy');
+            });
+        });
+
+        // --- Module: Kanban Task ---
+        Route::middleware('role_or_permission:super admin|workspace.kanban-task.view')->group(function () {
+            // [FE] View Halaman & Partial Async
+            Route::get('/kanban-task', [KanbanTaskController::class, 'index'])->name('kanban-task');
+            Route::get('/kanban-task/async', [KanbanTaskController::class, 'indexAsync'])->name('kanban-task.async');
+            Route::get('/kanban-task/sprint-analytics', [KanbanTaskController::class, 'sprintAnalyticsAsync'])->name('kanban-task.sprint-analytics');
+
+            // [BE - SERVICE] Mutasi Data (Prefix URL: /workspace/api-data/...)
+            Route::prefix('api-data')->group(function () {
+                Route::post('/kanban-task', [KanbanTaskController::class, 'store'])
+                    ->middleware('role_or_permission:super admin|workspace.kanban-task.create')
+                    ->name('kanban-task.store');
+                Route::put('/kanban-task/{task}', [KanbanTaskController::class, 'update'])
+                    ->middleware('role_or_permission:super admin|workspace.kanban-task.update')
+                    ->name('kanban-task.update');
+                Route::patch('/kanban-task/{task}/status', [KanbanTaskController::class, 'updateStatus'])
+                    ->middleware('role_or_permission:super admin|workspace.kanban-task.update')
+                    ->name('kanban-task.status');
+                Route::patch('/kanban-task/{task}/subtask', [KanbanTaskController::class, 'toggleSubtask'])
+                    ->middleware('role_or_permission:super admin|workspace.kanban-task.update')
+                    ->name('kanban-task.subtask');
+                Route::delete('/kanban-task/{task}', [KanbanTaskController::class, 'destroy'])
+                    ->middleware('role_or_permission:super admin|workspace.kanban-task.delete')
+                    ->name('kanban-task.destroy');
+            });
+        });
+
+        // --- Module: Calendar & Timeline ---
         Route::get('/calendar-timeline', [CalendarTimelineController::class, 'index'])
             ->middleware('role_or_permission:super admin|workspace.calendar-timeline.view')
             ->name('calendar-timeline');
         Route::get('/timeline', fn () => redirect()->route('workspace.calendar-timeline'))
             ->middleware('role_or_permission:super admin|workspace.calendar-timeline.view')
             ->name('timeline');
+
+        // --- Module: Category Status ---
+        Route::middleware('role_or_permission:super admin|workspace.category-status.view')->group(function () {
+            // [FE] View Halaman & Partial Async
+            Route::get('/category-status', [CategoryStatusController::class, 'index'])->name('category-status');
+            Route::get('/category-status/async', [CategoryStatusController::class, 'indexAsync'])->name('category-status.async');
+        });
+
         Route::get('/teams', [TeamsController::class, 'index'])
             ->middleware('role_or_permission:super admin|workspace.teams.view')
             ->name('teams');
@@ -69,9 +126,6 @@ Route::middleware('auth')->group(function () {
         Route::get('/messages', [MessagesController::class, 'index'])
             ->middleware('role_or_permission:super admin|workspace.messages.view')
             ->name('messages');
-        Route::get('/category-status', [CategoryStatusController::class, 'index'])
-            ->middleware('role_or_permission:super admin|workspace.category-status.view')
-            ->name('category-status');
         Route::get('/setting', [WorkspaceSettingController::class, 'index'])
             ->middleware('role_or_permission:super admin|workspace.setting.view')
             ->name('setting');

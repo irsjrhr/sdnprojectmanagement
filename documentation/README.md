@@ -4,7 +4,7 @@ Aplikasi manajemen proyek internal SDN berbasis Laravel 12 dengan arsitektur mod
 
 ## Daftar Modul & Menu
 1. **Workspace** (`/workspace/*`)
-   - `dashboard`, `kanban-project`, `kanban-task`, `calendar-timeline` (`timeline` redirect), `teams`, `sla`, `board`, `messages`, `category-status`, `setting`
+   - `dashboard`, `kanban-project`, `kanban-task` (tab: `Kanban Board`, `Board & List View`, `Portofolio Dashboard`, `Sprint Analytics`, `Calendar & Timeline`, `Overview`), `calendar-timeline` (`timeline` redirect), `teams`, `sla`, `board`, `messages`, `category-status`, `setting`
    - **Documentation** (`/workspace/documentation/*`): `brd`, `fsd`, `prd`, `erd`, `blueprints`, `tracking-version`
 2. **Monitoring** (`/monitoring/*`)
    - `dashboard`, `servers`, `traffic`, `database`, `domains`
@@ -34,6 +34,8 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 - [Entity Relationship Diagram (ERD)](ERD.md)
 - [Flowchart Sistem](FLOWCHART.md)
 - [Implementation Plan](IMPLEMENTATION_PLAN.md)
+- [Implementation Plan Fase 2 — Modul Workspace (ERD, FSD, Flowchart)](WORKSPACE_PHASE2_IMPLEMENTATION_PLAN.md)
+- [Implementation Plan — Documentation Suite (BRD, FSD, PRD, ERD, Blueprints, Tracking Version)](DOCUMENTATION_SUITE_IMPLEMENTATION_PLAN.md)
 - [Implementation Plan — Services Pipeline & Observer](SERVICES_AND_OBSERVER_IMPLEMENTATION_PLAN.md)
 - [Panduan Autentikasi & RBAC (`db_sdnprojectmanagement`)](AUTH_AND_RBAC_GUIDE.md)
 - [SQL DDL Autentikasi & RBAC (`db_sdnprojectmanagement`)](../database/sql/db_sdnprojectmanagement_auth_rbac_ddl.sql)
@@ -42,5 +44,6 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 - [SQL Alter Composite Unique Module per App (`UQ_module_app_name`, `UQ_module_app_slug`)](../database/sql/db_sdnprojectmanagement_module_unique_per_app.sql)
 - [SQL Update Concat `app.slug` ke `permissions.name` (`app.module.fiture`)](../database/sql/db_sdnprojectmanagement_concat_app_slug_permissions.sql)
 - [SQL Seed Module & Permission App Workspace](../database/sql/db_sdnprojectmanagement_workspace_modules_permissions_seed.sql)
+- [SQL Alter Subtasks, Start Date & Tags pada `workspace_tasks`](../database/sql/db_sdnprojectmanagement_task_subtasks_alter.sql)
 - [SQL Query Pengecekan Hierarki RBAC User](../database/sql/db_sdnprojectmanagement_check_user_rbac_hierarchy.sql)
 - [Catatan Tanya-Jawab: Late Static Binding (`static::class`) di Service Pipeline](notes/catatan_late_static_binding_service_pipeline.txt)

@@ -263,29 +263,34 @@ $sidebarMenu = [
 'has_submenu' => true,
 'open' => $isKanbanTaskActive,
 'active' => $isKanbanTaskActive,
-'submenu' => [
-[
-'title' => 'Company Website',
-'url' => route('workspace.kanban-task', ['project' => 'company']),
-'badge_class' => 'badge-company',
-'badge_icon' => 'fa-solid fa-play fa-rotate-270',
-'active' => $currentPage === 'project-company',
-],
-[
-'title' => 'Middleware Project',
-'url' => route('workspace.kanban-task'),
-'badge_class' => 'badge-ecommerce',
-'badge_icon' => 'fa-solid fa-bag-shopping',
-'active' => in_array($currentPage, ['kanban', 'project-middleware', 'kanban-task']),
-],
-[
-'title' => 'Landing Page Campaign',
-'url' => route('workspace.kanban-task', ['project' => 'landing']),
-'badge_class' => 'badge-landing',
-'badge_icon' => 'fa-solid fa-play fa-rotate-270',
-'active' => $currentPage === 'project-landing',
-],
-],
+'submenu' => (function () use ($currentPage) {
+    $items = [
+        [
+            'title' => 'All Tasks',
+            'url' => route('workspace.kanban-task'),
+            'badge_class' => 'badge-ecommerce',
+            'badge_icon' => 'fa-solid fa-layer-group',
+            'active' => $currentPage === 'kanban-task' && ! request()->filled('project_id'),
+        ],
+    ];
+
+    try {
+        $sidebarProjects = \App\Models\WorkspaceProject::orderBy('title')->get(['id', 'title', 'badge_class', 'icon']);
+        foreach ($sidebarProjects as $prj) {
+            $items[] = [
+                'title' => $prj->title,
+                'url' => route('workspace.kanban-task', ['project_id' => $prj->id]),
+                'badge_class' => $prj->badge_class ?: 'badge-company',
+                'badge_icon' => $prj->icon ?: 'fa-solid fa-folder-open',
+                'active' => $currentPage === 'kanban-task' && (string) request()->query('project_id') === (string) $prj->id,
+            ];
+        }
+    } catch (\Throwable $e) {
+        // Abaikan jika tabel workspace_projects belum dibuat di SQL Server
+    }
+
+    return $items;
+})(),
 ],
 [
 'title' => 'Calendar & Timeline',
