@@ -7,9 +7,11 @@ namespace App\Services\WorkspaceServices\BusinessClass;
 use App\Models\User;
 use App\Models\WorkspaceProject;
 use App\Models\WorkspaceProjectMember;
+use App\Models\WorkspaceProjectRole;
 use App\Models\WorkspaceTask;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
+use Illuminate\Support\Facades\Schema;
 
 class TeamService extends BaseBusinessService
 {
@@ -18,9 +20,24 @@ class TeamService extends BaseBusinessService
      */
     public function get_filters(): array
     {
+        $projectRoles = Schema::connection('db_sdnprojectmanagement')->hasTable('workspace_project_roles')
+            ? WorkspaceProjectRole::where('is_active', true)->orderBy('name')->get(['id', 'code', 'name', 'badge_class'])
+            : collect([
+                (object) ['name' => 'Project Lead'],
+                (object) ['name' => 'Project Manager'],
+                (object) ['name' => 'Lead Backend'],
+                (object) ['name' => 'Frontend Developer'],
+                (object) ['name' => 'Fullstack Developer'],
+                (object) ['name' => 'UI/UX Designer'],
+                (object) ['name' => 'QA Engineer'],
+                (object) ['name' => 'DevOps Engineer'],
+                (object) ['name' => 'System Analyst'],
+            ]);
+
         return ResponseContract::success_ok('Filter tim dimuat.', [
             'projects' => WorkspaceProject::orderBy('title')->get(['id', 'code', 'title']),
             'users' => User::with('roles')->orderBy('name')->get(['id', 'name', 'email']),
+            'projectRoles' => $projectRoles,
         ]);
     }
 

@@ -26,6 +26,7 @@ class TeamsController extends Controller
         return view('workspace.teams.index', [
             'projects' => $res['data']['projects'] ?? collect(),
             'users' => $res['data']['users'] ?? collect(),
+            'projectRoles' => $res['data']['projectRoles'] ?? collect(),
         ]);
     }
 
@@ -40,7 +41,11 @@ class TeamsController extends Controller
             recordLog: false
         );
 
-        return view('workspace.teams.index_async', [
+        $viewName = $request->query('mode') === 'cards'
+            ? 'workspace.kanban-task.teams_async'
+            : 'workspace.teams.index_async';
+
+        return view($viewName, [
             'members' => $res['data']['members'] ?? collect(),
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data tim.'),
         ]);

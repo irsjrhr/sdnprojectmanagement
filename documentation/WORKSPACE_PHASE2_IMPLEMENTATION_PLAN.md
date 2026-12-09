@@ -262,6 +262,6 @@ sequenceDiagram
 | Wave | Fokus Fitur | Output Teknis |
 | :--- | :--- | :--- |
 | **Wave 2A (Fondasi Data)** | DDL SQL Server & Model/Observer | `db_sdnprojectmanagement_workspace_ddl.sql`, Seed data awal, 9 Model + 9 Observer di `AppServiceProvider` |
-| **Wave 2B (Core Project & Task)** | `kanban-project`, `kanban-task`, `category-status`, `calendar-timeline`, `dashboard` | `ProjectFacade/Service`, `TaskFacade/Service`, update controller & Blade async (`AppApi.loadHtml` + `AppApi.bindCrud`), Chart.js dashboard |
-| **Wave 2C (Team, SLA, Board, Messages, Setting)** | `teams`, `sla`, `board`, `messages`, `setting` | Batch 1 (`TeamFacade/Service`, `SlaFacade/Service`, `TeamsController`, `SlaController`, `index_async` + `api-data`) selesai; Batch 2 (`board`, `messages`, `setting`) |
+| **Wave 2B (Core Project & Task)** | `kanban-project`, `kanban-task`, `category-status`, `calendar-timeline`, `dashboard` | `ProjectFacade/Service`, `TaskFacade/Service`, 4-tab `kanban-project`, 11-tab `kanban-task`, `Calendar & Timeline` (`Gantt`, `Unified Timeline Scheduler`, `Delivery Roadmap`, `Lifecycle Config`), Chart.js dashboard |
+| **Wave 2C (Team, SLA, Board, Messages, Setting)** | `teams`, `sla`, `board`, `messages`, `setting` | Batch 1 (`TeamFacade/Service`, `SlaFacade/Service`, `WorkspaceProjectRole` + Observer, CRUD Teams di Kanban Task, `TeamsController`, `SlaController`, `index_async` + `api-data`) selesai; Batch 2 (`board`, `messages`, `setting`) |
 | **Wave 2D (Documentation Suite)** | `brd`, `fsd`, `prd`, `erd`, `blueprints`, `tracking-version` | `DocumentFacade/Service` (`get_data`, `get_category_data`, `store`, `destroy`) terintegrasi di Kanban Task Documentation Hub; lanjut integrasi halaman `/workspace/documentation/*` |

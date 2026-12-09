@@ -99,3 +99,26 @@
         </div>
     @endforeach
 </div>
+
+@php
+    $projectsPayload = $projects->map(function ($prj) {
+        return [
+            'id' => $prj->id,
+            'code' => $prj->code,
+            'title' => $prj->title,
+            'category' => $prj->category ?? 'General',
+            'domain' => $prj->domain ?? '-',
+            'status' => $prj->status,
+            'priority' => $prj->priority,
+            'progress' => (int) ($prj->progress ?? 0),
+            'lead_name' => $prj->lead->name ?? '-',
+            'start_date' => $prj->start_date?->format('Y-m-d'),
+            'due_date' => $prj->due_date?->format('Y-m-d'),
+            'tasks_count' => (int) ($prj->tasks_count ?? 0),
+            'done_tasks_count' => (int) ($prj->done_tasks_count ?? 0),
+            'description' => $prj->description ?? '-',
+            'url' => route('workspace.kanban-task', ['project_id' => $prj->id]),
+        ];
+    })->values();
+@endphp
+<script type="application/json" id="projectsPayloadJson">@json($projectsPayload)</script>

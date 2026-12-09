@@ -7,6 +7,7 @@ namespace App\Services\WorkspaceServices\BusinessClass;
 use App\Models\LogModel;
 use App\Models\User;
 use App\Models\WorkspaceProject;
+use App\Models\WorkspaceProjectRole;
 use App\Models\WorkspaceTask;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
@@ -20,6 +21,20 @@ class TaskService extends BaseBusinessService
      */
     public function get_filters(): array
     {
+        $projectRoles = Schema::connection('db_sdnprojectmanagement')->hasTable('workspace_project_roles')
+            ? WorkspaceProjectRole::where('is_active', true)->orderBy('name')->get(['id', 'code', 'name', 'badge_class'])
+            : collect([
+                (object) ['name' => 'Project Lead'],
+                (object) ['name' => 'Project Manager'],
+                (object) ['name' => 'Lead Backend'],
+                (object) ['name' => 'Frontend Developer'],
+                (object) ['name' => 'Fullstack Developer'],
+                (object) ['name' => 'UI/UX Designer'],
+                (object) ['name' => 'QA Engineer'],
+                (object) ['name' => 'DevOps Engineer'],
+                (object) ['name' => 'System Analyst'],
+            ]);
+
         return ResponseContract::success_ok('Filter task dimuat.', [
             'projects' => WorkspaceProject::with([
                 'lead',
@@ -33,6 +48,7 @@ class TaskService extends BaseBusinessService
                 ->orderBy('title')
                 ->get(),
             'users' => User::orderBy('name')->get(['id', 'name', 'email']),
+            'projectRoles' => $projectRoles,
         ]);
     }
 
@@ -89,14 +105,13 @@ class TaskService extends BaseBusinessService
     public function get_timeline_events(): array
     {
         $projects = WorkspaceProject::with('lead')
-            ->whereNotNull('start_date')
-            ->orWhereNotNull('due_date')
             ->orderBy('start_date')
+            ->orderBy('title')
             ->get();
 
         $tasks = WorkspaceTask::with(['project', 'assignee'])
-            ->whereNotNull('due_date')
             ->orderBy('due_date')
+            ->orderByDesc('id')
             ->get();
 
         return ResponseContract::success_ok('Data timeline dimuat.', [
@@ -504,5 +519,30 @@ class TaskService extends BaseBusinessService
         }
 
         return $activities;
+    }
+
+    /**
+     * Memperbarui jadwal (start_date, due_date, priority) task dari Unified Timeline Scheduler.
+     */
+    public function updateSchedule(): array
+    {
+        $task = WorkspaceTask::find((int) $this->getPayloadValue('task_id'));
+
+        if (! $task) {
+            return ResponseContract::not_found('Task tidak ditemukan.');
+        }
+
+        $attributes = [
+            'priority' => (string) $this->getPayloadValue('priority', $task->priority),
+            'due_date' => $this->getPayloadValue('due_date') ?: null,
+        ];
+
+        if ($this->hasExtendedTaskColumns()) {
+            $attributes['start_date'] = $this->getPayloadValue('start_date') ?: $task->start_date;
+        }
+
+        $task->update($attributes);
+
+        return ResponseContract::success_ok("Jadwal task '{$task->task_code}' berhasil diperbarui.", $task);
     }
 }

@@ -30,6 +30,7 @@ class KanbanTaskController extends Controller
         return view('workspace.kanban-task.index', [
             'projects' => $res['data']['projects'] ?? collect(),
             'users' => $res['data']['users'] ?? collect(),
+            'projectRoles' => $res['data']['projectRoles'] ?? collect(),
             'selectedProjectId' => (string) $request->query('project_id', ''),
         ]);
     }

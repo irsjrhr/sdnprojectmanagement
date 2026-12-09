@@ -488,73 +488,56 @@
                 <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-users text-primary me-2"></i>Project Team Members</h5>
                 <span class="text-muted fs-8">Daftar kolaborator dan assignee aktif pada proyek {{ $selectedProject->title }}.</span>
             </div>
-            <a href="{{ route('workspace.teams') }}" class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 fs-7 shadow-sm">
-                <i class="fa-solid fa-users"></i> Open Full Teams Hub
-            </a>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="button" class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 fs-7 shadow-sm" data-bs-toggle="modal" data-bs-target="#addKanbanTeamModal">
+                    <i class="fa-solid fa-user-plus"></i> Add Team Member
+                </button>
+                <a href="{{ route('workspace.teams') }}" class="btn btn-outline-secondary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 fs-7">
+                    <i class="fa-solid fa-users"></i> Full Teams Hub
+                </a>
+            </div>
         </div>
 
-        @php
-            $projectTeamCards = collect();
-            foreach ($selectedProject->members as $pm) {
-                if ($pm->user) {
-                    $projectTeamCards->push([
-                        'user' => $pm->user,
-                        'role' => $pm->project_role ?: 'Team Member',
-                        'status' => $pm->availability_status ?: 'online',
-                    ]);
-                }
-            }
-            if ($selectedProject->lead && ! $projectTeamCards->contains(fn ($c) => (int) $c['user']->id === (int) $selectedProject->lead->id)) {
-                $projectTeamCards->prepend([
-                    'user' => $selectedProject->lead,
-                    'role' => 'Project Lead',
-                    'status' => 'online',
-                ]);
-            }
-        @endphp
+        <div class="card shadow-sm border rounded-4 p-3 bg-white mb-4">
+            <form id="kanbanTeamsFilterForm" class="row g-2 align-items-center">
+                <div class="col-12 col-md-4">
+                    <div class="input-group input-group-sm">
+                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                        <input type="text" class="form-control border-start-0 fs-7" id="kanbanTeamsSearch" placeholder="Cari nama, email, atau peran...">
+                    </div>
+                </div>
+                <div class="col-6 col-md-3">
+                    <select class="form-select form-select-sm fs-7" id="kanbanTeamsRole">
+                        <option value="">All Roles</option>
+                        @foreach ($projectRoles as $pRole)
+                            <option value="{{ $pRole->name }}">{{ $pRole->name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
+                    <select class="form-select form-select-sm fs-7" id="kanbanTeamsStatus">
+                        <option value="">All Statuses</option>
+                        <option value="online">Online</option>
+                        <option value="busy">Busy</option>
+                        <option value="offline">Offline</option>
+                    </select>
+                </div>
+                <div class="col-12 col-md-3 d-flex justify-content-end gap-1.5">
+                    <button type="submit" class="btn btn-outline-primary btn-sm fs-7 fw-semibold px-3">
+                        <i class="fa-solid fa-magnifying-glass me-1"></i> Cari
+                    </button>
+                    <button type="button" class="btn btn-light border btn-sm fs-7" id="btnResetKanbanTeamsFilter" title="Reset Filter">
+                        <i class="fa-solid fa-rotate-left"></i>
+                    </button>
+                </div>
+            </form>
+        </div>
 
-        <div class="row g-4">
-            @forelse ($projectTeamCards as $card)
-                @php
-                    $member = $card['user'];
-                    $mInitials = collect(explode(' ', $member->name ?? 'U'))->map(fn ($p) => strtoupper(substr($p, 0, 1)))->take(2)->implode('');
-                    $statusDot = match ($card['status']) {
-                        'busy' => 'bg-warning',
-                        'offline' => 'bg-secondary',
-                        default => 'bg-success',
-                    };
-                @endphp
-                <div class="col-12 col-md-6 col-lg-3">
-                    <div class="card shadow-sm border rounded-4 text-center p-4 bg-white h-100">
-                        <div class="mb-3 position-relative d-inline-block mx-auto">
-                            <div class="rounded-circle bg-primary-subtle text-primary fw-bold d-flex align-items-center justify-content-center shadow-sm mx-auto" style="width: 68px; height: 68px; font-size: 1.25rem;">
-                                {{ $mInitials }}
-                            </div>
-                            <span class="position-absolute bottom-0 end-0 {{ $statusDot }} border border-white rounded-circle p-1.5" title="{{ ucfirst($card['status']) }}"></span>
-                        </div>
-                        <h5 class="fs-6 fw-bold mb-1 text-dark">{{ $member->name }}</h5>
-                        <p class="text-primary fs-8 fw-semibold mb-1">{{ $card['role'] }}</p>
-                        <p class="text-muted fs-8 mb-3 text-truncate">{{ $member->email }}</p>
-                        <div class="d-flex justify-content-center gap-2">
-                            <a href="{{ route('workspace.messages') }}" class="btn btn-light btn-sm rounded-circle border" title="Kirim Pesan">
-                                <i class="fa-regular fa-comment-dots"></i>
-                            </a>
-                            <a href="{{ route('workspace.teams') }}" class="btn btn-light btn-sm rounded-circle border" title="Kelola Assignment">
-                                <i class="fa-solid fa-user-gear"></i>
-                            </a>
-                        </div>
-                    </div>
-                </div>
-            @empty
-                <div class="col-12">
-                    <div class="card shadow-sm border rounded-4 p-4 text-center text-muted bg-white">
-                        Belum ada anggota tim yang di-assign ke proyek <strong>{{ $selectedProject->title }}</strong>.
-                        <div class="mt-2">
-                            <a href="{{ route('workspace.teams') }}" class="btn btn-sm btn-outline-primary rounded-3">Tambah Member di Teams Hub</a>
-                        </div>
-                    </div>
-                </div>
-            @endforelse
+        <div id="asyncKanbanTeamsContainer">
+            <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
+                <div class="spinner-border spinner-border-sm text-primary mx-auto mb-2" role="status"></div>
+                <div class="fs-7">Memuat daftar anggota tim proyek...</div>
+            </div>
         </div>
     </div>
 
@@ -1266,6 +1249,105 @@
                     <i class="fa-solid fa-timeline"></i> Track Versioning
                 </a>
             </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Add Team Member (Kanban Task Teams Tab) -->
+<div class="modal fade" id="addKanbanTeamModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg p-2">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Add Team Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="addKanbanTeamForm" action="{{ route('workspace.teams.store') }}" method="POST">
+                @csrf
+                <input type="hidden" name="project_id" value="{{ $selectedProject->id ?? '' }}">
+                <div class="modal-body d-flex flex-column gap-3">
+                    <div>
+                        <label class="form-label fs-7 fw-semibold">Team Member <span class="text-danger">*</span></label>
+                        <select name="user_id" class="form-select fs-7" required>
+                            <option value="">-- Pilih User --</option>
+                            @foreach ($users as $usr)
+                                <option value="{{ $usr->id }}">{{ $usr->name }} ({{ $usr->email }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-7">
+                            <label class="form-label fs-7 fw-semibold">Project Role <span class="text-danger">*</span></label>
+                            <select name="project_role" class="form-select fs-7" required>
+                                <option value="">-- Pilih Role --</option>
+                                @foreach ($projectRoles as $pRole)
+                                    <option value="{{ $pRole->name }}">{{ $pRole->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fs-7 fw-semibold">Availability <span class="text-danger">*</span></label>
+                            <select name="availability_status" class="form-select fs-7" required>
+                                <option value="online">Online</option>
+                                <option value="busy">Busy</option>
+                                <option value="offline">Offline</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-3 fs-7 fw-semibold" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary rounded-3 fs-7 fw-semibold px-4">Simpan Member</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Edit Team Member (Kanban Task Teams Tab) -->
+<div class="modal fade" id="editKanbanTeamModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg p-2">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Edit Team Member</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="editKanbanTeamForm" method="POST">
+                @csrf
+                @method('PUT')
+                <input type="hidden" name="project_id" id="editKanbanTeamProjectId" value="{{ $selectedProject->id ?? '' }}">
+                <div class="modal-body d-flex flex-column gap-3">
+                    <div>
+                        <label class="form-label fs-7 fw-semibold">Team Member <span class="text-danger">*</span></label>
+                        <select name="user_id" id="editKanbanTeamUserId" class="form-select fs-7" required>
+                            @foreach ($users as $usr)
+                                <option value="{{ $usr->id }}">{{ $usr->name }} ({{ $usr->email }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-md-7">
+                            <label class="form-label fs-7 fw-semibold">Project Role <span class="text-danger">*</span></label>
+                            <select name="project_role" id="editKanbanTeamRole" class="form-select fs-7" required>
+                                @foreach ($projectRoles as $pRole)
+                                    <option value="{{ $pRole->name }}">{{ $pRole->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label fs-7 fw-semibold">Availability <span class="text-danger">*</span></label>
+                            <select name="availability_status" id="editKanbanTeamStatus" class="form-select fs-7" required>
+                                <option value="online">Online</option>
+                                <option value="busy">Busy</option>
+                                <option value="offline">Offline</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-3 fs-7 fw-semibold" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary rounded-3 fs-7 fw-semibold px-4">Update Member</button>
+                </div>
+            </form>
         </div>
     </div>
 </div>
@@ -2151,6 +2233,8 @@ $(document).ready(function () {
             renderBoardListView();
         } else if (target === '#viewDocumentation') {
             loadAllDocCategoriesAsync();
+        } else if (target === '#viewTeams') {
+            loadKanbanTeamsAsync();
         } else if (target === '#viewWhiteboard') {
             initTaskWhiteboardCanvas();
         }
@@ -2395,6 +2479,51 @@ $(document).ready(function () {
             }
         }
     }
+
+    const kanbanTeamsAsyncUrl = "{{ route('workspace.teams.async') }}";
+
+    function loadKanbanTeamsAsync() {
+        if (!$('#asyncKanbanTeamsContainer').length) return;
+
+        AppApi.loadHtml(
+            kanbanTeamsAsyncUrl,
+            {
+                project_id: $('#filterProject').val() || '',
+                search: $('#kanbanTeamsSearch').val() || '',
+                project_role: $('#kanbanTeamsRole').val() || '',
+                availability_status: $('#kanbanTeamsStatus').val() || '',
+                per_page: 50,
+                mode: 'cards'
+            },
+            '#asyncKanbanTeamsContainer'
+        );
+    }
+
+    $('#kanbanTeamsFilterForm').on('submit', function (e) {
+        e.preventDefault();
+        loadKanbanTeamsAsync();
+    });
+
+    $('#btnResetKanbanTeamsFilter').on('click', function () {
+        $('#kanbanTeamsFilterForm')[0].reset();
+        loadKanbanTeamsAsync();
+    });
+
+    $(document).on('click', '.btn-edit-kanban-team', function () {
+        const btn = $(this);
+        $('#editKanbanTeamForm').attr('action', "{{ url('workspace/api-data/teams') }}/" + btn.data('id'));
+        $('#editKanbanTeamProjectId').val(btn.data('project-id'));
+        $('#editKanbanTeamUserId').val(btn.data('user-id'));
+        $('#editKanbanTeamRole').val(btn.data('project-role'));
+        $('#editKanbanTeamStatus').val(btn.data('status'));
+    });
+
+    AppApi.bindCrud({
+        addForm: '#addKanbanTeamForm',
+        editForm: '#editKanbanTeamForm',
+        deleteForm: '.form-delete-kanban-team-async',
+        onReload: function () { loadKanbanTeamsAsync(); }
+    });
 
     initTaskDocumentationRepo();
     const initialTasksReq = loadTasksAsync();

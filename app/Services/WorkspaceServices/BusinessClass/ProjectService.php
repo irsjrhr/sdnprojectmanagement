@@ -149,6 +149,26 @@ class ProjectService extends BaseBusinessService
     }
 
     /**
+     * Memperbarui jadwal (start_date, due_date, priority) proyek dari Unified Timeline Scheduler.
+     */
+    public function updateSchedule(): array
+    {
+        $project = WorkspaceProject::find((int) $this->getPayloadValue('project_id'));
+
+        if (! $project) {
+            return ResponseContract::not_found('Proyek tidak ditemukan.');
+        }
+
+        $project->update([
+            'priority' => (string) $this->getPayloadValue('priority', $project->priority),
+            'start_date' => $this->getPayloadValue('start_date') ?: null,
+            'due_date' => $this->getPayloadValue('due_date') ?: null,
+        ]);
+
+        return ResponseContract::success_ok("Jadwal proyek '{$project->title}' berhasil diperbarui.", $project);
+    }
+
+    /**
      * Menghapus (Soft Delete) proyek jika belum memiliki task aktif.
      */
     public function destroy(): array

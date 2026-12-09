@@ -46,12 +46,9 @@
             <div class="col-6 col-md-2">
                 <select class="form-select form-select-sm fs-7" id="filterRole">
                     <option value="">All Roles</option>
-                    <option value="Project Manager">Project Manager</option>
-                    <option value="Lead Backend">Lead Backend</option>
-                    <option value="Frontend Developer">Frontend Developer</option>
-                    <option value="UI/UX Designer">UI/UX Designer</option>
-                    <option value="QA Engineer">QA Engineer</option>
-                    <option value="Developer">Developer</option>
+                    @foreach ($projectRoles as $pRole)
+                        <option value="{{ $pRole->name }}">{{ $pRole->name }}</option>
+                    @endforeach
                 </select>
             </div>
             <div class="col-6 col-md-2">
@@ -114,7 +111,12 @@
                     <div class="row g-2">
                         <div class="col-md-7">
                             <label class="form-label fs-7 fw-semibold">Project Role <span class="text-danger">*</span></label>
-                            <input type="text" name="project_role" class="form-control fs-7" value="Developer" placeholder="e.g. Project Manager, QA Engineer" required>
+                            <select name="project_role" class="form-select fs-7" required>
+                                <option value="">-- Pilih Role --</option>
+                                @foreach ($projectRoles as $pRole)
+                                    <option value="{{ $pRole->name }}">{{ $pRole->name }}</option>
+                                @endforeach
+                            </select>
                         </div>
                         <div class="col-md-5">
                             <label class="form-label fs-7 fw-semibold">Availability <span class="text-danger">*</span></label>
@@ -166,7 +168,11 @@
                     <div class="row g-2">
                         <div class="col-md-7">
                             <label class="form-label fs-7 fw-semibold">Project Role <span class="text-danger">*</span></label>
-                            <input type="text" name="project_role" id="editProjectRole" class="form-control fs-7" required>
+                            <select name="project_role" id="editProjectRole" class="form-select fs-7" required>
+                                @foreach ($projectRoles as $pRole)
+                                    <option value="{{ $pRole->name }}">{{ $pRole->name }}</option>
+                                @endforeach
+                            </select>
                         </div>
                         <div class="col-md-5">
                             <label class="form-label fs-7 fw-semibold">Availability <span class="text-danger">*</span></label>

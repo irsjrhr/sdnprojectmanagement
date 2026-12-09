@@ -108,12 +108,17 @@ Route::middleware('auth')->group(function () {
         });
 
         // --- Module: Calendar & Timeline ---
-        Route::get('/calendar-timeline', [CalendarTimelineController::class, 'index'])
-            ->middleware('role_or_permission:super admin|workspace.calendar-timeline.view')
-            ->name('calendar-timeline');
-        Route::get('/timeline', fn () => redirect()->route('workspace.calendar-timeline'))
-            ->middleware('role_or_permission:super admin|workspace.calendar-timeline.view')
-            ->name('timeline');
+        Route::middleware('role_or_permission:super admin|workspace.calendar-timeline.view')->group(function () {
+            // [FE] View Halaman
+            Route::get('/calendar-timeline', [CalendarTimelineController::class, 'index'])->name('calendar-timeline');
+            Route::get('/timeline', fn () => redirect()->route('workspace.calendar-timeline'))->name('timeline');
+
+            // [BE - SERVICE] Mutasi Data (Prefix URL: /workspace/api-data/...)
+            Route::prefix('api-data')->group(function () {
+                Route::patch('/calendar-timeline/schedule', [CalendarTimelineController::class, 'updateSchedule'])
+                    ->name('calendar-timeline.schedule');
+            });
+        });
 
         // --- Module: Category Status ---
         Route::middleware('role_or_permission:super admin|workspace.category-status.view')->group(function () {

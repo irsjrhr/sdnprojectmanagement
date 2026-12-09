@@ -14,6 +14,7 @@ use App\Models\WorkspaceDocumentVersion;
 use App\Models\WorkspaceMessage;
 use App\Models\WorkspaceProject;
 use App\Models\WorkspaceProjectMember;
+use App\Models\WorkspaceProjectRole;
 use App\Models\WorkspaceSetting;
 use App\Models\WorkspaceSlaPolicy;
 use App\Models\WorkspaceTask;
@@ -29,6 +30,7 @@ use App\Observers\WorkspaceDocumentVersionObserver;
 use App\Observers\WorkspaceMessageObserver;
 use App\Observers\WorkspaceProjectMemberObserver;
 use App\Observers\WorkspaceProjectObserver;
+use App\Observers\WorkspaceProjectRoleObserver;
 use App\Observers\WorkspaceSettingObserver;
 use App\Observers\WorkspaceSlaPolicyObserver;
 use App\Observers\WorkspaceTaskObserver;
@@ -60,6 +62,7 @@ class AppServiceProvider extends ServiceProvider
         // Workspace Fase 2 Observers
         WorkspaceProject::observe(WorkspaceProjectObserver::class);
         WorkspaceProjectMember::observe(WorkspaceProjectMemberObserver::class);
+        WorkspaceProjectRole::observe(WorkspaceProjectRoleObserver::class);
         WorkspaceTask::observe(WorkspaceTaskObserver::class);
         WorkspaceSlaPolicy::observe(WorkspaceSlaPolicyObserver::class);
         WorkspaceBoard::observe(WorkspaceBoardObserver::class);

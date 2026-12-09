@@ -4,7 +4,7 @@ Aplikasi manajemen proyek internal SDN berbasis Laravel 12 dengan arsitektur mod
 
 ## Daftar Modul & Menu
 1. **Workspace** (`/workspace/*`)
-   - `dashboard`, `kanban-project`, `kanban-task` (tab: `Kanban Board`, `Board & List View`, `Portofolio Dashboard`, `Sprint Analytics`, `Calendar & Timeline`, `Documentation`, `Teams`, `Board (Whiteboard)`, `Setting`, `GitHub Stream`, `Overview`), `calendar-timeline` (`timeline` redirect), `teams`, `sla`, `board`, `messages`, `category-status`, `setting`
+   - `dashboard`, `kanban-project` (tab: `Kanban Board`, `Board & List View`, `Portofolio Dashboard`, `Calendar & Timeline`), `kanban-task` (tab: `Kanban Board`, `Board & List View`, `Portofolio Dashboard`, `Sprint Analytics`, `Calendar & Timeline`, `Documentation`, `Teams`, `Board (Whiteboard)`, `Setting`, `GitHub Stream`, `Overview`), `calendar-timeline` (`timeline` redirect; tab: `Calendar & Timeline`, `Delivery Roadmap & Milestones`, `Lifecycle & Milestone Config`), `teams`, `sla`, `board`, `messages`, `category-status`, `setting`
    - **Documentation** (`/workspace/documentation/*`): `brd`, `fsd`, `prd`, `erd`, `blueprints`, `tracking-version`
 2. **Monitoring** (`/monitoring/*`)
    - `dashboard`, `servers`, `traffic`, `database`, `domains`
@@ -46,5 +46,6 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 - [SQL Seed Module & Permission App Workspace](../database/sql/db_sdnprojectmanagement_workspace_modules_permissions_seed.sql)
 - [SQL Alter Subtasks, Start Date & Tags pada `workspace_tasks`](../database/sql/db_sdnprojectmanagement_task_subtasks_alter.sql)
 - [SQL Seed Data Dummy Repository Dokumentasi (`project_id = 4`)](../database/sql/db_sdnprojectmanagement_documents_seed.sql)
+- [SQL DDL & Seed Master `workspace_project_roles`](../database/sql/db_sdnprojectmanagement_project_roles_ddl.sql)
 - [SQL Query Pengecekan Hierarki RBAC User](../database/sql/db_sdnprojectmanagement_check_user_rbac_hierarchy.sql)
 - [Catatan Tanya-Jawab: Late Static Binding (`static::class`) di Service Pipeline](notes/catatan_late_static_binding_service_pipeline.txt)
