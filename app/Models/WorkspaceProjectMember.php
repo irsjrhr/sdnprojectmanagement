@@ -14,6 +14,7 @@ class WorkspaceProjectMember extends Model
     protected $fillable = [
         'project_id',
         'user_id',
+        'project_role_id',
         'project_role',
         'availability_status',
     ];
@@ -26,5 +27,10 @@ class WorkspaceProjectMember extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function role(): BelongsTo
+    {
+        return $this->belongsTo(WorkspaceProjectRole::class, 'project_role_id');
     }
 }

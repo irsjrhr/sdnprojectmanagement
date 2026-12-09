@@ -7,288 +7,259 @@
 @endphp
 
 @section('content')
-<!-- Page Title Section -->
-            <section class="project-header p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <div class="project-title-area d-flex align-items-center gap-3">
-                    <div class="project-icon-badge rounded-3 d-flex align-items-center justify-content-center text-white bg-primary shadow-sm" style="width: 48px; height: 48px;">
-                        <i class="fa-solid fa-comments fs-4"></i>
-                    </div>
-                    <div>
-                        <h1 class="project-title h3 fw-extrabold mb-0">Team Messages & Project Channels</h1>
-                        <span class="text-muted fs-7">Real-time team collaboration, direct messages, project group chats, and task attachments</span>
-                    </div>
-                </div>
+<section class="project-header p-4 bg-white border-bottom d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="project-title-area d-flex align-items-center gap-3">
+        <div class="project-icon-badge rounded-3 d-flex align-items-center justify-content-center text-white bg-primary shadow-sm" style="width: 48px; height: 48px;">
+            <i class="fa-solid fa-comments fs-4"></i>
+        </div>
+        <div>
+            <h1 class="project-title h3 fw-extrabold mb-0">Team Messages &amp; Project Channels</h1>
+            <span class="text-muted fs-7">Real-time team collaboration, direct messages, project channels, and task references</span>
+        </div>
+    </div>
 
-                <div class="project-actions-area d-flex align-items-center gap-2">
-                    <a href="{{ route('workspace.teams') }}" class="btn btn-outline-secondary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 fs-7">
-                        <i class="fa-solid fa-user-group"></i> Team Directory
-                    </a>
-                    <button class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 fs-7" data-bs-toggle="modal" data-bs-target="#newConversationModal">
-                        <i class="fa-solid fa-pen-to-square"></i> New Chat
+    <div class="project-actions-area d-flex align-items-center gap-2">
+        <a href="{{ route('workspace.teams') }}" class="btn btn-outline-secondary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 fs-7">
+            <i class="fa-solid fa-user-group"></i> Team Directory
+        </a>
+        <button type="button" class="btn btn-outline-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 fs-7" id="btnRefreshMessages">
+            <i class="fa-solid fa-rotate"></i> Refresh
+        </button>
+    </div>
+</section>
+
+<div class="view-wrapper flex-grow-1 p-4">
+    <div class="card shadow-sm border rounded-4 bg-white overflow-hidden d-flex flex-column flex-lg-row" style="min-height: 540px;">
+        <!-- Left Sidebar: Project Channels & Direct Messages -->
+        <div class="border-end bg-light-subtle p-3" style="width: 100%; max-width: 310px;">
+            <div class="input-group input-group-sm mb-3">
+                <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+                <input type="text" id="chatSearchInput" class="form-control bg-white border-start-0 fs-7" placeholder="Cari pesan...">
+            </div>
+
+            <div class="fs-8 text-uppercase fw-bold text-muted px-2 mb-1">Project Channels</div>
+            <div class="d-flex flex-column gap-1 mb-3">
+                <button type="button" class="btn btn-sm text-start chat-filter-btn active btn-primary" data-type="all" data-id="" data-label="All Workspace Messages">
+                    <i class="fa-solid fa-globe me-2"></i>All Workspace
+                </button>
+                @foreach ($projects as $prj)
+                    <button type="button" class="btn btn-sm btn-light text-start chat-filter-btn" data-type="project" data-id="{{ $prj->id }}" data-label="# {{ $prj->title }}">
+                        <i class="fa-solid fa-hashtag text-primary me-2"></i>{{ $prj->title }}
                     </button>
-                </div>
-            </section>
-
-            <!-- Main Content Area -->
-            <div class="view-wrapper flex-grow-1 p-4">
-
-                <!-- Chat Master Container Card -->
-                <div class="card shadow-sm border rounded-4 bg-white overflow-hidden chat-container d-flex flex-row">
-
-                    <!-- 1. LEFT SIDEBAR: CHANNELS & DIRECT MESSAGES -->
-                    <div class="chat-sidebar border-end d-flex flex-column bg-light-subtle">
-                        <!-- Search Box -->
-                        <div class="p-3 border-bottom bg-white">
-                            <div class="input-group input-group-sm">
-                                <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
-                                <input type="text" id="chatSearchInput" class="form-control bg-light border-start-0 ps-0 fs-7" placeholder="Search conversations...">
-                            </div>
-                        </div>
-
-                        <!-- Scrollable Conversations List -->
-                        <div class="flex-grow-1 overflow-y-auto p-2">
-                            <!-- Project Channels Section -->
-                            <div class="px-2 py-1 mb-1 d-flex align-items-center justify-content-between">
-                                <span class="fs-8 text-uppercase fw-bold text-muted">Project Channels</span>
-                                <span class="badge bg-light text-dark border fs-8">2 Active</span>
-                            </div>
-                            <div class="d-flex flex-column gap-1 mb-3">
-                                <div class="chat-channel-item d-flex align-items-center justify-content-between px-2.5 py-2 rounded-3 cursor-pointer" data-chat-key="general">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="rounded-3 p-1.5 bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
-                                            <i class="fa-solid fa-hashtag fs-7"></i>
-                                        </div>
-                                        <div>
-                                            <span class="fw-bold fs-7 text-dark d-block">general-workspace</span>
-                                            <span class="fs-8 text-muted">Welcome to sprint cycle!</span>
-                                        </div>
-                                    </div>
-                                    <span class="badge bg-primary rounded-pill fs-8">2</span>
-                                </div>
-
-                                <div class="chat-channel-item d-flex align-items-center justify-content-between px-2.5 py-2 rounded-3 cursor-pointer" data-chat-key="middleware">
-                                    <div class="d-flex align-items-center gap-2">
-                                        <div class="rounded-3 p-1.5 bg-info-subtle text-info d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
-                                            <i class="fa-solid fa-hashtag fs-7"></i>
-                                        </div>
-                                        <div>
-                                            <span class="fw-bold fs-7 text-dark d-block">middleware-core</span>
-                                            <span class="fs-8 text-muted">Node01 telemetry health</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Direct Messages Section -->
-                            <div class="px-2 py-1 mb-1 d-flex align-items-center justify-content-between">
-                                <span class="fs-8 text-uppercase fw-bold text-muted">Direct Messages</span>
-                                <span class="badge bg-success-subtle text-success fs-8">3 Online</span>
-                            </div>
-                            <div class="d-flex flex-column gap-1">
-                                <!-- Michael -->
-                                <div class="chat-user-item active d-flex align-items-center justify-content-between px-2.5 py-2 rounded-3" data-chat-key="michael">
-                                    <div class="d-flex align-items-center gap-2.5">
-                                        <div class="user-avatar-wrap position-relative">
-                                            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80" class="avatar-sm rounded-circle" alt="Michael">
-                                            <span class="status-indicator online"></span>
-                                        </div>
-                                        <div class="d-flex flex-column">
-                                            <span class="fw-bold fs-7 text-dark">Michael Anderson</span>
-                                            <span class="fs-8 text-muted">UI/UX Designer</span>
-                                        </div>
-                                    </div>
-                                    <small class="fs-8 text-muted">09:20 AM</small>
-                                </div>
-
-                                <!-- Sophia -->
-                                <div class="chat-user-item d-flex align-items-center justify-content-between px-2.5 py-2 rounded-3" data-chat-key="sophia">
-                                    <div class="d-flex align-items-center gap-2.5">
-                                        <div class="user-avatar-wrap position-relative">
-                                            <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80" class="avatar-sm rounded-circle" alt="Sophia">
-                                            <span class="status-indicator online"></span>
-                                        </div>
-                                        <div class="d-flex flex-column">
-                                            <span class="fw-bold fs-7 text-dark">Sophia Carter</span>
-                                            <span class="fs-8 text-muted">Graphic Designer & Lead</span>
-                                        </div>
-                                    </div>
-                                    <small class="fs-8 text-muted">08:45 AM</small>
-                                </div>
-
-                                <!-- Daniel -->
-                                <div class="chat-user-item d-flex align-items-center justify-content-between px-2.5 py-2 rounded-3" data-chat-key="daniel">
-                                    <div class="d-flex align-items-center gap-2.5">
-                                        <div class="user-avatar-wrap position-relative">
-                                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80" class="avatar-sm rounded-circle" alt="Daniel">
-                                            <span class="status-indicator busy"></span>
-                                        </div>
-                                        <div class="d-flex flex-column">
-                                            <span class="fw-bold fs-7 text-dark">Daniel Johnson</span>
-                                            <span class="fs-8 text-muted">Frontend Developer</span>
-                                        </div>
-                                    </div>
-                                    <small class="fs-8 text-muted">08:40 AM</small>
-                                </div>
-
-                                <!-- James -->
-                                <div class="chat-user-item d-flex align-items-center justify-content-between px-2.5 py-2 rounded-3" data-chat-key="james">
-                                    <div class="d-flex align-items-center gap-2.5">
-                                        <div class="user-avatar-wrap position-relative">
-                                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=80" class="avatar-sm rounded-circle" alt="James">
-                                            <span class="status-indicator offline"></span>
-                                        </div>
-                                        <div class="d-flex flex-column">
-                                            <span class="fw-bold fs-7 text-dark">James Wilson</span>
-                                            <span class="fs-8 text-muted">Backend Programmer</span>
-                                        </div>
-                                    </div>
-                                    <small class="fs-8 text-muted">Yesterday</small>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Current User Bar Bottom -->
-                        <div class="p-2.5 border-top bg-white d-flex align-items-center justify-content-between">
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="user-avatar-wrap position-relative">
-                                    <img src="https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=80&q=80" class="avatar-sm rounded-circle border" alt="Current User">
-                                    <span class="status-indicator online"></span>
-                                </div>
-                                <div class="d-flex flex-column">
-                                    <span class="fw-bold fs-7 text-dark">Irshandy (You)</span>
-                                    <span class="fs-8 text-success fw-semibold">Online &bull; Available</span>
-                                </div>
-                            </div>
-                            <button class="btn btn-sm btn-icon-sm text-muted rounded-3" title="Chat Settings"><i class="fa-solid fa-gear"></i></button>
-                        </div>
-                    </div>
-
-                    <!-- 2. RIGHT / MAIN: CONVERSATION PANEL -->
-                    <div class="flex-grow-1 d-flex flex-column bg-white">
-
-                        <!-- Active Recipient Header -->
-                        <div class="p-3 border-bottom d-flex align-items-center justify-content-between bg-white">
-                            <div class="d-flex align-items-center gap-3">
-                                <img id="chatRecipientAvatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80" class="avatar-md rounded-circle border shadow-sm" alt="Recipient">
-                                <div>
-                                    <h2 class="h6 fw-bold mb-0 text-dark" id="chatRecipientName">Michael Anderson</h2>
-                                    <div class="d-flex align-items-center gap-2 fs-8 text-muted mt-0.5">
-                                        <span id="chatRecipientRole">UI/UX Designer</span>
-                                        <span>&bull;</span>
-                                        <span id="chatRecipientStatus" class="text-success fw-semibold"><span class="status-indicator online position-static d-inline-block me-1" style="width: 8px; height: 8px;"></span> Active now</span>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="d-flex align-items-center gap-2">
-                                <span class="badge bg-primary-subtle text-primary fs-8 d-none d-md-inline" id="chatRecipientProjectBadge">
-                                    Company Website / Design System
-                                </span>
-                                <button class="btn btn-sm btn-outline-secondary rounded-3 px-2.5" title="Start Audio Call" data-bs-toggle="modal" data-bs-target="#callModal">
-                                    <i class="fa-solid fa-phone"></i>
-                                </button>
-                                <button class="btn btn-sm btn-outline-secondary rounded-3 px-2.5" title="Start Video Call" data-bs-toggle="modal" data-bs-target="#callModal">
-                                    <i class="fa-solid fa-video"></i>
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Chat Messages Thread Feed -->
-                        <div class="flex-grow-1 p-4 overflow-y-auto" id="chatMessagesThread" style="background-color: #fafbfd;">
-                            <!-- Dynamically loaded via assets/js/messages.js -->
-                        </div>
-
-                        <!-- Message Input Area -->
-                        <div class="p-3 border-top bg-white">
-                            <form id="chatSendMessageForm">
-                                <div class="input-group mb-2">
-                                    <input type="text" id="chatMessageInput" class="form-control fs-7 py-2.5 ps-3" placeholder="Type a message or press '/' for commands..." required autocomplete="off">
-                                    <button class="btn btn-primary px-4 fw-semibold d-flex align-items-center gap-1.5 fs-7" type="submit">
-                                        <span>Send</span> <i class="fa-solid fa-paper-plane"></i>
-                                    </button>
-                                </div>
-
-                                <div class="d-flex align-items-center justify-content-between fs-8 text-muted">
-                                    <div class="d-flex align-items-center gap-3">
-                                        <button type="button" class="btn btn-link p-0 text-muted fs-7 text-decoration-none" title="Attach Document"><i class="fa-solid fa-paperclip"></i></button>
-                                        <button type="button" class="btn btn-link p-0 text-muted fs-7 text-decoration-none" title="Insert Code Snippet"><i class="fa-solid fa-code"></i></button>
-                                        <button type="button" class="btn btn-link p-0 text-muted fs-7 text-decoration-none" title="Insert Kanban Task Reference"><i class="fa-solid fa-list-check"></i></button>
-                                        <button type="button" class="btn btn-link p-0 text-muted fs-7 text-decoration-none" title="Emoji Picker"><i class="fa-regular fa-face-smile"></i></button>
-                                    </div>
-                                    <span>Press <kbd class="bg-light text-dark border">Enter ↵</kbd> to send</span>
-                                </div>
-                            </form>
-                        </div>
-
-                    </div>
-                </div>
-
+                @endforeach
             </div>
 
-            <!-- Modal: Start Call Simulation -->
-            <div class="modal fade" id="callModal" tabindex="-1" aria-labelledby="callModalLabel" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content rounded-4 border-0 shadow-lg text-center p-4">
-                        <div class="mb-3">
-                            <div class="d-inline-block position-relative">
-                                <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80" class="rounded-circle border border-4 border-primary shadow" style="width: 90px; height: 90px;" alt="Call">
-                                <span class="spinner-grow spinner-grow-sm text-primary position-absolute top-0 end-0"></span>
-                            </div>
-                        </div>
-                        <h4 class="h5 fw-bold mb-1">Calling Michael Anderson...</h4>
-                        <span class="text-muted fs-7 mb-4 d-block">Connecting WebRTC secure audio/video channel</span>
+            <div class="fs-8 text-uppercase fw-bold text-muted px-2 mb-1">Direct Messages</div>
+            <div class="d-flex flex-column gap-1" style="max-height: 240px; overflow-y: auto;">
+                @foreach ($users as $usr)
+                    @if ((int) $usr->id !== (int) auth()->id())
+                        <button type="button" class="btn btn-sm btn-light text-start chat-filter-btn" data-type="peer" data-id="{{ $usr->id }}" data-label="{{ $usr->name }}">
+                            <i class="fa-regular fa-user text-secondary me-2"></i>{{ $usr->name }}
+                        </button>
+                    @endif
+                @endforeach
+            </div>
+        </div>
 
-                        <div class="d-flex justify-content-center gap-3">
-                            <button type="button" class="btn btn-light rounded-circle p-3 shadow-sm border" title="Mute Microphone"><i class="fa-solid fa-microphone-slash fs-5 text-muted"></i></button>
-                            <button type="button" class="btn btn-light rounded-circle p-3 shadow-sm border" title="Toggle Camera"><i class="fa-solid fa-video fs-5 text-muted"></i></button>
-                            <button type="button" class="btn btn-danger rounded-circle p-3 shadow-sm" data-bs-dismiss="modal" title="End Call"><i class="fa-solid fa-phone-slash fs-5"></i></button>
-                        </div>
-                    </div>
+        <!-- Right Thread & Composer -->
+        <div class="flex-grow-1 d-flex flex-column">
+            <div class="px-4 py-3 border-bottom bg-white d-flex align-items-center justify-content-between">
+                <div>
+                    <h6 class="fw-bold mb-0 text-dark" id="activeChatTitle">All Workspace Messages</h6>
+                    <span class="fs-8 text-muted">Tersimpan langsung di database workspace_messages</span>
                 </div>
             </div>
 
-            <!-- Modal: New Conversation -->
-            <div class="modal fade" id="newConversationModal" tabindex="-1" aria-labelledby="newConversationLabel" aria-hidden="true">
-                <div class="modal-dialog modal-dialog-centered">
-                    <div class="modal-content rounded-4 border-0 shadow-lg">
-                        <div class="modal-header bg-light border-bottom p-3">
-                            <div class="d-flex align-items-center gap-2">
-                                <div class="rounded-3 p-2 bg-primary-subtle text-primary">
-                                    <i class="fa-solid fa-pen-to-square fs-5"></i>
-                                </div>
-                                <div>
-                                    <h5 class="modal-title h6 fw-bold mb-0" id="newConversationLabel">Start New Conversation</h5>
-                                    <span class="text-muted fs-8">Direct message or project group channel</span>
-                                </div>
-                            </div>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                        </div>
-                        <div class="modal-body p-4 fs-7">
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">Select Team Member or Channel</label>
-                                <select class="form-select fs-7">
-                                    <option value="michael">Michael Anderson (UI/UX Designer)</option>
-                                    <option value="sophia">Sophia Carter (Graphic Designer)</option>
-                                    <option value="daniel">Daniel Johnson (Frontend Developer)</option>
-                                    <option value="james">James Wilson (Backend Programmer)</option>
-                                    <option value="general">#general-workspace Channel</option>
-                                    <option value="middleware">#middleware-core Channel</option>
-                                </select>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label fw-bold">Initial Message</label>
-                                <textarea class="form-control fs-7" rows="3" placeholder="Write message..."></textarea>
-                            </div>
-                        </div>
-                        <div class="modal-footer bg-light border-top p-3">
-                            <button type="button" class="btn btn-secondary btn-sm px-3 rounded-3" data-bs-dismiss="modal">Cancel</button>
-                            <button type="button" class="btn btn-primary btn-sm px-3 rounded-3" data-bs-dismiss="modal" onclick="alert('Conversation opened!')">Start Chat</button>
-                        </div>
+            <div class="flex-grow-1 p-4 bg-light-subtle overflow-y-auto" id="asyncMessagesContainer" style="max-height: 400px;"></div>
+
+            <form id="sendMessageForm" action="{{ route('workspace.messages.store') }}" method="POST" class="p-3 border-top bg-white">
+                @csrf
+                <input type="hidden" name="project_id" id="msgProjectId" value="">
+                <input type="hidden" name="receiver_id" id="msgReceiverId" value="">
+                <div class="row g-2 align-items-center">
+                    <div class="col-12 col-md-3">
+                        <select name="task_id" class="form-select form-select-sm fs-8">
+                            <option value="">Tautkan Task (Opsional)</option>
+                            @foreach ($tasks as $tsk)
+                                <option value="{{ $tsk->id }}">{{ $tsk->task_code }} — {{ \Illuminate\Support\Str::limit($tsk->title, 24) }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="col-12 col-md-7">
+                        <input type="text" name="body" id="msgBodyInput" class="form-control form-control-sm fs-7" placeholder="Tulis pesan untuk tim..." required>
+                    </div>
+                    <div class="col-12 col-md-2 d-grid">
+                        <button type="submit" class="btn btn-primary btn-sm fs-7 fw-semibold">
+                            <i class="fa-solid fa-paper-plane me-1"></i> Kirim
+                        </button>
                     </div>
                 </div>
-            </div>
+            </form>
+        </div>
+    </div>
+</div>
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('assets/js/messages.js') }}"></script>
+<script>
+$(function () {
+    const asyncUrl = "{{ route('workspace.messages.async') }}";
+    let activeType = 'all';
+    let activeId = '';
+
+    function loadMessagesAsync() {
+        const params = { search: $('#chatSearchInput').val() || '' };
+        if (activeType === 'project') params.project_id = activeId;
+        if (activeType === 'peer') params.peer_id = activeId;
+
+        AppApi.loadHtml(asyncUrl, params, '#asyncMessagesContainer', {
+            onSuccess: function () {
+                const el = document.getElementById('asyncMessagesContainer');
+                if (el) el.scrollTop = el.scrollHeight;
+            }
+        });
+    }
+
+    $(document).on('click', '.chat-filter-btn', function () {
+        $('.chat-filter-btn').removeClass('active btn-primary').addClass('btn-light');
+        $(this).addClass('active btn-primary').removeClass('btn-light');
+
+        activeType = $(this).data('type');
+        activeId = $(this).data('id') || '';
+        $('#activeChatTitle').text($(this).data('label'));
+
+        $('#msgProjectId').val(activeType === 'project' ? activeId : '');
+        $('#msgReceiverId').val(activeType === 'peer' ? activeId : '');
+
+        loadMessagesAsync();
+    });
+
+    let msgSearchTimer = null;
+    $('#chatSearchInput').on('input', function () {
+        clearTimeout(msgSearchTimer);
+        msgSearchTimer = setTimeout(loadMessagesAsync, 250);
+    });
+
+    $('#btnRefreshMessages').on('click', loadMessagesAsync);
+
+    function scrollChatToBottom() {
+        const el = document.getElementById('asyncMessagesContainer');
+        if (el) el.scrollTop = el.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, function (m) {
+            return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+        });
+    }
+
+    function silentReloadMessages() {
+        const params = { search: $('#chatSearchInput').val() || '' };
+        if (activeType === 'project') params.project_id = activeId;
+        if (activeType === 'peer') params.peer_id = activeId;
+
+        $.get(asyncUrl, params, function (html) {
+            $('#asyncMessagesContainer').html(html);
+            scrollChatToBottom();
+        });
+    }
+
+    $('#sendMessageForm').on('submit', function (e) {
+        e.preventDefault();
+        const formEl = this;
+        const bodyText = ($('#msgBodyInput').val() || '').trim();
+        if (!bodyText) return;
+
+        const payload = $(formEl).serialize();
+        const currentUserName = @json(auth()->user()->name ?? 'Saya');
+        const initials = currentUserName.split(' ').map(p => p.charAt(0).toUpperCase()).slice(0, 2).join('');
+        const nowTime = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+        const tempId = 'pending-msg-' + Date.now();
+
+        let $list = $('#messagesThreadList');
+        if (!$list.length) {
+            $('#asyncMessagesContainer').html('<div class="d-flex flex-column gap-3" id="messagesThreadList"></div>');
+            $list = $('#messagesThreadList');
+        }
+
+        const pendingBubbleHtml = `
+            <div class="d-flex justify-content-end" id="${tempId}" style="opacity: 0.78;">
+                <div class="d-flex gap-2 flex-row-reverse" style="max-width: 75%;">
+                    <div class="rounded-circle bg-primary text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0 fs-8" style="width: 34px; height: 34px;">
+                        ${escapeHtml(initials)}
+                    </div>
+                    <div class="p-3 rounded-4 border bg-primary-subtle border-primary-subtle shadow-2xs">
+                        <div class="d-flex align-items-center justify-content-between gap-3 mb-1">
+                            <strong class="fs-8 text-dark">${escapeHtml(currentUserName)}</strong>
+                            <span class="fs-9 text-muted">${escapeHtml(nowTime)}</span>
+                        </div>
+                        <div class="fs-7 text-dark mb-1">${escapeHtml(bodyText)}</div>
+                        <div class="d-flex align-items-center justify-content-end gap-1 mt-1 msg-status-indicator">
+                            <span class="fs-9 text-muted"><i class="fa-regular fa-clock me-1"></i>Pending</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        $list.append(pendingBubbleHtml);
+        $('#msgBodyInput').val('').focus();
+        scrollChatToBottom();
+
+        $.ajax({
+            url: $(formEl).attr('action'),
+            method: 'POST',
+            data: payload,
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function () {
+                const $bubble = $('#' + tempId);
+                $bubble.css('opacity', '1');
+                $bubble.find('.msg-status-indicator').html(
+                    '<span class="fs-9 text-secondary" title="Delivered"><i class="fa-solid fa-check-double me-1"></i>Delivered</span>'
+                );
+                setTimeout(silentReloadMessages, 250);
+            },
+            error: function (xhr) {
+                const msg = xhr.responseJSON?.message || 'Gagal mengirim pesan.';
+                const $bubble = $('#' + tempId);
+                $bubble.css('opacity', '1');
+                $bubble.find('.msg-status-indicator').html(
+                    '<span class="fs-9 text-danger" title="' + escapeHtml(msg) + '"><i class="fa-solid fa-circle-exclamation me-1"></i>Gagal</span>'
+                );
+                if (window.showAppToast) window.showAppToast(msg, 'error');
+            }
+        });
+    });
+
+    AppApi.bindCrud({
+        onReload: function () {
+            silentReloadMessages();
+        }
+    });
+
+    const initialPeerId = @json((string) request()->query('peer_id', ''));
+    const initialProjectId = @json((string) request()->query('project_id', ''));
+
+    if (initialPeerId) {
+        const $peerBtn = $('.chat-filter-btn[data-type="peer"][data-id="' + initialPeerId + '"]');
+        if ($peerBtn.length) {
+            $peerBtn.trigger('click');
+        } else {
+            loadMessagesAsync();
+        }
+    } else if (initialProjectId) {
+        const $projBtn = $('.chat-filter-btn[data-type="project"][data-id="' + initialProjectId + '"]');
+        if ($projBtn.length) {
+            $projBtn.trigger('click');
+        } else {
+            loadMessagesAsync();
+        }
+    } else {
+        loadMessagesAsync();
+    }
+});
+</script>
 @endpush

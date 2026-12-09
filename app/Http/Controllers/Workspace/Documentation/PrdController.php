@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers\Workspace\Documentation;
 
-use App\Http\Controllers\Controller;
-use Illuminate\View\View;
-
-class PrdController extends Controller
+class PrdController extends BaseDocCategoryController
 {
-    /**
-     * Menampilkan halaman dokumen PRD (Product Requirement Document) proyek.
-     */
-    public function index(): View
+    protected function docType(): string
     {
-        return view('workspace.documentation.prd.index');
+        return 'prd';
+    }
+
+    protected function viewPrefix(): string
+    {
+        return 'workspace.documentation.prd';
+    }
+
+    protected function routeName(): string
+    {
+        return 'workspace.documentation.prd';
     }
 }

@@ -18,7 +18,10 @@
         </div>
     </div>
 
-    <div class="project-actions-area d-flex align-items-center gap-3">
+    <div class="project-actions-area d-flex align-items-center gap-2 flex-wrap">
+        <button type="button" id="btnOpenRolePermModal" class="btn btn-outline-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#rolePermissionsModal">
+            <i class="fa-solid fa-shield-halved"></i> Project Role Permissions
+        </button>
         <button type="button" class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addMemberModal">
             <i class="fa-solid fa-user-plus"></i> Add Team Member
         </button>
@@ -247,6 +250,58 @@ $(function () {
     });
 
     loadTeamsAsync();
+
+    $('#rolePermissionsModal').on('show.bs.modal', function () {
+        AppApi.loadHtml("{{ route('workspace.teams.role-permissions.async') }}", {}, '#asyncRolePermissionsContainer');
+    });
+
+    $(document).on('submit', '.form-sync-project-role-perm', function (e) {
+        e.preventDefault();
+        const formEl = this;
+        const $btn = $(formEl).find('button[type="submit"]').first();
+        const origHtml = $btn.html();
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
+
+        $.ajax({
+            url: $(formEl).attr('action'),
+            method: 'POST',
+            data: $(formEl).serialize(),
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function (res) {
+                if (window.showAppToast) window.showAppToast(res.message || 'Permission role proyek diperbarui.', 'success');
+            },
+            error: function (xhr) {
+                const msg = xhr.responseJSON?.message || 'Gagal memperbarui permission role proyek.';
+                if (window.showAppToast) window.showAppToast(msg, 'error');
+            },
+            complete: function () {
+                $btn.prop('disabled', false).html(origHtml);
+            }
+        });
+    });
 });
 </script>
+
+<!-- Modal: Project Role Permissions -->
+<div class="modal fade" id="rolePermissionsModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-bottom px-4 py-3">
+                <div>
+                    <h5 class="modal-title fw-bold mb-0"><i class="fa-solid fa-shield-halved text-primary me-2"></i>Project Role Permissions</h5>
+                    <span class="text-muted fs-8">Atur hak akses aksi di dalam proyek untuk setiap Project Role</span>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body p-4" id="asyncRolePermissionsContainer">
+                <div class="text-center py-4 text-muted fs-8">
+                    <span class="spinner-border spinner-border-sm me-2"></span> Memuat daftar role proyek...
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 @endpush

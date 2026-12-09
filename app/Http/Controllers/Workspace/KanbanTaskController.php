@@ -5,8 +5,10 @@ namespace App\Http\Controllers\Workspace;
 use App\Http\Controllers\Controller;
 use App\Models\WorkspaceDocument;
 use App\Models\WorkspaceTask;
+use App\Services\WorkspaceServices\FaceCade\BoardFacade;
 use App\Services\WorkspaceServices\FaceCade\DocumentFacade;
 use App\Services\WorkspaceServices\FaceCade\TaskFacade;
+use App\Services\WorkspaceServices\ProjectAuthorizationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,12 +28,22 @@ class KanbanTaskController extends Controller
     public function index(Request $request): View
     {
         $res = TaskFacade::execute('get_filters', recordLog: false);
+        $projects = $res['data']['projects'] ?? collect();
+        $selectedProjectId = (string) $request->query('project_id', '');
+        $activeProjectId = $selectedProjectId !== ''
+            ? (int) $selectedProjectId
+            : (int) ($projects->first()->id ?? 0);
+
+        $projectPermissions = $activeProjectId > 0
+            ? app(ProjectAuthorizationService::class)->getUserProjectPermissions($request->user(), $activeProjectId)
+            : [];
 
         return view('workspace.kanban-task.index', [
-            'projects' => $res['data']['projects'] ?? collect(),
+            'projects' => $projects,
             'users' => $res['data']['users'] ?? collect(),
             'projectRoles' => $res['data']['projectRoles'] ?? collect(),
-            'selectedProjectId' => (string) $request->query('project_id', ''),
+            'selectedProjectId' => $selectedProjectId,
+            'projectPermissions' => $projectPermissions,
         ]);
     }
 
@@ -41,10 +53,15 @@ class KanbanTaskController extends Controller
     public function indexAsync(Request $request): View
     {
         $res = TaskFacade::execute('get_data', $request->only(['search', 'project_id', 'status', 'priority']), recordLog: false);
+        $projectId = (int) $request->query('project_id', 0);
+        $projectPermissions = $projectId > 0
+            ? app(ProjectAuthorizationService::class)->getUserProjectPermissions($request->user(), $projectId)
+            : ProjectAuthorizationService::ALL_PERMISSIONS;
 
         return view('workspace.kanban-task.index_async', [
             'tasks' => $res['data']['tasks'] ?? collect(),
             'grouped' => $res['data']['grouped'] ?? [],
+            'projectPermissions' => $projectPermissions,
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data task.'),
         ]);
     }
@@ -90,11 +107,38 @@ class KanbanTaskController extends Controller
         );
 
         $data = $res['data'] ?? [];
+        $projectId = (int) $request->query('project_id', 0);
+        $projectPermissions = $projectId > 0
+            ? app(ProjectAuthorizationService::class)->getUserProjectPermissions($request->user(), $projectId)
+            : ProjectAuthorizationService::ALL_PERMISSIONS;
 
         return view('workspace.kanban-task.document_category_async', [
             'docType' => $data['docType'] ?? $request->query('doc_type', 'brd'),
             'documents' => $data['documents'] ?? collect(),
+            'projectPermissions' => $projectPermissions,
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat dokumen kategori.'),
+        ]);
+    }
+
+    /**
+     * Memuat partial HTML daftar whiteboard yang terhubung dengan proyek yang dibuka secara asynchronous.
+     */
+    public function boardsAsync(Request $request): View
+    {
+        $res = BoardFacade::execute(
+            'get_data',
+            $request->only(['project_id', 'search', 'per_page', 'page']),
+            recordLog: false
+        );
+        $projectId = (int) $request->query('project_id', 0);
+        $projectPermissions = $projectId > 0
+            ? app(ProjectAuthorizationService::class)->getUserProjectPermissions($request->user(), $projectId)
+            : ProjectAuthorizationService::ALL_PERMISSIONS;
+
+        return view('workspace.kanban-task.boards_async', [
+            'boards' => $res['data']['boards'] ?? collect(),
+            'projectPermissions' => $projectPermissions,
+            'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat daftar board proyek.'),
         ]);
     }
 

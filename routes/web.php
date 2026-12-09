@@ -79,30 +79,31 @@ Route::middleware('auth')->group(function () {
             Route::get('/kanban-task/async', [KanbanTaskController::class, 'indexAsync'])->name('kanban-task.async');
             Route::get('/kanban-task/sprint-analytics', [KanbanTaskController::class, 'sprintAnalyticsAsync'])->name('kanban-task.sprint-analytics');
             Route::get('/kanban-task/documents-async', [KanbanTaskController::class, 'documentsAsync'])->name('kanban-task.documents.async');
+            Route::get('/kanban-task/boards-async', [KanbanTaskController::class, 'boardsAsync'])->name('kanban-task.boards.async');
             Route::get('/kanban-task/documents/{document}/download', [KanbanTaskController::class, 'downloadDocument'])->name('kanban-task.documents.download');
 
             // [BE - SERVICE] Mutasi Data (Prefix URL: /workspace/api-data/...)
             Route::prefix('api-data')->group(function () {
                 Route::post('/kanban-task', [KanbanTaskController::class, 'store'])
-                    ->middleware('role_or_permission:super admin|workspace.kanban-task.create')
+                    ->middleware(['role_or_permission:super admin|workspace.kanban-task.create', 'project.can:kanban-board.create'])
                     ->name('kanban-task.store');
                 Route::post('/kanban-task/documents', [KanbanTaskController::class, 'storeDocument'])
-                    ->middleware('role_or_permission:super admin|workspace.kanban-task.create')
+                    ->middleware(['role_or_permission:super admin|workspace.kanban-task.create', 'project.can:documentation.upload'])
                     ->name('kanban-task.documents.store');
                 Route::delete('/kanban-task/documents/{document}', [KanbanTaskController::class, 'destroyDocument'])
-                    ->middleware('role_or_permission:super admin|workspace.kanban-task.delete')
+                    ->middleware(['role_or_permission:super admin|workspace.kanban-task.delete', 'project.can:documentation.delete'])
                     ->name('kanban-task.documents.destroy');
                 Route::put('/kanban-task/{task}', [KanbanTaskController::class, 'update'])
-                    ->middleware('role_or_permission:super admin|workspace.kanban-task.update')
+                    ->middleware(['role_or_permission:super admin|workspace.kanban-task.update', 'project.can:kanban-board.update'])
                     ->name('kanban-task.update');
                 Route::patch('/kanban-task/{task}/status', [KanbanTaskController::class, 'updateStatus'])
-                    ->middleware('role_or_permission:super admin|workspace.kanban-task.update')
+                    ->middleware(['role_or_permission:super admin|workspace.kanban-task.update', 'project.can:kanban-board.move_status'])
                     ->name('kanban-task.status');
                 Route::patch('/kanban-task/{task}/subtask', [KanbanTaskController::class, 'toggleSubtask'])
-                    ->middleware('role_or_permission:super admin|workspace.kanban-task.update')
+                    ->middleware(['role_or_permission:super admin|workspace.kanban-task.update', 'project.can:kanban-board.update'])
                     ->name('kanban-task.subtask');
                 Route::delete('/kanban-task/{task}', [KanbanTaskController::class, 'destroy'])
-                    ->middleware('role_or_permission:super admin|workspace.kanban-task.delete')
+                    ->middleware(['role_or_permission:super admin|workspace.kanban-task.delete', 'project.can:kanban-board.delete'])
                     ->name('kanban-task.destroy');
             });
         });
@@ -116,6 +117,7 @@ Route::middleware('auth')->group(function () {
             // [BE - SERVICE] Mutasi Data (Prefix URL: /workspace/api-data/...)
             Route::prefix('api-data')->group(function () {
                 Route::patch('/calendar-timeline/schedule', [CalendarTimelineController::class, 'updateSchedule'])
+                    ->middleware('project.can:calendar-timeline.schedule')
                     ->name('calendar-timeline.schedule');
             });
         });
@@ -132,17 +134,21 @@ Route::middleware('auth')->group(function () {
             // [FE] View Halaman & Partial Async
             Route::get('/teams', [TeamsController::class, 'index'])->name('teams');
             Route::get('/teams/async', [TeamsController::class, 'indexAsync'])->name('teams.async');
+            Route::get('/teams/role-permissions-async', [TeamsController::class, 'rolePermissionsAsync'])->name('teams.role-permissions.async');
 
             // [BE - SERVICE] Mutasi Data (Prefix URL: /workspace/api-data/...)
             Route::prefix('api-data')->group(function () {
+                Route::post('/teams/role-permissions', [TeamsController::class, 'syncRolePermissions'])
+                    ->middleware('role_or_permission:super admin|workspace.teams.update')
+                    ->name('teams.role-permissions.sync');
                 Route::post('/teams', [TeamsController::class, 'store'])
-                    ->middleware('role_or_permission:super admin|workspace.teams.create')
+                    ->middleware(['role_or_permission:super admin|workspace.teams.create', 'project.can:teams.manage'])
                     ->name('teams.store');
                 Route::put('/teams/{member}', [TeamsController::class, 'update'])
-                    ->middleware('role_or_permission:super admin|workspace.teams.update')
+                    ->middleware(['role_or_permission:super admin|workspace.teams.update', 'project.can:teams.manage'])
                     ->name('teams.update');
                 Route::delete('/teams/{member}', [TeamsController::class, 'destroy'])
-                    ->middleware('role_or_permission:super admin|workspace.teams.delete')
+                    ->middleware(['role_or_permission:super admin|workspace.teams.delete', 'project.can:teams.manage'])
                     ->name('teams.destroy');
             });
         });
@@ -166,35 +172,159 @@ Route::middleware('auth')->group(function () {
                     ->name('sla.destroy');
             });
         });
-        Route::get('/board', [BoardController::class, 'index'])
-            ->middleware('role_or_permission:super admin|workspace.board.view')
-            ->name('board');
-        Route::get('/messages', [MessagesController::class, 'index'])
-            ->middleware('role_or_permission:super admin|workspace.messages.view')
-            ->name('messages');
-        Route::get('/setting', [WorkspaceSettingController::class, 'index'])
-            ->middleware('role_or_permission:super admin|workspace.setting.view')
-            ->name('setting');
+        // --- Module: Board (Whiteboard) ---
+        Route::middleware('role_or_permission:super admin|workspace.board.view')->group(function () {
+            // [FE] View Halaman & Partial Async
+            Route::get('/board', [BoardController::class, 'index'])->name('board');
+            Route::get('/board/async', [BoardController::class, 'indexAsync'])->name('board.async');
+
+            // [BE - SERVICE] Mutasi Data (Prefix URL: /workspace/api-data/...)
+            Route::prefix('api-data')->group(function () {
+                Route::post('/board', [BoardController::class, 'store'])
+                    ->middleware(['role_or_permission:super admin|workspace.board.create', 'project.can:board-whiteboard.manage'])
+                    ->name('board.store');
+                Route::put('/board/{board}', [BoardController::class, 'update'])
+                    ->middleware(['role_or_permission:super admin|workspace.board.update', 'project.can:board-whiteboard.manage'])
+                    ->name('board.update');
+                Route::delete('/board/{board}', [BoardController::class, 'destroy'])
+                    ->middleware(['role_or_permission:super admin|workspace.board.delete', 'project.can:board-whiteboard.manage'])
+                    ->name('board.destroy');
+            });
+        });
+
+        // --- Module: Messages ---
+        Route::middleware('role_or_permission:super admin|workspace.messages.view')->group(function () {
+            // [FE] View Halaman & Partial Async
+            Route::get('/messages', [MessagesController::class, 'index'])->name('messages');
+            Route::get('/messages/async', [MessagesController::class, 'indexAsync'])->name('messages.async');
+
+            // [BE - SERVICE] Mutasi Data (Prefix URL: /workspace/api-data/...)
+            Route::prefix('api-data')->group(function () {
+                Route::post('/messages', [MessagesController::class, 'store'])
+                    ->middleware('role_or_permission:super admin|workspace.messages.create')
+                    ->name('messages.store');
+                Route::delete('/messages/{message}', [MessagesController::class, 'destroy'])
+                    ->middleware('role_or_permission:super admin|workspace.messages.delete')
+                    ->name('messages.destroy');
+            });
+        });
+
+        // --- Module: Workspace Setting ---
+        Route::middleware('role_or_permission:super admin|workspace.setting.view')->group(function () {
+            // [FE] View Halaman
+            Route::get('/setting', [WorkspaceSettingController::class, 'index'])->name('setting');
+
+            // [BE - SERVICE] Mutasi Data (Prefix URL: /workspace/api-data/...)
+            Route::prefix('api-data')->group(function () {
+                Route::put('/setting', [WorkspaceSettingController::class, 'update'])
+                    ->middleware('role_or_permission:super admin|workspace.setting.update')
+                    ->name('setting.update');
+            });
+        });
 
         Route::prefix('documentation')->name('documentation.')->group(function () {
-            Route::get('/brd', [BrdController::class, 'index'])
-                ->middleware('role_or_permission:super admin|workspace.documentation.brd.view')
-                ->name('brd');
-            Route::get('/fsd', [FsdController::class, 'index'])
-                ->middleware('role_or_permission:super admin|workspace.documentation.fsd.view')
-                ->name('fsd');
-            Route::get('/prd', [PrdController::class, 'index'])
-                ->middleware('role_or_permission:super admin|workspace.documentation.prd.view')
-                ->name('prd');
-            Route::get('/erd', [ErdController::class, 'index'])
-                ->middleware('role_or_permission:super admin|workspace.documentation.erd.view')
-                ->name('erd');
-            Route::get('/blueprints', [BlueprintsController::class, 'index'])
-                ->middleware('role_or_permission:super admin|workspace.documentation.blueprints.view')
-                ->name('blueprints');
-            Route::get('/tracking-version', [TrackingVersionController::class, 'index'])
-                ->middleware('role_or_permission:super admin|workspace.documentation.tracking-version.view')
-                ->name('tracking-version');
+            // --- Sub-Module: BRD ---
+            Route::middleware('role_or_permission:super admin|workspace.documentation.brd.view')->group(function () {
+                // [FE] View Halaman & Partial Async
+                Route::get('/brd', [BrdController::class, 'index'])->name('brd');
+                Route::get('/brd/async', [BrdController::class, 'indexAsync'])->name('brd.async');
+
+                // [BE - SERVICE] Mutasi Data (Prefix URL: /workspace/documentation/api-data/...)
+                Route::prefix('api-data')->group(function () {
+                    Route::post('/brd', [BrdController::class, 'store'])
+                        ->middleware(['role_or_permission:super admin|workspace.documentation.brd.create', 'project.can:documentation.upload'])
+                        ->name('brd.store');
+                    Route::put('/brd/{document}', [BrdController::class, 'update'])
+                        ->middleware(['role_or_permission:super admin|workspace.documentation.brd.update', 'project.can:documentation.upload'])
+                        ->name('brd.update');
+                    Route::delete('/brd/{document}', [BrdController::class, 'destroy'])
+                        ->middleware(['role_or_permission:super admin|workspace.documentation.brd.delete', 'project.can:documentation.delete'])
+                        ->name('brd.destroy');
+                });
+            });
+            // --- Sub-Module: FSD ---
+            Route::middleware('role_or_permission:super admin|workspace.documentation.fsd.view')->group(function () {
+                Route::get('/fsd', [FsdController::class, 'index'])->name('fsd');
+                Route::get('/fsd/async', [FsdController::class, 'indexAsync'])->name('fsd.async');
+
+                Route::prefix('api-data')->group(function () {
+                    Route::post('/fsd', [FsdController::class, 'store'])
+                        ->middleware(['role_or_permission:super admin|workspace.documentation.fsd.create', 'project.can:documentation.upload'])
+                        ->name('fsd.store');
+                    Route::put('/fsd/{document}', [FsdController::class, 'update'])
+                        ->middleware(['role_or_permission:super admin|workspace.documentation.fsd.update', 'project.can:documentation.upload'])
+                        ->name('fsd.update');
+                    Route::delete('/fsd/{document}', [FsdController::class, 'destroy'])
+                        ->middleware(['role_or_permission:super admin|workspace.documentation.fsd.delete', 'project.can:documentation.delete'])
+                        ->name('fsd.destroy');
+                });
+            });
+
+            // --- Sub-Module: PRD ---
+            Route::middleware('role_or_permission:super admin|workspace.documentation.prd.view')->group(function () {
+                Route::get('/prd', [PrdController::class, 'index'])->name('prd');
+                Route::get('/prd/async', [PrdController::class, 'indexAsync'])->name('prd.async');
+
+                Route::prefix('api-data')->group(function () {
+                    Route::post('/prd', [PrdController::class, 'store'])
+                        ->middleware(['role_or_permission:super admin|workspace.documentation.prd.create', 'project.can:documentation.upload'])
+                        ->name('prd.store');
+                    Route::put('/prd/{document}', [PrdController::class, 'update'])
+                        ->middleware(['role_or_permission:super admin|workspace.documentation.prd.update', 'project.can:documentation.upload'])
+                        ->name('prd.update');
+                    Route::delete('/prd/{document}', [PrdController::class, 'destroy'])
+                        ->middleware(['role_or_permission:super admin|workspace.documentation.prd.delete', 'project.can:documentation.delete'])
+                        ->name('prd.destroy');
+                });
+            });
+
+            // --- Sub-Module: ERD ---
+            Route::middleware('role_or_permission:super admin|workspace.documentation.erd.view')->group(function () {
+                Route::get('/erd', [ErdController::class, 'index'])->name('erd');
+                Route::get('/erd/async', [ErdController::class, 'indexAsync'])->name('erd.async');
+
+                Route::prefix('api-data')->group(function () {
+                    Route::post('/erd', [ErdController::class, 'store'])
+                        ->middleware(['role_or_permission:super admin|workspace.documentation.erd.create', 'project.can:documentation.upload'])
+                        ->name('erd.store');
+                    Route::put('/erd/{document}', [ErdController::class, 'update'])
+                        ->middleware(['role_or_permission:super admin|workspace.documentation.erd.update', 'project.can:documentation.upload'])
+                        ->name('erd.update');
+                    Route::delete('/erd/{document}', [ErdController::class, 'destroy'])
+                        ->middleware(['role_or_permission:super admin|workspace.documentation.erd.delete', 'project.can:documentation.delete'])
+                        ->name('erd.destroy');
+                });
+            });
+
+            // --- Sub-Module: Blueprints ---
+            Route::middleware('role_or_permission:super admin|workspace.documentation.blueprints.view')->group(function () {
+                Route::get('/blueprints', [BlueprintsController::class, 'index'])->name('blueprints');
+                Route::get('/blueprints/async', [BlueprintsController::class, 'indexAsync'])->name('blueprints.async');
+
+                Route::prefix('api-data')->group(function () {
+                    Route::post('/blueprints', [BlueprintsController::class, 'store'])
+                        ->middleware(['role_or_permission:super admin|workspace.documentation.blueprints.create', 'project.can:documentation.upload'])
+                        ->name('blueprints.store');
+                    Route::put('/blueprints/{document}', [BlueprintsController::class, 'update'])
+                        ->middleware(['role_or_permission:super admin|workspace.documentation.blueprints.update', 'project.can:documentation.upload'])
+                        ->name('blueprints.update');
+                    Route::delete('/blueprints/{document}', [BlueprintsController::class, 'destroy'])
+                        ->middleware(['role_or_permission:super admin|workspace.documentation.blueprints.delete', 'project.can:documentation.delete'])
+                        ->name('blueprints.destroy');
+                });
+            });
+
+            // --- Sub-Module: Tracking Version ---
+            Route::middleware('role_or_permission:super admin|workspace.documentation.tracking-version.view')->group(function () {
+                Route::get('/tracking-version', [TrackingVersionController::class, 'index'])->name('tracking-version');
+                Route::get('/tracking-version/async', [TrackingVersionController::class, 'indexAsync'])->name('tracking-version.async');
+
+                Route::prefix('api-data')->group(function () {
+                    Route::post('/tracking-version/bump', [TrackingVersionController::class, 'bumpVersion'])
+                        ->middleware(['role_or_permission:super admin|workspace.documentation.tracking-version.create', 'project.can:documentation.upload'])
+                        ->name('tracking-version.bump');
+                });
+            });
         });
     });
 

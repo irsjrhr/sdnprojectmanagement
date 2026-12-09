@@ -101,6 +101,11 @@
                 <i class="fa-regular fa-calendar-days me-1" style="color: #0d9488;"></i> Calendar &amp; Timeline
             </button>
         </li>
+        <li class="nav-item">
+            <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewRolePermissions">
+                <i class="fa-solid fa-shield-halved me-1 text-primary"></i> Role &amp; Permission Project
+            </button>
+        </li>
     </ul>
 </nav>
 
@@ -225,6 +230,36 @@
                         <div class="text-end">Status &amp; Due</div>
                     </div>
                     <div id="ganttTimelineRows"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="viewRolePermissions" class="view-content">
+        <div class="card shadow-sm border rounded-4 p-4 bg-white">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-3 border-bottom">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="rounded-3 bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
+                        <i class="fa-solid fa-shield-halved fs-5"></i>
+                    </div>
+                    <div>
+                        <h2 class="h5 fw-bold mb-0 text-dark">Role &amp; Permission Project Workspace</h2>
+                        <span class="text-muted fs-7">Atur hak akses aksi di dalam proyek untuk setiap Project Role (terpisah dari RBAC level aplikasi)</span>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <button type="button" id="btnRefreshProjectRolePerms" class="btn btn-outline-primary btn-sm rounded-3 fs-8 fw-semibold px-3">
+                        <i class="fa-solid fa-arrows-rotate me-1"></i> Muat Ulang
+                    </button>
+                    <a href="{{ route('workspace.teams') }}" class="btn btn-outline-secondary btn-sm rounded-3 fs-8 fw-semibold px-3">
+                        <i class="fa-solid fa-users me-1"></i> Kelola Anggota Tim
+                    </a>
+                </div>
+            </div>
+
+            <div id="kanbanProjectRolePermissionsContainer">
+                <div class="text-center py-5 text-muted fs-8">
+                    <span class="spinner-border spinner-border-sm me-2"></span> Memuat daftar role &amp; permission project...
                 </div>
             </div>
         </div>
@@ -777,7 +812,49 @@ $(document).ready(function () {
             loadPortfolioDashboardAsync();
         } else if (target === '#viewTimeline') {
             renderCalendarAndGantt();
+        } else if (target === '#viewRolePermissions') {
+            loadKanbanProjectRolePermissionsAsync();
         }
+    });
+
+    function loadKanbanProjectRolePermissionsAsync() {
+        AppApi.loadHtml(
+            "{{ route('workspace.teams.role-permissions.async') }}",
+            {},
+            '#kanbanProjectRolePermissionsContainer'
+        );
+    }
+
+    $('#btnRefreshProjectRolePerms').on('click', function () {
+        loadKanbanProjectRolePermissionsAsync();
+    });
+
+    $(document).on('submit', '.form-sync-project-role-perm', function (e) {
+        e.preventDefault();
+        const formEl = this;
+        const $btn = $(formEl).find('button[type="submit"]').first();
+        const origHtml = $btn.html();
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
+
+        $.ajax({
+            url: $(formEl).attr('action'),
+            method: 'POST',
+            data: $(formEl).serialize(),
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function (res) {
+                if (window.showAppToast) window.showAppToast(res.message || 'Permission role proyek berhasil diperbarui.', 'success');
+            },
+            error: function (xhr) {
+                const msg = xhr.responseJSON?.message || 'Gagal memperbarui permission role proyek.';
+                if (window.showAppToast) window.showAppToast(msg, 'error');
+            },
+            complete: function () {
+                $btn.prop('disabled', false).html(origHtml);
+            }
+        });
     });
 
     $(document).on('submit', '#filterForm', function (e) {

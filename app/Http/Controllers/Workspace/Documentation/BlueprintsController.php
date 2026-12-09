@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers\Workspace\Documentation;
 
-use App\Http\Controllers\Controller;
-use Illuminate\View\View;
-
-class BlueprintsController extends Controller
+class BlueprintsController extends BaseDocCategoryController
 {
-    /**
-     * Menampilkan halaman dokumentasi arsitektur dan blueprint sistem proyek.
-     */
-    public function index(): View
+    protected function docType(): string
     {
-        return view('workspace.documentation.blueprints.index');
+        return 'blueprint';
+    }
+
+    protected function viewPrefix(): string
+    {
+        return 'workspace.documentation.blueprints';
+    }
+
+    protected function routeName(): string
+    {
+        return 'workspace.documentation.blueprints';
     }
 }

@@ -1,9 +1,9 @@
 @extends('layouts.app')
 
 @php
-    $pageTitle = 'Category Status - Workspace - Syncboard';
-    $currentPage = 'category-status';
-    $currentModule = 'workspace';
+$pageTitle = 'Category Status - Workspace - Syncboard';
+$currentPage = 'category-status';
+$currentModule = 'workspace';
 @endphp
 
 @section('content')
@@ -24,16 +24,16 @@
             <input type="text" class="form-control fs-7" id="filterSearch" placeholder="Cari task / kode...">
         </div>
         <select class="form-select fs-7" id="filterStatus" style="width: 150px;">
-            <option value="all" @selected($activeStatus === 'all')>Semua Status</option>
-            <option value="todo" @selected($activeStatus === 'todo')>To Do</option>
-            <option value="in-progress" @selected($activeStatus === 'in-progress')>In Progress</option>
-            <option value="review" @selected($activeStatus === 'review')>Review</option>
-            <option value="completed" @selected($activeStatus === 'completed')>Completed</option>
+            <option value="all" @selected($activeStatus==='all' )>Semua Status</option>
+            <option value="todo" @selected($activeStatus==='todo' )>To Do</option>
+            <option value="in-progress" @selected($activeStatus==='in-progress' )>In Progress</option>
+            <option value="review" @selected($activeStatus==='review' )>Review</option>
+            <option value="completed" @selected($activeStatus==='completed' )>Completed</option>
         </select>
         <select class="form-select fs-7" id="filterProject" style="width: 180px;">
             <option value="">Semua Proyek</option>
             @foreach ($projects as $prj)
-                <option value="{{ $prj->id }}">{{ $prj->title }}</option>
+            <option value="{{ $prj->id }}">{{ $prj->title }}</option>
             @endforeach
         </select>
         <select class="form-select fs-7" id="filterPriority" style="width: 140px;">
@@ -63,34 +63,34 @@
 
 @push('scripts')
 <script>
-$(document).ready(function () {
-    function loadStatusAsync() {
-        AppApi.loadHtml("{{ route('workspace.category-status.async') }}", {
-            search: $('#filterSearch').val() || '',
-            status: $('#filterStatus').val() || 'all',
-            project_id: $('#filterProject').val() || '',
-            priority: $('#filterPriority').val() || ''
-        }, '#asyncTableContainer', {
-            button: $('#filterForm button[type="submit"]'),
-            errorMessage: 'Gagal memuat data status task.'
+    $(document).ready(function() {
+        function loadStatusAsync() {
+            AppApi.loadHtml("{{ route('workspace.category-status.async') }}", {
+                search: $('#filterSearch').val() || '',
+                status: $('#filterStatus').val() || 'all',
+                project_id: $('#filterProject').val() || '',
+                priority: $('#filterPriority').val() || ''
+            }, '#asyncTableContainer', {
+                button: $('#filterForm button[type="submit"]'),
+                errorMessage: 'Gagal memuat data status task.'
+            });
+        }
+
+        $(document).on('submit', '#filterForm', function(e) {
+            e.preventDefault();
+            loadStatusAsync();
         });
-    }
 
-    $(document).on('submit', '#filterForm', function (e) {
-        e.preventDefault();
+        $(document).on('click', '#btnResetFilter', function() {
+            $('#filterSearch').val('');
+            $('#filterStatus').val('all');
+            $('#filterProject').val('');
+            $('#filterPriority').val('');
+            loadStatusAsync();
+        });
+
         loadStatusAsync();
     });
-
-    $(document).on('click', '#btnResetFilter', function () {
-        $('#filterSearch').val('');
-        $('#filterStatus').val('all');
-        $('#filterProject').val('');
-        $('#filterPriority').val('');
-        loadStatusAsync();
-    });
-
-    loadStatusAsync();
-});
 </script>
 @endpush
 @endsection

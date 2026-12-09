@@ -132,3 +132,12 @@ flowchart TD
 | **Step 2 (Model & 3-Tier Service)** | Update `WorkspaceDocument` & `WorkspaceDocumentVersion`, buat `DocumentFacade` & `DocumentService` | `app/Services/WorkspaceServices/{FaceCade/DocumentFacade,BusinessClass/DocumentService}.php` |
 | **Step 3 (Controllers & Routes)** | Refaktor 6 Controller Documentation (0-Query + `crudResponse`) & update `routes/web.php` (`[FE]` + `api-data`) | `app/Http/Controllers/Workspace/Documentation/*.php`, `routes/web.php` |
 | **Step 4 (Views Async & AJAX Upload)** | Buat shared partial `_partials/` + update `brd`, `fsd`, `prd`, `erd`, `blueprints`, dan `tracking-version` | `resources/views/workspace/documentation/**/*.blade.php` |
+
+---
+
+## 6. Status Implementasi Selesai (Wave 2D + Project Whiteboard)
+Seluruh cakupan Documentation Suite sudah terhubung penuh ke `db_sdnprojectmanagement`:
+- **Service & Facade**: `DocumentFacade` & `DocumentService` (`get_filters`, `get_data`, `get_category_data`, `get_versions`, `store`, `update`, `destroy`, `bumpVersion`), serta `BoardService::get_data()` dengan dukungan filter `project_id`.
+- **Controllers**: `BaseDocCategoryController` (abstrak) di-extend oleh `FsdController`, `PrdController`, `ErdController`, `BlueprintsController`; `BrdController` dan `TrackingVersionController` (Matrix & Tree view + KPI + Semantic Bump).
+- **Views & Shared Partials**: `resources/views/workspace/documentation/partials/category_{shell,async,scripts}.blade.php` dipakai oleh `fsd`, `prd`, `erd`, `blueprints`; `tracking-version/{index,index_async}.blade.php` disesuaikan dengan template `TrackingVersion.php` (header gradasi, 4 KPI cards, filter pill kategori + proyek + pencarian, tab Matrix & Tree, modal Release New Version & Version Details).
+- **Integrasi Whiteboard di Kanban Task**: `KanbanTaskController::boardsAsync()` + `resources/views/workspace/kanban-task/boards_async.blade.php` + tombol `+ Baru`, **Simpan**, dan **Buka** langsung di kanvas `#projTaskWhiteboardCanvas` (kanvas di atas, daftar board proyek di bawah).

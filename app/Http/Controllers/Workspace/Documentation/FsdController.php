@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers\Workspace\Documentation;
 
-use App\Http\Controllers\Controller;
-use Illuminate\View\View;
-
-class FsdController extends Controller
+class FsdController extends BaseDocCategoryController
 {
-    /**
-     * Menampilkan halaman dokumen FSD (Functional Specification Document) proyek.
-     */
-    public function index(): View
+    protected function docType(): string
     {
-        return view('workspace.documentation.fsd.index');
+        return 'fsd';
+    }
+
+    protected function viewPrefix(): string
+    {
+        return 'workspace.documentation.fsd';
+    }
+
+    protected function routeName(): string
+    {
+        return 'workspace.documentation.fsd';
     }
 }

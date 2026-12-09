@@ -100,6 +100,7 @@ class RoleController extends Controller
         return view('master.role.create_role_permission', [
             'role' => $res['data']['role'],
             'permissions' => $res['data']['permissions'],
+            'permissionsByApp' => $res['data']['permissionsByApp'] ?? collect(),
             'rolePermissions' => $res['data']['rolePermissions'],
         ]);
     }

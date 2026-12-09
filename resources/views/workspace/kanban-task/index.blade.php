@@ -85,70 +85,94 @@
                 <i class="fa-solid fa-rotate-left"></i>
             </button>
         </form>
-        <button class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addTaskModal">
-            <i class="fa-solid fa-plus"></i> Add Task
-        </button>
+        @if (in_array('kanban-board.create', $projectPermissions ?? [], true))
+            <button class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+                <i class="fa-solid fa-plus"></i> Add Task
+            </button>
+        @endif
     </div>
 </section>
 
 @if ($selectedProject)
 <nav class="bg-white border-bottom px-4 pt-2 kanban-top-nav-scroll">
     <ul class="nav nav-tabs border-bottom-0 gap-1 fs-7 fw-semibold" id="kanbanProjectViewTabs">
+        @if (in_array('kanban-board.view', $projectPermissions ?? [], true))
         <li class="nav-item">
             <button type="button" class="nav-link active text-primary border-bottom border-2 border-primary bg-transparent px-3 py-2 view-tab-btn" data-target="#viewBoard">
                 <i class="fa-solid fa-table-columns text-primary me-1"></i> Kanban Board
             </button>
         </li>
+        @endif
+        @if (in_array('board-list-view.view', $projectPermissions ?? [], true))
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewList">
                 <i class="fa-solid fa-list-check text-info me-1"></i> Board &amp; List View
             </button>
         </li>
+        @endif
+        @if (in_array('portofolio-dashboard.view', $projectPermissions ?? [], true))
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewPortfolio">
                 <i class="fa-solid fa-chart-pie me-1" style="color: #6366f1;"></i> Portofolio Dashboard
             </button>
         </li>
+        @endif
+        @if (in_array('sprint-analytics.view', $projectPermissions ?? [], true))
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewSprintAnalytics">
                 <i class="fa-solid fa-gauge-high text-success me-1"></i> Sprint Analytics
             </button>
         </li>
+        @endif
+        @if (in_array('calendar-timeline.view', $projectPermissions ?? [], true))
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewTimeline">
                 <i class="fa-regular fa-calendar-days me-1" style="color: #0d9488;"></i> Calendar &amp; Timeline
             </button>
         </li>
+        @endif
+        @if (in_array('documentation.view', $projectPermissions ?? [], true))
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewDocumentation">
                 <i class="fa-regular fa-folder-open text-warning me-1"></i> Documentation
             </button>
         </li>
+        @endif
+        @if (in_array('teams.view', $projectPermissions ?? [], true))
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewTeams">
                 <i class="fa-solid fa-users me-1" style="color: #6366f1;"></i> Teams
             </button>
         </li>
+        @endif
+        @if (in_array('board-whiteboard.view', $projectPermissions ?? [], true))
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewWhiteboard">
                 <i class="fa-solid fa-chalkboard-user text-primary me-1"></i> Board (Whiteboard)
             </button>
         </li>
+        @endif
+        @if (in_array('setting.view', $projectPermissions ?? [], true))
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewSetting">
                 <i class="fa-solid fa-gear text-secondary me-1"></i> Setting
             </button>
         </li>
+        @endif
+        @if (in_array('github-stream.view', $projectPermissions ?? [], true))
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewGithub">
                 <i class="fa-brands fa-github text-dark me-1"></i> GitHub Stream
             </button>
         </li>
+        @endif
+        @if (in_array('overview.view', $projectPermissions ?? [], true))
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewOverview">
                 <i class="fa-solid fa-circle-info text-warning me-1"></i> Overview
             </button>
         </li>
+        @endif
     </ul>
 </nav>
 @endif
@@ -345,21 +369,23 @@
             </div>
         </div>
 
-        <!-- Drag & Drop Upload Quick Zone -->
-        <div class="card shadow-sm border rounded-4 p-4 bg-white mb-4">
-            <div class="p-4 border-2 border-dashed rounded-4 text-center bg-light-subtle cursor-pointer doc-dropzone" id="quickTaskDocDropzone" style="border-style: dashed !important; border-color: #cbd5e1 !important;">
-                <div class="d-flex flex-column align-items-center justify-content-center py-2">
-                    <div class="p-3 bg-primary-subtle text-primary rounded-circle mb-3 d-flex align-items-center justify-content-center shadow-xs" style="width: 60px; height: 60px;">
-                        <i class="fa-solid fa-cloud-arrow-up fs-3"></i>
+        @if (in_array('documentation.upload', $projectPermissions ?? [], true))
+            <!-- Drag & Drop Upload Quick Zone -->
+            <div class="card shadow-sm border rounded-4 p-4 bg-white mb-4">
+                <div class="p-4 border-2 border-dashed rounded-4 text-center bg-light-subtle cursor-pointer doc-dropzone" id="quickTaskDocDropzone" style="border-style: dashed !important; border-color: #cbd5e1 !important;">
+                    <div class="d-flex flex-column align-items-center justify-content-center py-2">
+                        <div class="p-3 bg-primary-subtle text-primary rounded-circle mb-3 d-flex align-items-center justify-content-center shadow-xs" style="width: 60px; height: 60px;">
+                            <i class="fa-solid fa-cloud-arrow-up fs-3"></i>
+                        </div>
+                        <h5 class="fw-bold text-dark fs-6 mb-1">Drag &amp; drop berkas dokumentasi Anda ke sini</h5>
+                        <p class="text-muted fs-8 mb-3">Mendukung semua format berkas: PDF, DOCX, XLSX, PPTX, PNG, JPG, SVG, ZIP, RAR, TXT, MD, DRAWIO, SQL (Maks. 100MB per file)</p>
+                        <button type="button" class="btn btn-sm btn-primary rounded-3 px-4 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#uploadTaskDocModal">
+                            <i class="fa-solid fa-folder-open me-1.5"></i> Pilih Berkas untuk Diunggah
+                        </button>
                     </div>
-                    <h5 class="fw-bold text-dark fs-6 mb-1">Drag &amp; drop berkas dokumentasi Anda ke sini</h5>
-                    <p class="text-muted fs-8 mb-3">Mendukung semua format berkas: PDF, DOCX, XLSX, PPTX, PNG, JPG, SVG, ZIP, RAR, TXT, MD, DRAWIO, SQL (Maks. 100MB per file)</p>
-                    <button type="button" class="btn btn-sm btn-primary rounded-3 px-4 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#uploadTaskDocModal">
-                        <i class="fa-solid fa-folder-open me-1.5"></i> Pilih Berkas untuk Diunggah
-                    </button>
                 </div>
             </div>
-        </div>
+        @endif
 
         @php
             $docCategories = [
@@ -489,9 +515,11 @@
                 <span class="text-muted fs-8">Daftar kolaborator dan assignee aktif pada proyek {{ $selectedProject->title }}.</span>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
-                <button type="button" class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 fs-7 shadow-sm" data-bs-toggle="modal" data-bs-target="#addKanbanTeamModal">
-                    <i class="fa-solid fa-user-plus"></i> Add Team Member
-                </button>
+                @if (in_array('teams.manage', $projectPermissions ?? [], true))
+                    <button type="button" class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 fs-7 shadow-sm" data-bs-toggle="modal" data-bs-target="#addKanbanTeamModal">
+                        <i class="fa-solid fa-user-plus"></i> Add Team Member
+                    </button>
+                @endif
                 <a href="{{ route('workspace.teams') }}" class="btn btn-outline-secondary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 fs-7">
                     <i class="fa-solid fa-users"></i> Full Teams Hub
                 </a>
@@ -548,9 +576,9 @@
                     <div class="board-header-icon">
                         <i class="fa-solid fa-chalkboard"></i>
                     </div>
-                    <span class="fw-bold text-dark fs-7 text-truncate">{{ $selectedProject->title }} — Whiteboard</span>
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 fs-9 fw-semibold rounded-pill d-none d-xl-inline-flex align-items-center gap-1">
-                        <i class="fa-solid fa-diagram-project"></i> Project Board
+                    <span class="fw-bold text-dark fs-7 text-truncate" id="activeBoardTitle">{{ $selectedProject->title }} — Whiteboard</span>
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 fs-9 fw-semibold rounded-pill d-none d-xl-inline-flex align-items-center gap-1" id="activeBoardCodeBadge">
+                        <i class="fa-solid fa-diagram-project"></i> New Board
                     </span>
                 </div>
 
@@ -566,7 +594,20 @@
                         </button>
                     </div>
 
-                    <a href="{{ route('workspace.board') }}" class="btn btn-outline-primary btn-sm rounded-3 fs-8 fw-semibold d-inline-flex align-items-center gap-1.5 px-2.5" title="Buka Full Whiteboard Studio">
+                    @if (in_array('board-whiteboard.manage', $projectPermissions ?? [], true))
+                        <button type="button" id="btnNewTaskWhiteboard" class="btn btn-outline-primary btn-sm rounded-3 fs-8 fw-semibold d-inline-flex align-items-center gap-1 px-2.5"
+                                title="Kanvas Board Baru">
+                            <i class="fa-solid fa-plus"></i>
+                            <span class="d-none d-xl-inline">Baru</span>
+                        </button>
+
+                        <button type="button" id="btnSaveTaskWhiteboard" class="btn btn-primary btn-sm rounded-3 fs-8 fw-semibold d-inline-flex align-items-center gap-1.5 px-3 shadow-sm" title="Simpan Whiteboard">
+                            <i class="fa-solid fa-floppy-disk"></i>
+                            <span>Simpan</span>
+                        </button>
+                    @endif
+
+                    <a href="{{ route('workspace.board') }}" class="btn btn-outline-secondary btn-sm rounded-3 fs-8 fw-semibold d-inline-flex align-items-center gap-1.5 px-2.5" title="Buka Full Whiteboard Studio">
                         <i class="fa-solid fa-up-right-from-square"></i>
                         <span class="d-none d-xl-inline">Studio</span>
                     </a>
@@ -593,6 +634,76 @@
                     <button type="button" class="board-tool-btn text-danger" id="btnClearTaskWhiteboard" title="Clear Canvas">
                         <i class="fa-regular fa-trash-can"></i>
                     </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Project Linked Whiteboards List -->
+        <div class="card shadow-sm border rounded-4 bg-white p-4 mb-4">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 pb-3 border-bottom">
+                <div>
+                    <h5 class="fw-bold text-dark mb-1">
+                        <i class="fa-solid fa-chalkboard-user text-primary me-2"></i>Daftar Board — {{ $selectedProject->title }}
+                    </h5>
+                    <p class="text-muted fs-8 mb-0">Whiteboard kolaboratif yang terhubung dengan proyek ini</p>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center gap-2">
+                    <form id="projBoardFilterForm" class="d-flex align-items-center gap-2">
+                        <div class="input-group input-group-sm" style="width: 240px;">
+                            <input type="text" id="projBoardSearchInput" class="form-control fs-8" placeholder="Cari kode atau nama board...">
+                            <button type="submit" class="btn btn-primary fs-8 fw-semibold px-3">
+                                <i class="fa-solid fa-magnifying-glass"></i>
+                            </button>
+                        </div>
+                    </form>
+
+                    <a href="{{ route('workspace.board') }}" class="btn btn-outline-secondary btn-sm rounded-3 fs-8 fw-semibold px-3">
+                        <i class="fa-solid fa-up-right-from-square me-1"></i> Full Studio
+                    </a>
+                </div>
+            </div>
+
+            <div id="asyncProjectBoardsContainer">
+                <div class="text-center py-4 text-muted fs-8">
+                    <span class="spinner-border spinner-border-sm me-2"></span> Memuat daftar board proyek...
+                </div>
+            </div>
+        </div>
+
+        <!-- Modal New Project Board -->
+        <div class="modal fade" id="modalNewProjectBoard" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content rounded-4 border-0 shadow-lg p-2">
+                    <div class="modal-header border-0 pb-0">
+                        <h5 class="modal-title fw-bold">Buat Board Proyek Baru</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <form id="formNewProjectBoard" action="{{ route('workspace.board.store') }}" method="POST">
+                        @csrf
+                        <input type="hidden" name="project_id" value="{{ $selectedProject->id }}">
+                        <div class="modal-body d-flex flex-column gap-3">
+                            <div>
+                                <label class="form-label fs-7 fw-semibold">Nama Board <span class="text-danger">*</span></label>
+                                <input type="text" name="name" class="form-control fs-7" placeholder="cth: Architecture & Flow Diagram" required>
+                            </div>
+                            <div>
+                                <label class="form-label fs-7 fw-semibold">Pola Latar</label>
+                                <select name="bg_pattern" class="form-select fs-7">
+                                    <option value="bg-grid-dots">Grid Putih (Dots)</option>
+                                    <option value="bg-darkboard">Darkboard</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="form-label fs-7 fw-semibold">Deskripsi</label>
+                                <textarea name="description" class="form-control fs-7" rows="2" placeholder="Catatan singkat tujuan whiteboard..."></textarea>
+                            </div>
+                        </div>
+                        <div class="modal-footer border-0 pt-0">
+                            <button type="button" class="btn btn-light rounded-3 fs-7" data-bs-dismiss="modal">Batal</button>
+                            <button type="submit" class="btn btn-primary px-4 fs-7 fw-semibold rounded-3">Simpan Board</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>
@@ -2237,7 +2348,189 @@ $(document).ready(function () {
             loadKanbanTeamsAsync();
         } else if (target === '#viewWhiteboard') {
             initTaskWhiteboardCanvas();
+            loadProjectBoardsAsync();
         }
+    });
+
+    const projectBoardsAsyncUrl = "{{ route('workspace.kanban-task.boards.async') }}";
+    function loadProjectBoardsAsync(pageUrl) {
+        if (!$('#asyncProjectBoardsContainer').length) return;
+        AppApi.loadHtml(
+            pageUrl || projectBoardsAsyncUrl,
+            pageUrl ? {} : {
+                project_id: "{{ $selectedProject?->id ?? '' }}",
+                search: $('#projBoardSearchInput').val() || '',
+                per_page: 10
+            },
+            '#asyncProjectBoardsContainer'
+        );
+    }
+
+    $('#projBoardFilterForm').on('submit', function (e) {
+        e.preventDefault();
+        loadProjectBoardsAsync();
+    });
+
+    $(document).on('click', '#asyncProjectBoardsContainer .pagination a', function (e) {
+        e.preventDefault();
+        const href = $(this).attr('href');
+        if (href) loadProjectBoardsAsync(href);
+    });
+
+    let activeBoardId = null;
+    let activeBoardName = @json(($selectedProject?->title ?? 'Project') . ' — Whiteboard');
+    let activeBoardPattern = 'bg-grid-dots';
+
+    function setCanvasPattern(pattern) {
+        activeBoardPattern = pattern || 'bg-grid-dots';
+        $('#projBoardCanvasWrapper').removeClass('bg-grid-dots bg-darkboard').addClass(activeBoardPattern);
+        $('#viewWhiteboard .btn-board-quick-theme').removeClass('active');
+        $('#viewWhiteboard .btn-board-quick-theme[data-pattern="' + activeBoardPattern + '"]').addClass('active');
+    }
+
+    function loadBoardIntoCanvas(board) {
+        initTaskWhiteboardCanvas();
+        activeBoardId = board.id || null;
+        activeBoardName = board.name || @json(($selectedProject?->title ?? 'Project') . ' — Whiteboard');
+        $('#activeBoardTitle').text(activeBoardName);
+        $('#activeBoardCodeBadge').html('<i class="fa-solid fa-diagram-project"></i> ' + (board.code || 'Project Board'));
+        setCanvasPattern(board.bg_pattern || 'bg-grid-dots');
+
+        const canvas = document.getElementById('projTaskWhiteboardCanvas');
+        if (canvas) {
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const imgData = board.drawings?.image_data || null;
+            if (imgData) {
+                const img = new Image();
+                img.onload = function () {
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                };
+                img.src = imgData;
+            }
+        }
+    }
+
+    $(document).on('click', '.btn-open-project-board', function () {
+        const btn = $(this);
+        let drawings = btn.data('drawings');
+        if (typeof drawings === 'string') {
+            try { drawings = JSON.parse(drawings); } catch (e) { drawings = {}; }
+        }
+        loadBoardIntoCanvas({
+            id: btn.data('id'),
+            code: btn.data('code'),
+            name: btn.data('name'),
+            bg_pattern: btn.data('bg-pattern'),
+            drawings: drawings || {}
+        });
+        document.getElementById('projWhiteboardContainer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+
+    $('#btnNewTaskWhiteboard').on('click', function () {
+        loadBoardIntoCanvas({
+            id: null,
+            code: 'New Board',
+            name: @json(($selectedProject?->title ?? 'Project') . ' — Whiteboard'),
+            bg_pattern: 'bg-grid-dots',
+            drawings: {}
+        });
+        if (window.showAppToast) window.showAppToast('Kanvas baru siap digambar. Klik Simpan untuk menyimpan board.', 'info');
+    });
+
+    $('#btnSaveTaskWhiteboard').on('click', function () {
+        initTaskWhiteboardCanvas();
+        const canvas = document.getElementById('projTaskWhiteboardCanvas');
+        const imageData = canvas ? canvas.toDataURL('image/png') : '';
+
+        if (!activeBoardId) {
+            $('#formNewProjectBoard [name="bg_pattern"]').val(activeBoardPattern);
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalNewProjectBoard')).show();
+            return;
+        }
+
+        const $btn = $(this);
+        const origHtml = $btn.html();
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
+
+        $.ajax({
+            url: "{{ url('workspace/api-data/board') }}/" + activeBoardId,
+            method: 'POST',
+            data: {
+                _method: 'PUT',
+                name: activeBoardName,
+                bg_pattern: activeBoardPattern,
+                drawings_json: { image_data: imageData }
+            },
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function (res) {
+                loadProjectBoardsAsync();
+                if (window.showAppToast) window.showAppToast(res.message || 'Whiteboard berhasil disimpan.', 'success');
+            },
+            error: function (xhr) {
+                const msg = xhr.responseJSON?.message || 'Gagal menyimpan whiteboard.';
+                if (window.showAppToast) window.showAppToast(msg, 'error');
+            },
+            complete: function () {
+                $btn.prop('disabled', false).html(origHtml);
+            }
+        });
+    });
+
+    $('#formNewProjectBoard').on('submit', function (e) {
+        e.preventDefault();
+        initTaskWhiteboardCanvas();
+        const formEl = this;
+        const canvas = document.getElementById('projTaskWhiteboardCanvas');
+        const $btn = $(formEl).find('button[type="submit"]').first();
+        const origHtml = $btn.html();
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
+
+        $.ajax({
+            url: $(formEl).attr('action'),
+            method: 'POST',
+            data: {
+                project_id: $(formEl).find('[name="project_id"]').val(),
+                name: $(formEl).find('[name="name"]').val(),
+                bg_pattern: $(formEl).find('[name="bg_pattern"]').val(),
+                description: $(formEl).find('[name="description"]').val(),
+                drawings_json: canvas ? { image_data: canvas.toDataURL('image/png') } : {}
+            },
+            headers: {
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+            },
+            success: function (res) {
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalNewProjectBoard')).hide();
+                formEl.reset();
+                if (res.data) {
+                    loadBoardIntoCanvas({
+                        id: res.data.id,
+                        code: res.data.code,
+                        name: res.data.name,
+                        bg_pattern: res.data.bg_pattern,
+                        drawings: res.data.drawings_json || {}
+                    });
+                }
+                loadProjectBoardsAsync();
+                if (window.showAppToast) window.showAppToast(res.message || 'Board proyek berhasil dibuat.', 'success');
+            },
+            error: function (xhr) {
+                const msg = xhr.responseJSON?.message || 'Gagal membuat board proyek.';
+                if (window.showAppToast) window.showAppToast(msg, 'error');
+            },
+            complete: function () {
+                $btn.prop('disabled', false).html(origHtml);
+            }
+        });
+    });
+
+    AppApi.bindCrud({
+        deleteForm: '.form-delete-project-board-async',
+        onReload: function () { loadProjectBoardsAsync(); }
     });
 
     let wbInitialized = false;
@@ -2295,10 +2588,7 @@ $(document).ready(function () {
             });
 
             $('#viewWhiteboard').on('click', '.btn-board-quick-theme', function () {
-                $('#viewWhiteboard .btn-board-quick-theme').removeClass('active');
-                $(this).addClass('active');
-                const pattern = $(this).data('pattern');
-                $('#projBoardCanvasWrapper').removeClass('bg-grid-dots bg-darkboard').addClass(pattern);
+                setCanvasPattern($(this).data('pattern'));
             });
         }
     }

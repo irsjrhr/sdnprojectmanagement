@@ -64,21 +64,35 @@ window.APP_API_CONFIG = Object.assign({
     }
 
     function extractErrorMessage(xhr, fallback) {
-        if (xhr && xhr.responseJSON) {
-            if (xhr.responseJSON.errors) {
-                const firstKey = Object.keys(xhr.responseJSON.errors)[0];
-                if (firstKey && xhr.responseJSON.errors[firstKey].length) {
-                    return xhr.responseJSON.errors[firstKey][0];
+        let jsonBody = xhr && xhr.responseJSON ? xhr.responseJSON : null;
+        if (!jsonBody && xhr && xhr.responseText) {
+            try {
+                const parsed = JSON.parse(xhr.responseText);
+                if (parsed && typeof parsed === 'object') {
+                    jsonBody = parsed;
+                }
+            } catch (e) {}
+        }
+
+        if (jsonBody) {
+            if (jsonBody.errors) {
+                const firstKey = Object.keys(jsonBody.errors)[0];
+                if (firstKey && jsonBody.errors[firstKey].length) {
+                    return jsonBody.errors[firstKey][0];
                 }
             }
-            if (xhr.responseJSON.message) {
-                return xhr.responseJSON.message;
+            if (jsonBody.message) {
+                return jsonBody.message;
             }
         }
         if (xhr && xhr.status === 419) {
             return 'Sesi CSRF telah berakhir. Silakan muat ulang halaman.';
         }
         if (xhr && xhr.status === 403) {
+            const rawText = (xhr.responseText || '').trim();
+            if (rawText && !rawText.startsWith('<') && !rawText.startsWith('{') && (rawText.includes('[Autorisasi Aplikasi]') || rawText.includes('[Autorisasi Project]'))) {
+                return rawText;
+            }
             return 'Anda tidak memiliki hak akses untuk tindakan ini.';
         }
         return fallback || 'Terjadi kesalahan saat memproses permintaan.';

@@ -45,9 +45,30 @@ class TeamsController extends Controller
             ? 'workspace.kanban-task.teams_async'
             : 'workspace.teams.index_async';
 
+        $projectId = (int) $request->query('project_id', 0);
+        $projectPermissions = $projectId > 0
+            ? app(\App\Services\WorkspaceServices\ProjectAuthorizationService::class)->getUserProjectPermissions($request->user(), $projectId)
+            : \App\Services\WorkspaceServices\ProjectAuthorizationService::ALL_PERMISSIONS;
+
         return view($viewName, [
             'members' => $res['data']['members'] ?? collect(),
+            'projectPermissions' => $projectPermissions,
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data tim.'),
+        ]);
+    }
+
+    /**
+     * Memuat partial HTML pengaturan permission per Project Role secara asynchronous.
+     */
+    public function rolePermissionsAsync(): View
+    {
+        $res = TeamFacade::execute('get_role_permissions', recordLog: false);
+
+        return view('workspace.teams.role_permissions_async', [
+            'roles' => $res['data']['roles'] ?? collect(),
+            'permissionModules' => $res['data']['permissionModules'] ?? collect(),
+            'permissionGroups' => $res['data']['permissionGroups'] ?? collect(),
+            'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat permission role proyek.'),
         ]);
     }
 
@@ -98,5 +119,21 @@ class TeamsController extends Controller
         $res = TeamFacade::execute('destroy', ['member_id' => $member->id]);
 
         return $this->crudResponse($request, $res, 'workspace.teams', 'Gagal menghapus anggota tim.');
+    }
+
+    /**
+     * Menyimpan perubahan daftar permission untuk sebuah role proyek melalui TeamFacade.
+     */
+    public function syncRolePermissions(Request $request): RedirectResponse|JsonResponse
+    {
+        $validated = $request->validate([
+            'project_role_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_project_roles,id',
+            'permission_ids' => 'nullable|array',
+            'permission_ids.*' => 'integer|exists:db_sdnprojectmanagement.workspace_project_permissions,id',
+        ]);
+
+        $res = TeamFacade::execute('sync_role_permissions', $validated);
+
+        return $this->crudResponse($request, $res, 'workspace.teams', 'Gagal memperbarui permission role proyek.');
     }
 }

@@ -275,7 +275,12 @@ $sidebarMenu = [
     ];
 
     try {
-        $sidebarProjects = \App\Models\WorkspaceProject::orderBy('title')->get(['id', 'title', 'badge_class', 'icon']);
+        $accessibleIds = app(\App\Services\WorkspaceServices\ProjectAuthorizationService::class)
+            ->getAccessibleProjectIds(auth()->user());
+
+        $sidebarProjects = \App\Models\WorkspaceProject::when($accessibleIds !== null, fn ($q) => $q->whereIn('id', $accessibleIds ?: [0]))
+            ->orderBy('title')
+            ->get(['id', 'title', 'badge_class', 'icon']);
         foreach ($sidebarProjects as $prj) {
             $items[] = [
                 'title' => $prj->title,
@@ -365,18 +370,76 @@ $sidebarMenu = [
 ],
 ],
 ],
-'categories' => [
-['name' => 'To Do', 'dot_class' => 'dot-todo', 'count' => 3, 'filter' => 'todo', 'url' => route('workspace.category-status', ['status' => 'todo']), 'active' => ($currentPage === 'category-todo' || ($currentPage === 'category-status' && $statusFilter === 'todo'))],
-['name' => 'In Progress', 'dot_class' => 'dot-progress', 'count' => 3, 'filter' => 'in-progress', 'url' => route('workspace.category-status', ['status' => 'in-progress']), 'active' => ($currentPage === 'category-in-progress' || ($currentPage === 'category-status' && $statusFilter === 'in-progress'))],
-['name' => 'Review', 'dot_class' => 'dot-review', 'count' => 3, 'filter' => 'review', 'url' => route('workspace.category-status', ['status' => 'review']), 'active' => ($currentPage === 'category-review' || ($currentPage === 'category-status' && $statusFilter === 'review'))],
-['name' => 'Completed', 'dot_class' => 'dot-complete', 'count' => 2, 'filter' => 'completed', 'url' => route('workspace.category-status', ['status' => 'completed']), 'active' => ($currentPage === 'category-completed' || ($currentPage === 'category-status' && $statusFilter === 'completed'))],
-],
-'messages' => [
-['id' => 'michael', 'name' => 'Michael Anderson', 'role' => 'UI/UX Designer', 'status' => 'online', 'avatar' => 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=80&q=80', 'url' => route('workspace.messages', ['user' => 'michael'])],
-['id' => 'sophia', 'name' => 'Sophia Carter', 'role' => 'Graphic Designer', 'status' => 'online', 'avatar' => 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=80&q=80', 'url' => route('workspace.messages', ['user' => 'sophia'])],
-['id' => 'daniel', 'name' => 'Daniel Johnson', 'role' => 'Frontend Developer', 'status' => 'busy', 'avatar' => 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=80&q=80', 'url' => route('workspace.messages', ['user' => 'daniel'])],
-['id' => 'james', 'name' => 'James Wilson', 'role' => 'Backend Programmer', 'status' => 'offline', 'avatar' => 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=80&q=80', 'url' => route('workspace.messages', ['user' => 'james'])],
-],
+'categories' => (function () use ($currentPage, $statusFilter) {
+    $counts = [];
+    try {
+        $accessibleIds = app(\App\Services\WorkspaceServices\ProjectAuthorizationService::class)
+            ->getAccessibleProjectIds(auth()->user());
+
+        $counts = \App\Models\WorkspaceTask::selectRaw('status, COUNT(*) as total')
+            ->when($accessibleIds !== null, fn ($q) => $q->whereIn('project_id', $accessibleIds ?: [0]))
+            ->groupBy('status')
+            ->pluck('total', 'status')
+            ->toArray();
+    } catch (\Throwable $e) {
+        $counts = [];
+    }
+
+    return [
+        ['name' => 'To Do', 'dot_class' => 'dot-todo', 'count' => (int) ($counts['todo'] ?? 0), 'filter' => 'todo', 'url' => route('workspace.category-status', ['status' => 'todo']), 'active' => ($currentPage === 'category-todo' || ($currentPage === 'category-status' && $statusFilter === 'todo'))],
+        ['name' => 'In Progress', 'dot_class' => 'dot-progress', 'count' => (int) ($counts['in-progress'] ?? 0), 'filter' => 'in-progress', 'url' => route('workspace.category-status', ['status' => 'in-progress']), 'active' => ($currentPage === 'category-in-progress' || ($currentPage === 'category-status' && $statusFilter === 'in-progress'))],
+        ['name' => 'Review', 'dot_class' => 'dot-review', 'count' => (int) ($counts['review'] ?? 0), 'filter' => 'review', 'url' => route('workspace.category-status', ['status' => 'review']), 'active' => ($currentPage === 'category-review' || ($currentPage === 'category-status' && $statusFilter === 'review'))],
+        ['name' => 'Completed', 'dot_class' => 'dot-complete', 'count' => (int) ($counts['completed'] ?? 0), 'filter' => 'completed', 'url' => route('workspace.category-status', ['status' => 'completed']), 'active' => ($currentPage === 'category-completed' || ($currentPage === 'category-status' && $statusFilter === 'completed'))],
+    ];
+})(),
+'messages' => (function () {
+    $items = [];
+    try {
+        $currentUserId = auth()->id();
+        $members = \App\Models\WorkspaceProjectMember::with('user:id,name,email')
+            ->when($currentUserId, fn ($q) => $q->where('user_id', '!=', $currentUserId))
+            ->orderByDesc('id')
+            ->get()
+            ->unique('user_id')
+            ->take(5);
+
+        foreach ($members as $m) {
+            if (! $m->user) {
+                continue;
+            }
+            $items[] = [
+                'id' => $m->user->id,
+                'name' => $m->user->name,
+                'role' => $m->project_role ?: ($m->user->email ?: 'Team Member'),
+                'status' => in_array($m->availability_status, ['online', 'busy', 'offline'], true) ? $m->availability_status : 'online',
+                'avatar' => 'https://ui-avatars.com/api/?name=' . urlencode($m->user->name) . '&background=eef2ff&color=4f46e5&bold=true',
+                'url' => route('workspace.messages', ['peer_id' => $m->user->id]),
+            ];
+        }
+
+        if (empty($items)) {
+            $users = \App\Models\User::when($currentUserId, fn ($q) => $q->where('id', '!=', $currentUserId))
+                ->orderBy('name')
+                ->limit(5)
+                ->get(['id', 'name', 'email']);
+
+            foreach ($users as $u) {
+                $items[] = [
+                    'id' => $u->id,
+                    'name' => $u->name,
+                    'role' => $u->email ?: 'Workspace User',
+                    'status' => 'online',
+                    'avatar' => 'https://ui-avatars.com/api/?name=' . urlencode($u->name) . '&background=eef2ff&color=4f46e5&bold=true',
+                    'url' => route('workspace.messages', ['peer_id' => $u->id]),
+                ];
+            }
+        }
+    } catch (\Throwable $e) {
+        $items = [];
+    }
+
+    return $items;
+})(),
 ];
 break;
 }

@@ -12,7 +12,9 @@
 - `app/Observers/{User,Role,Permission,Module,App}Observer.php` & `app/Traits/Auditable.php` -> mencatat CRUD + `SYNC_PERMISSIONS` / `SYNC_ROLES` ke `log_models`
 - `app/Models/{LogService,LogModel}.php` -> tabel `log_services` & `log_models` pada `db_sdnprojectmanagement`
 - `app/Providers/AppServiceProvider.php` -> `Gate::before` untuk role `super admin`
-- `bootstrap/app.php` -> alias `role`, `permission`, `role_or_permission`, serta redirect guest/auth
+- `bootstrap/app.php` -> alias `role`, `permission`, `role_or_permission`, `project.can`, serta redirect guest/auth
+- `app/Services/WorkspaceServices/ProjectAuthorizationService.php` & `app/Http/Middleware/CheckProjectPermission.php` -> autorisasi terpisah per `project_id` (11 module `workspace_project_module` `1:N` `workspace_project_permissions`, `workspace_project_role_has_permissions`, `workspace_project_roles`, `workspace_project_members.project_role_id`, `lead_user_id`), DDL/Seed di `database/sql/db_sdnprojectmanagement_project_auth_{ddl,seed}.sql`, UI di tab `kanban-project` & modal `teams` (`role_permissions_async.blade.php` dengan DOM search & checkbox filter), serta pemisahan pesan 403 `[Autorisasi Aplikasi]` (`bootstrap/app.php`) vs `[Autorisasi Project]` (`CheckProjectPermission`) di `public/assets/js/api-client.js`
+- `resources/views/master/role/create_role_permission.blade.php` -> dikelompokkan per **App -> Module** dengan filter App dan proteksi overflow horizontal; `sidebar.blade.php` (`Categories`, `Kanban Task` projects, `Messages`) dinamis dari database; `workspace/messages` mendukung Optimistic UI (`Pending -> Delivered -> Read`)
 - `resources/views/auth/{login,forgot-password,otp,reset-password}.blade.php` & `public/assets/js/auth.js` -> 2-Column Split Curtain Auth UI
 
 ## Notes

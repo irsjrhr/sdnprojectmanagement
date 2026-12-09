@@ -58,13 +58,15 @@
                         data-notes="{{ $notes }}">
                         <i class="fa-regular fa-eye"></i>
                     </button>
-                    <form action="{{ route('workspace.kanban-task.documents.destroy', $doc->id) }}" method="POST" class="d-inline form-delete-doc-async" data-doc-type="{{ $docType }}" data-confirm="Hapus dokumen {{ $doc->doc_code }}?">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn btn-light text-danger border" title="Hapus">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>
-                    </form>
+                    @if (in_array('documentation.delete', $projectPermissions ?? [], true))
+                        <form action="{{ route('workspace.kanban-task.documents.destroy', $doc->id) }}" method="POST" class="d-inline form-delete-doc-async" data-doc-type="{{ $docType }}" data-confirm="Hapus dokumen {{ $doc->doc_code }}?">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit" class="btn btn-light text-danger border" title="Hapus">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>
+                        </form>
+                    @endif
                 </div>
             </div>
         </div>

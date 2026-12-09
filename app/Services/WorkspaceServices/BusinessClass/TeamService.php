@@ -7,10 +7,13 @@ namespace App\Services\WorkspaceServices\BusinessClass;
 use App\Models\User;
 use App\Models\WorkspaceProject;
 use App\Models\WorkspaceProjectMember;
+use App\Models\WorkspaceProjectModule;
+use App\Models\WorkspaceProjectPermission;
 use App\Models\WorkspaceProjectRole;
 use App\Models\WorkspaceTask;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
+use App\Services\WorkspaceServices\ProjectAuthorizationService;
 use Illuminate\Support\Facades\Schema;
 
 class TeamService extends BaseBusinessService
@@ -128,12 +131,19 @@ class TeamService extends BaseBusinessService
             return ResponseContract::bad_request('Pengguna tersebut sudah terdaftar pada proyek yang dipilih.');
         }
 
-        $member = WorkspaceProjectMember::create([
+        $roleName = trim((string) $this->getPayloadValue('project_role', 'Developer'));
+        $payload = [
             'project_id' => $projectId,
             'user_id' => $userId,
-            'project_role' => trim((string) $this->getPayloadValue('project_role', 'Developer')),
+            'project_role' => $roleName,
             'availability_status' => (string) $this->getPayloadValue('availability_status', 'online'),
-        ]);
+        ];
+
+        if (Schema::connection('db_sdnprojectmanagement')->hasColumn('workspace_project_members', 'project_role_id')) {
+            $payload['project_role_id'] = WorkspaceProjectRole::whereRaw('LOWER(LTRIM(RTRIM(name))) = ?', [strtolower($roleName)])->value('id');
+        }
+
+        $member = WorkspaceProjectMember::create($payload);
 
         return ResponseContract::created('Anggota tim berhasil ditambahkan ke proyek.', $member);
     }
@@ -161,12 +171,19 @@ class TeamService extends BaseBusinessService
             return ResponseContract::bad_request('Pengguna tersebut sudah terdaftar pada proyek yang dipilih.');
         }
 
-        $member->update([
+        $roleName = trim((string) $this->getPayloadValue('project_role', $member->project_role));
+        $payload = [
             'project_id' => $projectId,
             'user_id' => $userId,
-            'project_role' => trim((string) $this->getPayloadValue('project_role', $member->project_role)),
+            'project_role' => $roleName,
             'availability_status' => (string) $this->getPayloadValue('availability_status', $member->availability_status),
-        ]);
+        ];
+
+        if (Schema::connection('db_sdnprojectmanagement')->hasColumn('workspace_project_members', 'project_role_id')) {
+            $payload['project_role_id'] = WorkspaceProjectRole::whereRaw('LOWER(LTRIM(RTRIM(name))) = ?', [strtolower($roleName)])->value('id');
+        }
+
+        $member->update($payload);
 
         return ResponseContract::success_ok('Data anggota tim berhasil diperbarui.', $member);
     }
@@ -185,5 +202,67 @@ class TeamService extends BaseBusinessService
         $member->delete();
 
         return ResponseContract::success_ok('Anggota tim berhasil dihapus dari proyek.');
+    }
+
+    /**
+     * Mengambil daftar role proyek beserta permission per-project untuk modal pengaturan izin.
+     */
+    public function get_role_permissions(): array
+    {
+        if (! ProjectAuthorizationService::hasProjectAuthTables()) {
+            return ResponseContract::bad_request(
+                'Tabel workspace_project_permissions belum tersedia di database. Jalankan DDL/Seed project auth terlebih dahulu.'
+            );
+        }
+
+        $roles = WorkspaceProjectRole::with('permissions:id,slug')
+            ->where('is_active', true)
+            ->orderBy('name')
+            ->get();
+
+        $schema = Schema::connection('db_sdnprojectmanagement');
+        $useModuleRelation = $schema->hasTable('workspace_project_module')
+            && $schema->hasColumn('workspace_project_permissions', 'project_module_id');
+
+        $permissionModules = $useModuleRelation
+            ? WorkspaceProjectModule::with('permissions')
+                ->where('is_active', true)
+                ->orderBy('sort_order')
+                ->orderBy('name')
+                ->get()
+            : collect();
+
+        $permissionGroups = $permissionModules->isNotEmpty()
+            ? $permissionModules->mapWithKeys(fn ($mod) => [$mod->name => $mod->permissions])
+            : WorkspaceProjectPermission::orderBy('group_name')
+                ->orderBy('name')
+                ->get()
+                ->groupBy('group_name');
+
+        return ResponseContract::success_ok('Data izin role proyek dimuat.', [
+            'roles' => $roles,
+            'permissionModules' => $permissionModules,
+            'permissionGroups' => $permissionGroups,
+        ]);
+    }
+
+    /**
+     * Menyinkronkan daftar permission untuk sebuah role proyek.
+     */
+    public function sync_role_permissions(): array
+    {
+        if (! ProjectAuthorizationService::hasProjectAuthTables()) {
+            return ResponseContract::bad_request('Tabel workspace_project_permissions belum tersedia di database.');
+        }
+
+        $role = WorkspaceProjectRole::find((int) $this->getPayloadValue('project_role_id'));
+        if (! $role) {
+            return ResponseContract::not_found('Role proyek tidak ditemukan.');
+        }
+
+        $permissionIds = array_values(array_unique(array_map('intval', (array) $this->getPayloadValue('permission_ids', []))));
+        $role->permissions()->sync($permissionIds);
+
+        return ResponseContract::success_ok("Permission untuk role '{$role->name}' berhasil diperbarui.", $role);
     }
 }

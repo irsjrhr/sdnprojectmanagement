@@ -48,13 +48,24 @@ class RoleService extends BaseBusinessService
         $roleId = Crypt::decrypt($encryptedId);
         $role = Role::findOrFail($roleId);
 
-        $permissions = Permission::with('module')->orderBy('name')->get()->groupBy(function ($perm) {
+        $allPermissions = Permission::with(['module.app'])->orderBy('name')->get();
+
+        $permissions = $allPermissions->groupBy(function ($perm) {
             return $perm->module?->name ?? ucfirst(explode('.', $perm->name)[0] ?? 'General');
+        });
+
+        $permissionsByApp = $allPermissions->groupBy(function ($perm) {
+            return $perm->module?->app?->name ?? ucfirst(explode('.', $perm->name)[0] ?? 'General');
+        })->map(function ($appPerms) {
+            return $appPerms->groupBy(function ($perm) {
+                return $perm->module?->name ?? ucfirst(explode('.', $perm->name)[1] ?? explode('.', $perm->name)[0] ?? 'General');
+            });
         });
 
         return ResponseContract::success_ok('Data permission role dimuat.', [
             'role' => $role,
             'permissions' => $permissions,
+            'permissionsByApp' => $permissionsByApp,
             'rolePermissions' => $role->permissions->pluck('name')->toArray(),
         ]);
     }

@@ -24,7 +24,12 @@
                 </div>
                 <div class="card-body p-3 d-flex flex-column gap-3 kanban-dropzone" data-status="{{ $key }}" style="min-height: 240px; transition: background-color 0.15s ease;">
                     @forelse ($items as $task)
-                        <div class="card border rounded-3 shadow-sm bg-white p-3 kanban-draggable-card" draggable="true" data-id="{{ $task->id }}" data-status="{{ $task->status }}" style="cursor: grab;">
+                        @php
+                            $canMoveTask = in_array('kanban-board.move_status', $projectPermissions ?? [], true);
+                            $canUpdateTask = in_array('kanban-board.update', $projectPermissions ?? [], true);
+                            $canDeleteTask = in_array('kanban-board.delete', $projectPermissions ?? [], true);
+                        @endphp
+                        <div class="card border rounded-3 shadow-sm bg-white p-3 {{ $canMoveTask ? 'kanban-draggable-card' : '' }}" draggable="{{ $canMoveTask ? 'true' : 'false' }}" data-id="{{ $task->id }}" data-status="{{ $task->status }}" style="cursor: {{ $canMoveTask ? 'grab' : 'default' }};">
                             <div class="d-flex align-items-center justify-content-between mb-2">
                                 <span class="badge bg-light text-dark border fs-8">{{ $task->task_code }}</span>
                                 <span class="badge bg-{{ $task->priority === 'Urgent' ? 'danger' : ($task->priority === 'High' ? 'warning' : 'info') }}-subtle text-{{ $task->priority === 'Urgent' ? 'danger' : ($task->priority === 'High' ? 'warning' : 'info') }} fs-8">
@@ -51,41 +56,45 @@
                             </div>
 
                             <div class="d-flex align-items-center justify-content-between gap-2 pt-2 border-top">
-                                <select class="form-select form-select-sm fs-8 select-task-status" data-id="{{ $task->id }}" style="width: 120px;">
+                                <select class="form-select form-select-sm fs-8 select-task-status" data-id="{{ $task->id }}" style="width: 120px;" @disabled(! $canMoveTask)>
                                     @foreach ($columns as $optKey => $optVal)
                                         <option value="{{ $optKey }}" @selected($task->status === $optKey)>{{ $optVal['title'] }}</option>
                                     @endforeach
                                 </select>
                                 <div class="d-flex gap-1">
-                                    <button
-                                        type="button"
-                                        class="btn btn-sm btn-light border btn-edit-task"
-                                        data-id="{{ $task->id }}"
-                                        data-project-id="{{ $task->project_id }}"
-                                        data-title="{{ $task->title }}"
-                                        data-progress="{{ $task->progress }}"
-                                        data-status="{{ $task->status }}"
-                                        data-priority="{{ $task->priority }}"
-                                        data-assignee-id="{{ $task->assignee_id ?? '' }}"
-                                        data-estimate="{{ $task->estimate_hours }}"
-                                        data-start-date="{{ $task->start_date?->format('Y-m-d') ?? '' }}"
-                                        data-due-date="{{ $task->due_date?->format('Y-m-d') ?? '' }}"
-                                        data-tags="{{ $task->tags ?? '' }}"
-                                        data-subtasks='@json($cardSubtasks)'
-                                        data-description="{{ $task->description ?? '' }}"
-                                        data-bs-toggle="modal"
-                                        data-bs-target="#editTaskModal"
-                                        title="Edit Task"
-                                    >
-                                        <i class="fa-solid fa-pen"></i>
-                                    </button>
-                                    <form method="POST" action="{{ route('workspace.kanban-task.destroy', $task) }}" class="d-inline form-delete-async" data-confirm="Hapus task {{ $task->title }}?">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-light text-danger border" title="Hapus Task">
-                                            <i class="fa-solid fa-trash"></i>
+                                    @if ($canUpdateTask)
+                                        <button
+                                            type="button"
+                                            class="btn btn-sm btn-light border btn-edit-task"
+                                            data-id="{{ $task->id }}"
+                                            data-project-id="{{ $task->project_id }}"
+                                            data-title="{{ $task->title }}"
+                                            data-progress="{{ $task->progress }}"
+                                            data-status="{{ $task->status }}"
+                                            data-priority="{{ $task->priority }}"
+                                            data-assignee-id="{{ $task->assignee_id ?? '' }}"
+                                            data-estimate="{{ $task->estimate_hours }}"
+                                            data-start-date="{{ $task->start_date?->format('Y-m-d') ?? '' }}"
+                                            data-due-date="{{ $task->due_date?->format('Y-m-d') ?? '' }}"
+                                            data-tags="{{ $task->tags ?? '' }}"
+                                            data-subtasks='@json($cardSubtasks)'
+                                            data-description="{{ $task->description ?? '' }}"
+                                            data-bs-toggle="modal"
+                                            data-bs-target="#editTaskModal"
+                                            title="Edit Task"
+                                        >
+                                            <i class="fa-solid fa-pen"></i>
                                         </button>
-                                    </form>
+                                    @endif
+                                    @if ($canDeleteTask)
+                                        <form method="POST" action="{{ route('workspace.kanban-task.destroy', $task) }}" class="d-inline form-delete-async" data-confirm="Hapus task {{ $task->title }}?">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-light text-danger border" title="Hapus Task">
+                                                <i class="fa-solid fa-trash"></i>
+                                            </button>
+                                        </form>
+                                    @endif
                                 </div>
                             </div>
                         </div>

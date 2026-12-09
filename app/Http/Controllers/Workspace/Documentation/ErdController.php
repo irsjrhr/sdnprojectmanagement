@@ -2,16 +2,20 @@
 
 namespace App\Http\Controllers\Workspace\Documentation;
 
-use App\Http\Controllers\Controller;
-use Illuminate\View\View;
-
-class ErdController extends Controller
+class ErdController extends BaseDocCategoryController
 {
-    /**
-     * Menampilkan halaman diagram dan dokumentasi ERD (Entity Relationship Diagram) proyek.
-     */
-    public function index(): View
+    protected function docType(): string
     {
-        return view('workspace.documentation.erd.index');
+        return 'erd';
+    }
+
+    protected function viewPrefix(): string
+    {
+        return 'workspace.documentation.erd';
+    }
+
+    protected function routeName(): string
+    {
+        return 'workspace.documentation.erd';
     }
 }

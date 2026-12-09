@@ -11,6 +11,7 @@ use App\Models\WorkspaceProjectRole;
 use App\Models\WorkspaceTask;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
+use App\Services\WorkspaceServices\ProjectAuthorizationService;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
@@ -35,6 +36,8 @@ class TaskService extends BaseBusinessService
                 (object) ['name' => 'System Analyst'],
             ]);
 
+        $accessibleIds = app(ProjectAuthorizationService::class)->getAccessibleProjectIds(auth()->user());
+
         return ResponseContract::success_ok('Filter task dimuat.', [
             'projects' => WorkspaceProject::with([
                 'lead',
@@ -45,6 +48,7 @@ class TaskService extends BaseBusinessService
                     'tasks',
                     'tasks as done_tasks_count' => fn ($q) => $q->where('status', 'completed'),
                 ])
+                ->when($accessibleIds !== null, fn ($q) => $q->whereIn('id', $accessibleIds ?: [0]))
                 ->orderBy('title')
                 ->get(),
             'users' => User::orderBy('name')->get(['id', 'name', 'email']),
@@ -62,7 +66,10 @@ class TaskService extends BaseBusinessService
         $status = trim((string) $this->getPayloadValue('status', ''));
         $priority = trim((string) $this->getPayloadValue('priority', ''));
 
+        $accessibleIds = app(ProjectAuthorizationService::class)->getAccessibleProjectIds(auth()->user());
+
         $query = WorkspaceTask::with(['project', 'assignee'])
+            ->when($accessibleIds !== null, fn ($q) => $q->whereIn('project_id', $accessibleIds ?: [0]))
             ->orderBy('sort_order')
             ->orderByDesc('id');
 

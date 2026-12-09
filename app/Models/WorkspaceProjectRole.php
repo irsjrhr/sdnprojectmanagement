@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class WorkspaceProjectRole extends Model
@@ -24,4 +25,14 @@ class WorkspaceProjectRole extends Model
     protected $casts = [
         'is_active' => 'boolean',
     ];
+
+    public function permissions(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            WorkspaceProjectPermission::class,
+            'workspace_project_role_has_permissions',
+            'project_role_id',
+            'project_permission_id'
+        );
+    }
 }

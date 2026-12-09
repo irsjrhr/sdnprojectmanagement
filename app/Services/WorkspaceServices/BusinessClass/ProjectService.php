@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Models\WorkspaceProject;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
+use App\Services\WorkspaceServices\ProjectAuthorizationService;
 use Illuminate\Support\Str;
 
 class ProjectService extends BaseBusinessService
@@ -31,11 +32,14 @@ class ProjectService extends BaseBusinessService
         $status = trim((string) $this->getPayloadValue('status', ''));
         $priority = trim((string) $this->getPayloadValue('priority', ''));
 
+        $accessibleIds = app(ProjectAuthorizationService::class)->getAccessibleProjectIds(auth()->user());
+
         $query = WorkspaceProject::with(['lead', 'members.user'])
             ->withCount([
                 'tasks',
                 'tasks as done_tasks_count' => fn ($q) => $q->where('status', 'completed'),
             ])
+            ->when($accessibleIds !== null, fn ($q) => $q->whereIn('id', $accessibleIds ?: [0]))
             ->orderByDesc('id');
 
         if ($search !== '') {

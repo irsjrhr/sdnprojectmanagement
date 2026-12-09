@@ -41,5 +41,15 @@ Model dan nama tabel pada `config/permission.php` **WAJIB** mengarah ke:
 - Seluruh view (`login.blade.php`, `forgot-password.blade.php`, `otp.blade.php`, `reset-password.blade.php`) menggunakan template **2-Column Split Curtain** dan terhubung ke `public/assets/js/auth.js`.
 
 ## 5. Autorisasi & Middleware
-- Middleware alias di `bootstrap/app.php`: `role`, `permission`, `role_or_permission`.
+- Middleware alias di `bootstrap/app.php`: `role`, `permission`, `role_or_permission`, `project.can`.
 - `Gate::before` di `AppServiceProvider::boot()` memberikan seluruh hak akses kepada role `'super admin'`.
+
+## 6. Autorisasi Level Project Workspace (Terpisah per Project)
+- **Terpisah dari Global RBAC**: Mengatur visibilitas proyek dan izin aksi per `project_id` melalui tabel `workspace_project_roles`, `workspace_project_module` (`1:N` ke `workspace_project_permissions` via `project_module_id`), `workspace_project_role_has_permissions`, dan `workspace_project_members` (`project_role_id`).
+- **11 Module Project Workspace**: `kanban-board`, `board-list-view`, `portofolio-dashboard`, `sprint-analytics`, `calendar-timeline`, `documentation`, `teams`, `board-whiteboard`, `setting`, `github-stream`, dan `overview` (beserta 22 permission aksi di `db_sdnprojectmanagement_project_auth_seed.sql`).
+- **Service & Middleware**: `App\Services\WorkspaceServices\ProjectAuthorizationService` (`getAccessibleProjectIds`, `canInProject`, `getUserProjectPermissions`) + `App\Http\Middleware\CheckProjectPermission` (`project.can:<slug>`). `super admin` dan `lead_user_id` proyek otomatis memiliki akses penuh.
+- **Pemisahan Pesan Error 403**: Autorisasi Aplikasi (`bootstrap/app.php`) mengembalikan `[Autorisasi Aplikasi] ...`, sedangkan Autorisasi Project (`CheckProjectPermission`) mengembalikan `[Autorisasi Project] ...`, diekstrak bersih hanya `message` oleh `public/assets/js/api-client.js`.
+- **UI Pengaturan & Guard**:
+  - Global RBAC (`/master/role/{id}/createrolepermission`) dikelompokkan per **App -> Module** dengan filter App dan anti-overflow horizontal.
+  - Project RBAC dikelola di tab **Role & Permission Project** pada `/workspace/kanban-project` dan modal **Project Role Permissions** pada `/workspace/teams` (`role_permissions_async.blade.php` dengan DOM live search & multi-select checkbox filter Role/Permission).
+  - Seluruh tab, kartu, tombol aksi, serta `sidebar.blade.php` (`Kanban Task` projects & `Categories`) dan modul `documentation` (`brd`, `fsd`, `prd`, `erd`, `blueprints`, `tracking-version`) terikat ke permission per proyek.
