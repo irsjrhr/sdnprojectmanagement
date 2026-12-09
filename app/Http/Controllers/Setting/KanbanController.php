@@ -9,6 +9,7 @@ class KanbanController extends Controller
 {
     /**
      * Menampilkan halaman konfigurasi default papan Kanban.
+     * @route GET /setting/kanban (setting.kanban)
      */
     public function index(): View
     {

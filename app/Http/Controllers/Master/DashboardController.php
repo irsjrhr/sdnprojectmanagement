@@ -15,6 +15,7 @@ class DashboardController extends Controller
 
     /**
      * Menampilkan halaman utama Dashboard Master beserta daftar role dan app untuk filter grafik.
+     * @route GET /master/dashboard (master.dashboard)
      */
     public function index(): View
     {
@@ -27,6 +28,7 @@ class DashboardController extends Controller
 
     /**
      * Memuat partial HTML statistik KPI dan dataset grafik Master Data secara asynchronous.
+     * @route GET /master/dashboard/async (master.dashboard.async)
      */
     public function indexAsync(Request $request): View
     {

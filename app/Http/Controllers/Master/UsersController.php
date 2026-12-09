@@ -18,6 +18,7 @@ class UsersController extends Controller
 
     /**
      * Menampilkan halaman utama Master Users beserta daftar role untuk filter dan form.
+     * @route GET /master/users (master.users)
      */
     public function index(): View
     {
@@ -29,6 +30,7 @@ class UsersController extends Controller
 
     /**
      * Memuat partial HTML tabel daftar user secara asynchronous dengan filter pencarian, role, dan paginasi.
+     * @route GET /master/users/async (master.users.async)
      */
     public function indexAsync(Request $request): View
     {
@@ -46,6 +48,7 @@ class UsersController extends Controller
 
     /**
      * Memvalidasi input dan menyimpan akun user baru beserta penugasan role-nya melalui UserFacade.
+     * @route POST /master/api-data/users (master.users.store)
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
@@ -64,6 +67,7 @@ class UsersController extends Controller
 
     /**
      * Memvalidasi input dan memperbarui profil serta role akun user yang dipilih melalui UserFacade.
+     * @route PUT /master/api-data/users/{user} (master.users.update)
      */
     public function update(Request $request, User $user): RedirectResponse|JsonResponse
     {
@@ -83,6 +87,7 @@ class UsersController extends Controller
 
     /**
      * Menghapus akun user yang dipilih melalui UserFacade dengan menyertakan ID aktor penghapus.
+     * @route DELETE /master/api-data/users/{user} (master.users.destroy)
      */
     public function destroy(Request $request, User $user): RedirectResponse|JsonResponse
     {

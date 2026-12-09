@@ -95,7 +95,7 @@ Method utama:
 1. **`getAccessibleProjectIds(User $user): ?array`**:
    - Jika `$user->hasRole('super admin')`, return `null` (akses semua proyek).
    - Selain itu, kembalikan array ID proyek dari `workspace_projects` di mana `lead_id = $user->id` **atau** user terdaftar pada `workspace_project_members`.
-2. **`canInProject(User $user, int $projectId, string $permissionSlug): bool`**:
+2. **`canPermissionInProject(User $user, int $projectId, string $permissionSlug): bool`**:
    - `super admin` atau `lead_id === $user->id` -> `true`.
    - Ambil membership di `workspace_project_members` (`project_id`, `user_id`), cek apakah `role->permissions` mengandung `$permissionSlug`.
 3. **`getUserProjectPermissions(User $user, int $projectId): array`**:

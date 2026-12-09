@@ -25,9 +25,10 @@
                 <div class="card-body p-3 d-flex flex-column gap-3 kanban-dropzone" data-status="{{ $key }}" style="min-height: 240px; transition: background-color 0.15s ease;">
                     @forelse ($items as $task)
                         @php
-                            $canMoveTask = in_array('kanban-board.move_status', $projectPermissions ?? [], true);
-                            $canUpdateTask = in_array('kanban-board.update', $projectPermissions ?? [], true);
-                            $canDeleteTask = in_array('kanban-board.delete', $projectPermissions ?? [], true);
+                            $pid = (int) ($task->project_id ?? 0);
+                            $canMoveTask = auth()->user()?->canInProject($pid, 'kanban-board.move_status') ?? false;
+                            $canUpdateTask = auth()->user()?->canInProject($pid, 'kanban-board.update') ?? false;
+                            $canDeleteTask = auth()->user()?->canInProject($pid, 'kanban-board.delete') ?? false;
                         @endphp
                         <div class="card border rounded-3 shadow-sm bg-white p-3 {{ $canMoveTask ? 'kanban-draggable-card' : '' }}" draggable="{{ $canMoveTask ? 'true' : 'false' }}" data-id="{{ $task->id }}" data-status="{{ $task->status }}" style="cursor: {{ $canMoveTask ? 'grab' : 'default' }};">
                             <div class="d-flex align-items-center justify-content-between mb-2">

@@ -19,6 +19,7 @@ class RoleController extends Controller
 
     /**
      * Menampilkan halaman utama Master Role.
+     * @route GET /master/role (master.role)
      */
     public function index(): View
     {
@@ -27,6 +28,7 @@ class RoleController extends Controller
 
     /**
      * Memuat partial HTML tabel daftar role secara asynchronous dengan filter pencarian, guard, dan paginasi.
+     * @route GET /master/role/async (master.role.async)
      */
     public function indexAsync(Request $request): View
     {
@@ -44,6 +46,7 @@ class RoleController extends Controller
 
     /**
      * Memvalidasi input dan menyimpan data role baru melalui RoleFacade.
+     * @route POST /master/api-data/role (master.role.store)
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
@@ -59,6 +62,7 @@ class RoleController extends Controller
 
     /**
      * Memvalidasi input dan memperbarui nama role yang dipilih melalui RoleFacade.
+     * @route PUT /master/api-data/role/{role} (master.role.update)
      */
     public function update(Request $request, Role $role): RedirectResponse|JsonResponse
     {
@@ -74,6 +78,7 @@ class RoleController extends Controller
 
     /**
      * Menghapus data role yang dipilih melalui RoleFacade.
+     * @route DELETE /master/api-data/role/{role} (master.role.destroy)
      */
     public function destroy(Request $request, Role $role): RedirectResponse|JsonResponse
     {
@@ -88,6 +93,7 @@ class RoleController extends Controller
 
     /**
      * Menampilkan halaman pengaturan permission untuk role tertentu (URL terenkripsi).
+     * @route GET /master/role/{id}/createrolepermission (master.role.createrolepermission)
      */
     public function createRolePermission(string $id): View|RedirectResponse
     {
@@ -111,6 +117,7 @@ class RoleController extends Controller
 
     /**
      * Menyimpan seluruh permission yang dipilih untuk role tertentu melalui RoleFacade.
+     * @route POST /master/api-data/role/{id}/storerolepermission (master.role.storerolepermission)
      */
     public function storeRolePermission(Request $request, string $id): RedirectResponse|JsonResponse
     {
@@ -143,6 +150,7 @@ class RoleController extends Controller
 
     /**
      * Menyimpan permission untuk 1 card/module tertentu saja melalui RoleFacade.
+     * @route POST /master/api-data/role/{id}/storegrouprolepermission (master.role.storegrouprolepermission)
      */
     public function storeGroupRolePermission(Request $request, string $id): RedirectResponse|JsonResponse
     {

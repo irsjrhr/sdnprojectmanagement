@@ -17,6 +17,7 @@ class AuthenticatedSessionController extends Controller
 
     /**
      * Menampilkan halaman form login dengan header anti-cache agar token CSRF selalu valid.
+     * @route GET /login (login)
      */
     public function create(): Response
     {
@@ -34,6 +35,7 @@ class AuthenticatedSessionController extends Controller
 
     /**
      * Menerima HTTP request login dan mendelegasikan prosesnya ke AuthFacade (3-Tier Services Pipeline).
+     * @route POST /login
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
@@ -89,6 +91,7 @@ class AuthenticatedSessionController extends Controller
 
     /**
      * Mengakhiri sesi autentikasi pengguna (logout) melalui AuthFacade dan me-regenerate token CSRF.
+     * @route POST /logout (logout)
      */
     public function destroy(Request $request): RedirectResponse
     {

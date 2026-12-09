@@ -9,6 +9,7 @@ class SecurityController extends Controller
 {
     /**
      * Menampilkan halaman pengaturan kebijakan keamanan aplikasi.
+     * @route GET /setting/security (setting.security)
      */
     public function index(): View
     {

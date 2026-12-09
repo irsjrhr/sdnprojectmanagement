@@ -29,8 +29,8 @@
                         $pid = (int) ($doc->project_id ?? 0);
                         if (! isset($docPermCache[$pid])) {
                             $docPermCache[$pid] = [
-                                'upload' => $pid > 0 ? $projAuth->canInProject($currentUser, $pid, 'documentation.upload') : $projAuth->isSuperAdmin($currentUser),
-                                'delete' => $pid > 0 ? $projAuth->canInProject($currentUser, $pid, 'documentation.delete') : $projAuth->isSuperAdmin($currentUser),
+                                'upload' => $pid > 0 ? $projAuth->canPermissionInProject($currentUser, $pid, 'documentation.upload') : $projAuth->isSuperAdmin($currentUser),
+                                'delete' => $pid > 0 ? $projAuth->canPermissionInProject($currentUser, $pid, 'documentation.delete') : $projAuth->isSuperAdmin($currentUser),
                             ];
                         }
                         $canEditDoc = $docPermCache[$pid]['upload'];

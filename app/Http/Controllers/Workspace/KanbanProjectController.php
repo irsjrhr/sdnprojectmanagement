@@ -18,6 +18,7 @@ class KanbanProjectController extends Controller
 
     /**
      * Menampilkan halaman utama papan Kanban proyek beserta daftar user untuk lead project.
+     * @route GET /workspace/kanban-project (workspace.kanban-project)
      */
     public function index(): View
     {
@@ -29,6 +30,7 @@ class KanbanProjectController extends Controller
 
     /**
      * Memuat partial HTML papan Kanban proyek secara asynchronous dengan filter pencarian, status, dan prioritas.
+     * @route GET /workspace/kanban-project/async (workspace.kanban-project.async)
      */
     public function indexAsync(Request $request): View
     {
@@ -47,6 +49,7 @@ class KanbanProjectController extends Controller
 
     /**
      * Memvalidasi input dan menyimpan proyek baru melalui ProjectFacade.
+     * @route POST /workspace/api-data/kanban-project (workspace.kanban-project.store)
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
@@ -70,6 +73,7 @@ class KanbanProjectController extends Controller
 
     /**
      * Memvalidasi input dan memperbarui data proyek melalui ProjectFacade.
+     * @route PUT /workspace/api-data/kanban-project/{project} (workspace.kanban-project.update)
      */
     public function update(Request $request, WorkspaceProject $project): RedirectResponse|JsonResponse
     {
@@ -94,6 +98,7 @@ class KanbanProjectController extends Controller
 
     /**
      * Memperbarui status kolom Kanban proyek melalui ProjectFacade.
+     * @route PATCH /workspace/api-data/kanban-project/{project}/status (workspace.kanban-project.status)
      */
     public function updateStatus(Request $request, WorkspaceProject $project): RedirectResponse|JsonResponse
     {
@@ -111,6 +116,7 @@ class KanbanProjectController extends Controller
 
     /**
      * Menghapus proyek yang dipilih melalui ProjectFacade.
+     * @route DELETE /workspace/api-data/kanban-project/{project} (workspace.kanban-project.destroy)
      */
     public function destroy(Request $request, WorkspaceProject $project): RedirectResponse|JsonResponse
     {

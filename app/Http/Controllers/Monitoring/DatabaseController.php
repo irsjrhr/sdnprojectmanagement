@@ -9,6 +9,7 @@ class DatabaseController extends Controller
 {
     /**
      * Menampilkan halaman pemantauan status dan performa database.
+     * @route GET /monitoring/database (monitoring.database)
      */
     public function index(): View
     {

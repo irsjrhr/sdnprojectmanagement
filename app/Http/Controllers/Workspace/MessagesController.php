@@ -18,6 +18,7 @@ class MessagesController extends Controller
 
     /**
      * Menampilkan halaman pusat komunikasi dan pesan tim pada workspace.
+     * @route GET /workspace/messages (workspace.messages)
      */
     public function index(): View
     {
@@ -32,6 +33,7 @@ class MessagesController extends Controller
 
     /**
      * Memuat partial HTML thread percakapan secara asynchronous dari database.
+     * @route GET /workspace/messages/async (workspace.messages.async)
      */
     public function indexAsync(Request $request): View
     {
@@ -53,6 +55,7 @@ class MessagesController extends Controller
 
     /**
      * Memvalidasi input dan mengirim pesan baru melalui MessageFacade.
+     * @route POST /workspace/api-data/messages (workspace.messages.store)
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
@@ -71,6 +74,7 @@ class MessagesController extends Controller
 
     /**
      * Menghapus pesan yang dipilih melalui MessageFacade.
+     * @route DELETE /workspace/api-data/messages/{message} (workspace.messages.destroy)
      */
     public function destroy(Request $request, WorkspaceMessage $message): RedirectResponse|JsonResponse
     {

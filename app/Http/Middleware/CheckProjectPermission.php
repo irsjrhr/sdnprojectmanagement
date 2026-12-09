@@ -39,7 +39,7 @@ class CheckProjectPermission
             return $next($request);
         }
 
-        if (! $this->projectAuth->canInProject($user, $projectId, $permission)) {
+        if (! $this->projectAuth->canPermissionInProject($user, $projectId, $permission)) {
             $message = "[Autorisasi Project] Anda tidak memiliki hak akses '{$permission}' pada proyek ini.";
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([

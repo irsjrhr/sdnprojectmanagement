@@ -7,7 +7,7 @@
 
 ## 2. Arsitektur Modular Controller & View
 Setiap modul memiliki folder controller dan folder view tersendiri, dengan **1 controller per menu**:
-- **Controller**: `app/Http/Controllers/{Module}/{Menu}Controller.php` (atau `Workspace/Documentation/{Menu}Controller.php` untuk sub-modul dokumentasi), minimal memiliki method `index()`. Pada setiap Controller, method **VIEW / CLIENT FE** (`index`, `indexAsync`, `create`, dll.) dan method **SERVICE / SERVER BE** (`store`, `update`, `destroy`, dll.) **WAJIB** dipisahkan secara visual dengan komentar blocking `// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++`.
+- **Controller**: `app/Http/Controllers/{Module}/{Menu}Controller.php` (atau `Workspace/Documentation/{Menu}Controller.php` untuk sub-modul dokumentasi), minimal memiliki method `index()`. Pada setiap Controller, method **VIEW / CLIENT FE** (`index`, `indexAsync`, `create`, dll.) dan method **SERVICE / SERVER BE** (`store`, `update`, `destroy`, dll.) **WAJIB** dipisahkan secara visual dengan komentar blocking `// +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++`. Setiap method Controller yang memiliki route URL **WAJIB** menyertakan anotasi `@route <HTTP_METHOD> <URL> (<route.name>)` di dalam blok PHPDoc-nya.
 - **View**: `resources/views/{module}/{menu}/index.blade.php` (dan partial bersama pada `resources/views/{module}/partials/` atau `resources/views/layouts/partials/`).
 - **Routing**: Seluruh route aplikasi berada di `routes/web.php` dalam grup `middleware('auth')` dengan penamaan konsisten (`{module}.{menu}`), sedangkan route autentikasi berada di `routes/auth.php`.
 

@@ -42,6 +42,9 @@ class ProjectAuthorizationService
 
     protected static ?bool $hasAuthTables = null;
 
+    /** @var array<string, array<int, string>> */
+    protected static array $permissionCache = [];
+
     /**
      * Memeriksa apakah tabel autorisasi per-project sudah tersedia di db_sdnprojectmanagement.
      */
@@ -91,50 +94,25 @@ class ProjectAuthorizationService
     }
 
     /**
-     * Memeriksa apakah user memiliki izin tertentu pada proyek tertentu.
+     * Memeriksa apakah user memiliki satu atau beberapa izin pada proyek tertentu.
+     *
+     * @param  string|array<int, string>  $permissionSlug
      */
-    public function canInProject(?User $user, int $projectId, string $permissionSlug): bool
+    public function canPermissionInProject(?User $user, int $projectId, string|array $permissionSlug, bool $requireAll = false): bool
     {
-        if (! $user || $projectId <= 0) {
+        $userPermissions = $this->getUserProjectPermissions($user, $projectId);
+
+        if (is_string($permissionSlug)) {
+            return in_array($permissionSlug, $userPermissions, true);
+        }
+
+        if (empty($permissionSlug)) {
             return false;
         }
 
-        if ($this->isSuperAdmin($user)) {
-            return true;
-        }
-
-        $isLead = WorkspaceProject::where('id', $projectId)
-            ->where('lead_user_id', $user->id)
-            ->exists();
-
-        if ($isLead) {
-            return true;
-        }
-
-        $member = WorkspaceProjectMember::where('project_id', $projectId)
-            ->where('user_id', $user->id)
-            ->first();
-
-        if (! $member) {
-            return false;
-        }
-
-        if (! self::hasProjectAuthTables()) {
-            return true;
-        }
-
-        $roleId = $this->resolveMemberRoleId($member);
-        if (! $roleId) {
-            return false;
-        }
-
-        return DB::connection('db_sdnprojectmanagement')
-            ->table('workspace_project_role_has_permissions as prhp')
-            ->join('workspace_project_permissions as pp', 'pp.id', '=', 'prhp.project_permission_id')
-            ->where('prhp.project_role_id', $roleId)
-            ->where('pp.slug', $permissionSlug)
-            ->whereNull('pp.deleted_at')
-            ->exists();
+        return $requireAll
+            ? empty(array_diff($permissionSlug, $userPermissions))
+            : ! empty(array_intersect($permissionSlug, $userPermissions));
     }
 
     /**
@@ -148,8 +126,13 @@ class ProjectAuthorizationService
             return [];
         }
 
+        $cacheKey = $user->id . ':' . $projectId;
+        if (isset(self::$permissionCache[$cacheKey])) {
+            return self::$permissionCache[$cacheKey];
+        }
+
         if ($this->isSuperAdmin($user)) {
-            return self::ALL_PERMISSIONS;
+            return self::$permissionCache[$cacheKey] = self::ALL_PERMISSIONS;
         }
 
         $isLead = WorkspaceProject::where('id', $projectId)
@@ -157,7 +140,7 @@ class ProjectAuthorizationService
             ->exists();
 
         if ($isLead) {
-            return self::ALL_PERMISSIONS;
+            return self::$permissionCache[$cacheKey] = self::ALL_PERMISSIONS;
         }
 
         $member = WorkspaceProjectMember::where('project_id', $projectId)
@@ -165,21 +148,22 @@ class ProjectAuthorizationService
             ->first();
 
         if (! $member) {
-            return [];
+            return self::$permissionCache[$cacheKey] = [];
         }
 
         if (! self::hasProjectAuthTables()) {
-            return self::ALL_PERMISSIONS;
+            return self::$permissionCache[$cacheKey] = self::ALL_PERMISSIONS;
         }
 
         $roleId = $this->resolveMemberRoleId($member);
         if (! $roleId) {
-            return [];
+            return self::$permissionCache[$cacheKey] = [];
         }
 
-        return WorkspaceProjectPermission::whereHas('roles', fn ($q) => $q->where('workspace_project_roles.id', $roleId))
-            ->pluck('slug')
-            ->all();
+        return self::$permissionCache[$cacheKey] = WorkspaceProjectPermission::whereHas(
+            'roles',
+            fn ($q) => $q->where('workspace_project_roles.id', $roleId)
+        )->pluck('slug')->all();
     }
 
     /**

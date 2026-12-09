@@ -17,6 +17,7 @@ class SettingController extends Controller
 
     /**
      * Menampilkan halaman pengaturan utama workspace.
+     * @route GET /workspace/setting (workspace.setting)
      */
     public function index(): View
     {
@@ -34,6 +35,7 @@ class SettingController extends Controller
 
     /**
      * Memvalidasi dan menyimpan pengaturan workspace per grup melalui WorkspaceSettingFacade.
+     * @route PUT /workspace/api-data/setting (workspace.setting.update)
      */
     public function update(Request $request): RedirectResponse|JsonResponse
     {

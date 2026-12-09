@@ -17,6 +17,7 @@ class ForgotPasswordController extends Controller
 
     /**
      * Menampilkan halaman input email/username untuk memulai proses lupa password.
+     * @route GET /forgot-password (password.request)
      */
     public function create(): Response
     {
@@ -32,6 +33,7 @@ class ForgotPasswordController extends Controller
 
     /**
      * Memvalidasi akun non-@sdn.id, membuat kode OTP 6-digit, dan mengirimkannya via PasswordRecoveryFacade.
+     * @route POST /forgot-password (password.email)
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
@@ -76,6 +78,7 @@ class ForgotPasswordController extends Controller
 
     /**
      * Menampilkan halaman input kode OTP setelah user mengajukan lupa password.
+     * @route GET /forgot-password/otp (password.otp)
      */
     public function showOtp(Request $request): Response|RedirectResponse
     {
@@ -100,6 +103,7 @@ class ForgotPasswordController extends Controller
 
     /**
      * Memverifikasi 6-digit kode OTP yang dimasukkan user melalui PasswordRecoveryFacade.
+     * @route POST /forgot-password/otp (password.otp.verify)
      */
     public function verifyOtp(Request $request): RedirectResponse|JsonResponse
     {
@@ -148,6 +152,7 @@ class ForgotPasswordController extends Controller
 
     /**
      * Membuat ulang dan mengirimkan kode OTP baru ke email user melalui PasswordRecoveryFacade.
+     * @route POST /forgot-password/otp/resend (password.otp.resend)
      */
     public function resendOtp(Request $request): JsonResponse|RedirectResponse
     {
@@ -186,6 +191,7 @@ class ForgotPasswordController extends Controller
 
     /**
      * Menampilkan halaman input password baru setelah verifikasi OTP berhasil.
+     * @route GET /reset-password (password.reset)
      */
     public function showResetForm(Request $request): Response|RedirectResponse
     {
@@ -211,6 +217,7 @@ class ForgotPasswordController extends Controller
 
     /**
      * Memperbarui password user di identity_db dan membersihkan sesi pemulihan password.
+     * @route POST /reset-password (password.store)
      */
     public function resetPassword(Request $request): RedirectResponse|JsonResponse
     {

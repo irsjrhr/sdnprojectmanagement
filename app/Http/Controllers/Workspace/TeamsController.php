@@ -18,6 +18,7 @@ class TeamsController extends Controller
 
     /**
      * Menampilkan halaman manajemen anggota tim pada workspace beserta dropdown filter.
+     * @route GET /workspace/teams (workspace.teams)
      */
     public function index(): View
     {
@@ -32,6 +33,7 @@ class TeamsController extends Controller
 
     /**
      * Memuat partial HTML daftar anggota tim secara asynchronous dengan filter & paginasi.
+     * @route GET /workspace/teams/async (workspace.teams.async)
      */
     public function indexAsync(Request $request): View
     {
@@ -45,20 +47,15 @@ class TeamsController extends Controller
             ? 'workspace.kanban-task.teams_async'
             : 'workspace.teams.index_async';
 
-        $projectId = (int) $request->query('project_id', 0);
-        $projectPermissions = $projectId > 0
-            ? app(\App\Services\WorkspaceServices\ProjectAuthorizationService::class)->getUserProjectPermissions($request->user(), $projectId)
-            : \App\Services\WorkspaceServices\ProjectAuthorizationService::ALL_PERMISSIONS;
-
         return view($viewName, [
             'members' => $res['data']['members'] ?? collect(),
-            'projectPermissions' => $projectPermissions,
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data tim.'),
         ]);
     }
 
     /**
      * Memuat partial HTML pengaturan permission per Project Role secara asynchronous.
+     * @route GET /workspace/teams/role-permissions-async (workspace.teams.role-permissions.async)
      */
     public function rolePermissionsAsync(): View
     {
@@ -78,6 +75,7 @@ class TeamsController extends Controller
 
     /**
      * Memvalidasi input dan menambahkan anggota tim baru melalui TeamFacade.
+     * @route POST /workspace/api-data/teams (workspace.teams.store)
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
@@ -95,6 +93,7 @@ class TeamsController extends Controller
 
     /**
      * Memvalidasi input dan memperbarui assignment anggota tim melalui TeamFacade.
+     * @route PUT /workspace/api-data/teams/{member} (workspace.teams.update)
      */
     public function update(Request $request, WorkspaceProjectMember $member): RedirectResponse|JsonResponse
     {
@@ -113,6 +112,7 @@ class TeamsController extends Controller
 
     /**
      * Menghapus assignment anggota tim dari proyek melalui TeamFacade.
+     * @route DELETE /workspace/api-data/teams/{member} (workspace.teams.destroy)
      */
     public function destroy(Request $request, WorkspaceProjectMember $member): RedirectResponse|JsonResponse
     {
@@ -123,6 +123,7 @@ class TeamsController extends Controller
 
     /**
      * Menyimpan perubahan daftar permission untuk sebuah role proyek melalui TeamFacade.
+     * @route POST /workspace/api-data/teams/role-permissions (workspace.teams.role-permissions.sync)
      */
     public function syncRolePermissions(Request $request): RedirectResponse|JsonResponse
     {

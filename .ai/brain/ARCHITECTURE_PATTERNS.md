@@ -18,7 +18,7 @@
 4. **Controller (0-Query HTTP Interface)**:
    - Terorganisir per modul (`Master`, `Monitoring`, `Setting`, `Workspace`, `Workspace\Documentation`), dengan 1 controller per menu.
    - Dipisahkan dengan blok komentar `SECTION: VIEW / CLIENT FE` dan `SECTION: SERVICE / SERVER BE`, memakai `$this->crudResponse(...)` agar mendukung AJAX JSON & redirect.
-   - Setiap method wajib memiliki komentar fungsional PHPDoc (`/** ... */`).
+   - Setiap method wajib memiliki komentar fungsional PHPDoc (`/** ... */`), dan setiap method yang terhubung ke route URL **wajib** mencantumkan anotasi `@route <HTTP_METHOD> <URL> (<route.name>)` di dalam PHPDoc-nya (untuk controller turunan seperti `BaseDocCategoryController`, cantumkan daftar `@route` pada PHPDoc class anak).
 5. **Routes (`routes/web.php` & `routes/auth.php`)**:
    - Dalam grup modul di `routes/web.php`, pisahkan `[FE] View Halaman & Partial Async` (`GET`) dan `[BE - SERVICE] Mutasi Data` (`POST`/`PUT`/`DELETE` di bawah `Route::prefix('api-data')`), dan lindungi dengan `role_or_permission:super admin|<app.slug>.<module.slug>.<fiture>`.
 6. **Views & JS (`resources/views/{module}/{menu}/`)**:

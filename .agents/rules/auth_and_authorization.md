@@ -47,7 +47,15 @@ Model dan nama tabel pada `config/permission.php` **WAJIB** mengarah ke:
 ## 6. Autorisasi Level Project Workspace (Terpisah per Project)
 - **Terpisah dari Global RBAC**: Mengatur visibilitas proyek dan izin aksi per `project_id` melalui tabel `workspace_project_roles`, `workspace_project_module` (`1:N` ke `workspace_project_permissions` via `project_module_id`), `workspace_project_role_has_permissions`, dan `workspace_project_members` (`project_role_id`).
 - **11 Module Project Workspace**: `kanban-board`, `board-list-view`, `portofolio-dashboard`, `sprint-analytics`, `calendar-timeline`, `documentation`, `teams`, `board-whiteboard`, `setting`, `github-stream`, dan `overview` (beserta 22 permission aksi di `db_sdnprojectmanagement_project_auth_seed.sql`).
-- **Service & Middleware**: `App\Services\WorkspaceServices\ProjectAuthorizationService` (`getAccessibleProjectIds`, `canInProject`, `getUserProjectPermissions`) + `App\Http\Middleware\CheckProjectPermission` (`project.can:<slug>`). `super admin` dan `lead_user_id` proyek otomatis memiliki akses penuh.
+- **Service & Middleware**: `App\Services\WorkspaceServices\ProjectAuthorizationService` (`getAccessibleProjectIds`, `canPermissionInProject`, `getUserProjectPermissions` dengan request-level cache per `user_id:project_id`) + `App\Http\Middleware\CheckProjectPermission` (`project.can:<slug>`). `super admin` dan `lead_user_id` proyek otomatis memiliki akses penuh.
+- **Blade Directive & Model Helper**:
+  - `@canPermissionInProject($permissions, $projectId, $requireAll = false)` ... `@endcanPermissionInProject` (didaftarkan di `AppServiceProvider::boot()`, mendukung `string` maupun `array` permission dengan logika OR default atau AND jika `$requireAll = true`).
+  - `User::canPermissionInProject($projectId, $permission, $requireAll = false)` (memanggil `ProjectAuthorizationService::canPermissionInProject()`).
+- **Flow Autorisasi Lengkap (2 Lapisan)**:
+  1. `auth` + `role_or_permission` (Global Spatie RBAC) -> gagal mengembalikan 403 `[Autorisasi Aplikasi]`.
+  2. Visibility Filter (`getAccessibleProjectIds()`) di `ProjectService`, `TaskService`, `DocumentService`, dan `sidebar.blade.php` -> menyaring proyek berdasarkan `super admin`, `lead_user_id`, atau keanggotaan di `workspace_project_members`.
+  3. Middleware `project.can:<slug>` (`CheckProjectPermission`) -> memanggil `canPermissionInProject()` pada endpoint mutasi; gagal mengembalikan 403 `[Autorisasi Project]`.
+  4. Blade View (`@canPermissionInProject` & `canPermissionInProject()`) -> menyembunyikan tab navigasi (`kanban-task`) dan tombol aksi sesuai permission role proyek user.
 - **Pemisahan Pesan Error 403**: Autorisasi Aplikasi (`bootstrap/app.php`) mengembalikan `[Autorisasi Aplikasi] ...`, sedangkan Autorisasi Project (`CheckProjectPermission`) mengembalikan `[Autorisasi Project] ...`, diekstrak bersih hanya `message` oleh `public/assets/js/api-client.js`.
 - **UI Pengaturan & Guard**:
   - Global RBAC (`/master/role/{id}/createrolepermission`) dikelompokkan per **App -> Module** dengan filter App dan anti-overflow horizontal.

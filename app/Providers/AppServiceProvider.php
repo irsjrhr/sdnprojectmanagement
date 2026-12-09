@@ -38,6 +38,8 @@ use App\Observers\WorkspaceProjectRoleObserver;
 use App\Observers\WorkspaceSettingObserver;
 use App\Observers\WorkspaceSlaPolicyObserver;
 use App\Observers\WorkspaceTaskObserver;
+use App\Services\WorkspaceServices\ProjectAuthorizationService;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -81,6 +83,18 @@ class AppServiceProvider extends ServiceProvider
         // Implicitly grant "super admin" role all permissions (matching sdnportal)
         Gate::before(function ($user, $ability) {
             return $user->hasRole('super admin') ? true : null;
+        });
+
+        // Custom Blade directive: @canPermissionInProject('perm'|['perm1','perm2'], $projectId, $requireAll = false)
+        Blade::if('canPermissionInProject', function (string|array $permissions, int|string|null $projectId = null, bool $requireAll = false) {
+            $user = auth()->user();
+            if (! $user) {
+                return false;
+            }
+
+            $pid = (int) ($projectId ?? request()->query('project_id', 0));
+
+            return app(ProjectAuthorizationService::class)->canPermissionInProject($user, $pid, $permissions, $requireAll);
         });
     }
 }

@@ -1,42 +1,45 @@
 @extends('layouts.app')
-
 @php
-    $selectedProject = $selectedProjectId !== ''
-        ? $projects->firstWhere('id', (int) $selectedProjectId)
-        : null;
-    $pageTitle = ($selectedProject ? $selectedProject->title . ' — ' : '') . 'Kanban Task - Workspace - Syncboard';
-    $currentPage = 'kanban-task';
-    $currentModule = 'workspace';
+$selectedProject = $selectedProjectId !== ''
+? $projects->firstWhere('id', (int) $selectedProjectId)
+: null;
+$pageTitle = ($selectedProject ? $selectedProject->title . ' — ' : '') . 'Kanban Task - Workspace - Syncboard';
+$currentPage = 'kanban-task';
+$currentModule = 'workspace';
 @endphp
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/calendar.css') }}">
-    <link rel="stylesheet" href="{{ asset('assets/css/board.css') }}">
-    <style>
-        .kanban-top-nav-scroll {
-            max-width: 100%;
-            overflow-x: auto;
-            overflow-y: hidden;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: thin;
-        }
-        .kanban-top-nav-scroll::-webkit-scrollbar {
-            height: 5px;
-        }
-        .kanban-top-nav-scroll::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 999px;
-        }
-        #kanbanProjectViewTabs {
-            flex-wrap: nowrap;
-            white-space: nowrap;
-            width: max-content;
-            min-width: 100%;
-        }
-        #kanbanProjectViewTabs .nav-link {
-            white-space: nowrap;
-        }
-    </style>
+<link rel="stylesheet" href="{{ asset('assets/css/calendar.css') }}">
+<link rel="stylesheet" href="{{ asset('assets/css/board.css') }}">
+<style>
+    .kanban-top-nav-scroll {
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+
+    .kanban-top-nav-scroll::-webkit-scrollbar {
+        height: 5px;
+    }
+
+    .kanban-top-nav-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 999px;
+    }
+
+    #kanbanProjectViewTabs {
+        flex-wrap: nowrap;
+        white-space: nowrap;
+        width: max-content;
+        min-width: 100%;
+    }
+
+    #kanbanProjectViewTabs .nav-link {
+        white-space: nowrap;
+    }
+</style>
 @endpush
 
 @section('content')
@@ -62,14 +65,14 @@
                 <input type="text" class="form-control fs-7" id="filterSearch" placeholder="Cari task / kode...">
             </div>
             @if ($selectedProjectId === '')
-                <select class="form-select fs-7" id="filterProject" style="width: 185px;">
-                    <option value="">Semua Proyek</option>
-                    @foreach ($projects as $prj)
-                        <option value="{{ $prj->id }}">{{ $prj->title }}</option>
-                    @endforeach
-                </select>
+            <select class="form-select fs-7" id="filterProject" style="width: 185px;">
+                <option value="">Semua Proyek</option>
+                @foreach ($projects as $prj)
+                <option value="{{ $prj->id }}">{{ $prj->title }}</option>
+                @endforeach
+            </select>
             @else
-                <input type="hidden" id="filterProject" value="{{ $selectedProjectId }}">
+            <input type="hidden" id="filterProject" value="{{ $selectedProjectId }}">
             @endif
             <select class="form-select fs-7" id="filterPriority" style="width: 140px;">
                 <option value="">Semua Prioritas</option>
@@ -85,106 +88,113 @@
                 <i class="fa-solid fa-rotate-left"></i>
             </button>
         </form>
-        @if (in_array('kanban-board.create', $projectPermissions ?? [], true))
-            <button class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addTaskModal">
-                <i class="fa-solid fa-plus"></i> Add Task
-            </button>
-        @endif
+        @canPermissionInProject('kanban-board.create', $selectedProject?->id)
+        <button class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+            <i class="fa-solid fa-plus"></i> Add Task
+        </button>
+        @endcanPermissionInProject
     </div>
 </section>
 
 @if ($selectedProject)
 <nav class="bg-white border-bottom px-4 pt-2 kanban-top-nav-scroll">
     <ul class="nav nav-tabs border-bottom-0 gap-1 fs-7 fw-semibold" id="kanbanProjectViewTabs">
-        @if (in_array('kanban-board.view', $projectPermissions ?? [], true))
+        @canPermissionInProject(['kanban-board.view', 'kanban-board.create', 'kanban-board.update', 'kanban-board.move_status', 'kanban-board.delete'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link active text-primary border-bottom border-2 border-primary bg-transparent px-3 py-2 view-tab-btn" data-target="#viewBoard">
                 <i class="fa-solid fa-table-columns text-primary me-1"></i> Kanban Board
             </button>
         </li>
-        @endif
-        @if (in_array('board-list-view.view', $projectPermissions ?? [], true))
+        @endcanPermissionInProject
+        @canPermissionInProject(['board-list-view.view'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewList">
                 <i class="fa-solid fa-list-check text-info me-1"></i> Board &amp; List View
             </button>
         </li>
-        @endif
-        @if (in_array('portofolio-dashboard.view', $projectPermissions ?? [], true))
+        @endcanPermissionInProject
+        @canPermissionInProject(['portofolio-dashboard.view'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewPortfolio">
                 <i class="fa-solid fa-chart-pie me-1" style="color: #6366f1;"></i> Portofolio Dashboard
             </button>
         </li>
-        @endif
-        @if (in_array('sprint-analytics.view', $projectPermissions ?? [], true))
+        @endcanPermissionInProject
+        @canPermissionInProject(['sprint-analytics.view'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewSprintAnalytics">
                 <i class="fa-solid fa-gauge-high text-success me-1"></i> Sprint Analytics
             </button>
         </li>
-        @endif
-        @if (in_array('calendar-timeline.view', $projectPermissions ?? [], true))
+        @endcanPermissionInProject
+        @canPermissionInProject(['calendar-timeline.view', 'calendar-timeline.schedule'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewTimeline">
                 <i class="fa-regular fa-calendar-days me-1" style="color: #0d9488;"></i> Calendar &amp; Timeline
             </button>
         </li>
-        @endif
-        @if (in_array('documentation.view', $projectPermissions ?? [], true))
+        @endcanPermissionInProject
+        @canPermissionInProject(['documentation.view', 'documentation.upload', 'documentation.delete'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewDocumentation">
                 <i class="fa-regular fa-folder-open text-warning me-1"></i> Documentation
             </button>
         </li>
-        @endif
-        @if (in_array('teams.view', $projectPermissions ?? [], true))
+        @endcanPermissionInProject
+        @canPermissionInProject(['teams.view', 'teams.manage'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewTeams">
                 <i class="fa-solid fa-users me-1" style="color: #6366f1;"></i> Teams
             </button>
         </li>
-        @endif
-        @if (in_array('board-whiteboard.view', $projectPermissions ?? [], true))
+        @endcanPermissionInProject
+        @canPermissionInProject(['board-whiteboard.view', 'board-whiteboard.manage'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewWhiteboard">
                 <i class="fa-solid fa-chalkboard-user text-primary me-1"></i> Board (Whiteboard)
             </button>
         </li>
-        @endif
-        @if (in_array('setting.view', $projectPermissions ?? [], true))
+        @endcanPermissionInProject
+        @canPermissionInProject(['setting.view', 'setting.manage'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewSetting">
                 <i class="fa-solid fa-gear text-secondary me-1"></i> Setting
             </button>
         </li>
-        @endif
-        @if (in_array('github-stream.view', $projectPermissions ?? [], true))
+        @endcanPermissionInProject
+        @canPermissionInProject(['github-stream.view', 'github-stream.sync'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewGithub">
                 <i class="fa-brands fa-github text-dark me-1"></i> GitHub Stream
             </button>
         </li>
-        @endif
-        @if (in_array('overview.view', $projectPermissions ?? [], true))
+        @endcanPermissionInProject
+        @canPermissionInProject(['overview.view'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewOverview">
                 <i class="fa-solid fa-circle-info text-warning me-1"></i> Overview
             </button>
         </li>
-        @endif
+        @endcanPermissionInProject
     </ul>
 </nav>
 @endif
 
 <div class="view-wrapper flex-grow-1 p-4" style="min-width: 0; overflow-x: hidden;">
-    <div id="viewBoard" class="view-content active" style="max-width: 100%; overflow-x: auto;">
+    @php
+    $canViewKanbanBoard = auth()->user()?->canPermissionInProject((int) ($selectedProject?->id ?? 0), [
+        'kanban-board.view', 'kanban-board.create', 'kanban-board.update', 'kanban-board.move_status', 'kanban-board.delete',
+    ]) ?? false;
+    @endphp
+    <div id="viewBoard" class="view-content {{ $canViewKanbanBoard ? 'active' : '' }}" style="max-width: 100%; overflow-x: auto;">
+        @if ($canViewKanbanBoard)
         <div id="asyncTableContainer">
             <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
                 <div class="spinner-border text-primary mx-auto mb-2" role="status"></div>
                 <div class="fs-7">Memuat papan tugas...</div>
             </div>
         </div>
+        @endif
     </div>
 
     @if ($selectedProject)
@@ -300,7 +310,13 @@
 
             <div id="calGridWrapper">
                 <div class="mb-2 text-center fw-bold fs-8 text-uppercase text-muted" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px;">
-                    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
+                    <div>Sun</div>
+                    <div>Mon</div>
+                    <div>Tue</div>
+                    <div>Wed</div>
+                    <div>Thu</div>
+                    <div>Fri</div>
+                    <div>Sat</div>
                 </div>
                 <div id="calGridDays" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px;"></div>
             </div>
@@ -369,141 +385,141 @@
             </div>
         </div>
 
-        @if (in_array('documentation.upload', $projectPermissions ?? [], true))
-            <!-- Drag & Drop Upload Quick Zone -->
-            <div class="card shadow-sm border rounded-4 p-4 bg-white mb-4">
-                <div class="p-4 border-2 border-dashed rounded-4 text-center bg-light-subtle cursor-pointer doc-dropzone" id="quickTaskDocDropzone" style="border-style: dashed !important; border-color: #cbd5e1 !important;">
-                    <div class="d-flex flex-column align-items-center justify-content-center py-2">
-                        <div class="p-3 bg-primary-subtle text-primary rounded-circle mb-3 d-flex align-items-center justify-content-center shadow-xs" style="width: 60px; height: 60px;">
-                            <i class="fa-solid fa-cloud-arrow-up fs-3"></i>
-                        </div>
-                        <h5 class="fw-bold text-dark fs-6 mb-1">Drag &amp; drop berkas dokumentasi Anda ke sini</h5>
-                        <p class="text-muted fs-8 mb-3">Mendukung semua format berkas: PDF, DOCX, XLSX, PPTX, PNG, JPG, SVG, ZIP, RAR, TXT, MD, DRAWIO, SQL (Maks. 100MB per file)</p>
-                        <button type="button" class="btn btn-sm btn-primary rounded-3 px-4 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#uploadTaskDocModal">
-                            <i class="fa-solid fa-folder-open me-1.5"></i> Pilih Berkas untuk Diunggah
-                        </button>
+        @canPermissionInProject('documentation.upload', $selectedProject?->id)
+        <!-- Drag & Drop Upload Quick Zone -->
+        <div class="card shadow-sm border rounded-4 p-4 bg-white mb-4">
+            <div class="p-4 border-2 border-dashed rounded-4 text-center bg-light-subtle cursor-pointer doc-dropzone" id="quickTaskDocDropzone" style="border-style: dashed !important; border-color: #cbd5e1 !important;">
+                <div class="d-flex flex-column align-items-center justify-content-center py-2">
+                    <div class="p-3 bg-primary-subtle text-primary rounded-circle mb-3 d-flex align-items-center justify-content-center shadow-xs" style="width: 60px; height: 60px;">
+                        <i class="fa-solid fa-cloud-arrow-up fs-3"></i>
                     </div>
+                    <h5 class="fw-bold text-dark fs-6 mb-1">Drag &amp; drop berkas dokumentasi Anda ke sini</h5>
+                    <p class="text-muted fs-8 mb-3">Mendukung semua format berkas: PDF, DOCX, XLSX, PPTX, PNG, JPG, SVG, ZIP, RAR, TXT, MD, DRAWIO, SQL (Maks. 100MB per file)</p>
+                    <button type="button" class="btn btn-sm btn-primary rounded-3 px-4 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#uploadTaskDocModal">
+                        <i class="fa-solid fa-folder-open me-1.5"></i> Pilih Berkas untuk Diunggah
+                    </button>
                 </div>
             </div>
-        @endif
+        </div>
+        @endcanPermissionInProject
 
         @php
-            $docCategories = [
-                'brd' => [
-                    'title' => 'Business Requirements Document (BRD)',
-                    'desc' => 'Kebutuhan bisnis, scope baseline, dan kepatuhan enterprise',
-                    'icon' => 'fa-file-invoice',
-                    'iconClass' => 'bg-primary-subtle text-primary',
-                    'btnClass' => 'btn-outline-primary',
-                    'btnLabel' => 'Buka Master BRD',
-                    'route' => route('workspace.documentation.brd'),
-                ],
-                'fsd' => [
-                    'title' => 'Functional Specification Document (FSD)',
-                    'desc' => 'Spesifikasi logika teknis, arsitektur event, dan state machine',
-                    'icon' => 'fa-file-code',
-                    'iconClass' => 'bg-success-subtle text-success',
-                    'btnClass' => 'btn-outline-success',
-                    'btnLabel' => 'Buka Master FSD',
-                    'route' => route('workspace.documentation.fsd'),
-                ],
-                'prd' => [
-                    'title' => 'Product Requirements Document (PRD)',
-                    'desc' => 'Fitur produk, user journey, acceptance criteria, dan roadmap',
-                    'icon' => 'fa-rectangle-list',
-                    'iconClass' => 'bg-info-subtle text-info',
-                    'btnClass' => 'btn-outline-info',
-                    'btnLabel' => 'Buka Master PRD',
-                    'route' => route('workspace.documentation.prd'),
-                ],
-                'erd' => [
-                    'title' => 'Entity Relationship Diagram (ERD)',
-                    'desc' => 'Struktur relasi tabel database, foreign keys, dan indeks skema',
-                    'icon' => 'fa-diagram-project',
-                    'iconClass' => 'bg-warning-subtle text-warning',
-                    'btnClass' => 'btn-outline-warning',
-                    'btnLabel' => 'Buka Master ERD',
-                    'route' => route('workspace.documentation.erd'),
-                ],
-                'blueprint' => [
-                    'title' => 'Architecture & System Blueprints',
-                    'desc' => 'Diagram infrastruktur cloud, CI/CD pipeline, dan topologi jaringan',
-                    'icon' => 'fa-cubes-stacked',
-                    'iconClass' => 'bg-danger-subtle text-danger',
-                    'btnClass' => 'btn-outline-danger',
-                    'btnLabel' => 'Buka Master Blueprints',
-                    'route' => route('workspace.documentation.blueprints'),
-                ],
-                'assets' => [
-                    'title' => 'UI/UX Assets & Source Packages',
-                    'desc' => 'Paket desain UI/UX, komponen token, gambar, dan arsip source code',
-                    'icon' => 'fa-file-zipper',
-                    'iconClass' => 'bg-secondary-subtle text-dark',
-                    'btnClass' => 'btn-outline-secondary',
-                    'btnLabel' => 'Track Versioning',
-                    'route' => route('workspace.documentation.tracking-version'),
-                ],
-                'other' => [
-                    'title' => 'General & Other Documentation',
-                    'desc' => 'Dokumen QA checklist, SOP operasional, dan arsip pendukung lainnya',
-                    'icon' => 'fa-folder-open',
-                    'iconClass' => 'bg-light text-secondary border',
-                    'btnClass' => 'btn-outline-secondary',
-                    'btnLabel' => 'Track Versioning',
-                    'route' => route('workspace.documentation.tracking-version'),
-                ],
-            ];
+        $docCategories = [
+        'brd' => [
+        'title' => 'Business Requirements Document (BRD)',
+        'desc' => 'Kebutuhan bisnis, scope baseline, dan kepatuhan enterprise',
+        'icon' => 'fa-file-invoice',
+        'iconClass' => 'bg-primary-subtle text-primary',
+        'btnClass' => 'btn-outline-primary',
+        'btnLabel' => 'Buka Master BRD',
+        'route' => route('workspace.documentation.brd'),
+        ],
+        'fsd' => [
+        'title' => 'Functional Specification Document (FSD)',
+        'desc' => 'Spesifikasi logika teknis, arsitektur event, dan state machine',
+        'icon' => 'fa-file-code',
+        'iconClass' => 'bg-success-subtle text-success',
+        'btnClass' => 'btn-outline-success',
+        'btnLabel' => 'Buka Master FSD',
+        'route' => route('workspace.documentation.fsd'),
+        ],
+        'prd' => [
+        'title' => 'Product Requirements Document (PRD)',
+        'desc' => 'Fitur produk, user journey, acceptance criteria, dan roadmap',
+        'icon' => 'fa-rectangle-list',
+        'iconClass' => 'bg-info-subtle text-info',
+        'btnClass' => 'btn-outline-info',
+        'btnLabel' => 'Buka Master PRD',
+        'route' => route('workspace.documentation.prd'),
+        ],
+        'erd' => [
+        'title' => 'Entity Relationship Diagram (ERD)',
+        'desc' => 'Struktur relasi tabel database, foreign keys, dan indeks skema',
+        'icon' => 'fa-diagram-project',
+        'iconClass' => 'bg-warning-subtle text-warning',
+        'btnClass' => 'btn-outline-warning',
+        'btnLabel' => 'Buka Master ERD',
+        'route' => route('workspace.documentation.erd'),
+        ],
+        'blueprint' => [
+        'title' => 'Architecture & System Blueprints',
+        'desc' => 'Diagram infrastruktur cloud, CI/CD pipeline, dan topologi jaringan',
+        'icon' => 'fa-cubes-stacked',
+        'iconClass' => 'bg-danger-subtle text-danger',
+        'btnClass' => 'btn-outline-danger',
+        'btnLabel' => 'Buka Master Blueprints',
+        'route' => route('workspace.documentation.blueprints'),
+        ],
+        'assets' => [
+        'title' => 'UI/UX Assets & Source Packages',
+        'desc' => 'Paket desain UI/UX, komponen token, gambar, dan arsip source code',
+        'icon' => 'fa-file-zipper',
+        'iconClass' => 'bg-secondary-subtle text-dark',
+        'btnClass' => 'btn-outline-secondary',
+        'btnLabel' => 'Track Versioning',
+        'route' => route('workspace.documentation.tracking-version'),
+        ],
+        'other' => [
+        'title' => 'General & Other Documentation',
+        'desc' => 'Dokumen QA checklist, SOP operasional, dan arsip pendukung lainnya',
+        'icon' => 'fa-folder-open',
+        'iconClass' => 'bg-light text-secondary border',
+        'btnClass' => 'btn-outline-secondary',
+        'btnLabel' => 'Track Versioning',
+        'route' => route('workspace.documentation.tracking-version'),
+        ],
+        ];
         @endphp
 
         <!-- Category Boxes (Async Search & Pagination per Category) -->
         <div class="d-flex flex-column gap-4" id="docCategoryBoxesWrapper">
             @foreach ($docCategories as $catKey => $catBox)
-                <div class="card shadow-sm border rounded-4 bg-white overflow-hidden" id="doc-{{ $catKey }}">
-                    <div class="card-header bg-white border-bottom p-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="p-2.5 {{ $catBox['iconClass'] }} rounded-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
-                                <i class="fa-solid {{ $catBox['icon'] }} fs-5"></i>
-                            </div>
-                            <div>
-                                <div class="d-flex align-items-center gap-2 flex-wrap">
-                                    <h5 class="mb-0 fs-6 fw-bold text-dark">{{ $catBox['title'] }}</h5>
-                                    <span class="badge bg-light text-muted border font-monospace fs-8" id="docCount_{{ $catKey }}">0 Items</span>
-                                </div>
-                                <span class="fs-8 text-muted">{{ $catBox['desc'] }}</span>
-                            </div>
+            <div class="card shadow-sm border rounded-4 bg-white overflow-hidden" id="doc-{{ $catKey }}">
+                <div class="card-header bg-white border-bottom p-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="p-2.5 {{ $catBox['iconClass'] }} rounded-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
+                            <i class="fa-solid {{ $catBox['icon'] }} fs-5"></i>
                         </div>
-
-                        <div class="d-flex flex-wrap align-items-center gap-2">
-                            <form class="d-flex flex-wrap align-items-center gap-1.5 doc-cat-filter-form" data-doc-type="{{ $catKey }}">
-                                <div class="input-group input-group-sm" style="width: 195px;">
-                                    <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass fs-8"></i></span>
-                                    <input type="text" class="form-control border-start-0 fs-8 doc-cat-search" data-doc-type="{{ $catKey }}" id="docSearch_{{ $catKey }}" placeholder="Cari di {{ strtoupper($catKey) }}...">
-                                </div>
-                                <select class="form-select form-select-sm fs-8 w-auto doc-cat-per-page" data-doc-type="{{ $catKey }}" id="docPerPage_{{ $catKey }}">
-                                    <option value="5" selected>5 / hal</option>
-                                    <option value="10">10 / hal</option>
-                                    <option value="25">25 / hal</option>
-                                </select>
-                                <button type="submit" class="btn btn-outline-primary btn-sm fs-8 fw-semibold">
-                                    <i class="fa-solid fa-magnifying-glass me-1"></i> Cari
-                                </button>
-                                <button type="button" class="btn btn-light border btn-sm fs-8 btn-reset-doc-cat" data-doc-type="{{ $catKey }}" title="Reset Filter">
-                                    <i class="fa-solid fa-rotate-left"></i>
-                                </button>
-                            </form>
-                            <a href="{{ $catBox['route'] }}" class="btn btn-sm {{ $catBox['btnClass'] }} rounded-3 fs-8 fw-semibold">
-                                {{ $catBox['btnLabel'] }} <i class="fa-solid fa-arrow-right ms-1"></i>
-                            </a>
+                        <div>
+                            <div class="d-flex align-items-center gap-2 flex-wrap">
+                                <h5 class="mb-0 fs-6 fw-bold text-dark">{{ $catBox['title'] }}</h5>
+                                <span class="badge bg-light text-muted border font-monospace fs-8" id="docCount_{{ $catKey }}">0 Items</span>
+                            </div>
+                            <span class="fs-8 text-muted">{{ $catBox['desc'] }}</span>
                         </div>
                     </div>
 
-                    <div id="docCategoryContainer_{{ $catKey }}" class="doc-category-async-container" data-doc-type="{{ $catKey }}">
-                        <div class="p-4 text-center text-muted fs-8">
-                            <div class="spinner-border spinner-border-sm text-primary me-1" role="status"></div>
-                            Memuat dokumen {{ strtoupper($catKey) }}...
-                        </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <form class="d-flex flex-wrap align-items-center gap-1.5 doc-cat-filter-form" data-doc-type="{{ $catKey }}">
+                            <div class="input-group input-group-sm" style="width: 195px;">
+                                <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass fs-8"></i></span>
+                                <input type="text" class="form-control border-start-0 fs-8 doc-cat-search" data-doc-type="{{ $catKey }}" id="docSearch_{{ $catKey }}" placeholder="Cari di {{ strtoupper($catKey) }}...">
+                            </div>
+                            <select class="form-select form-select-sm fs-8 w-auto doc-cat-per-page" data-doc-type="{{ $catKey }}" id="docPerPage_{{ $catKey }}">
+                                <option value="5" selected>5 / hal</option>
+                                <option value="10">10 / hal</option>
+                                <option value="25">25 / hal</option>
+                            </select>
+                            <button type="submit" class="btn btn-outline-primary btn-sm fs-8 fw-semibold">
+                                <i class="fa-solid fa-magnifying-glass me-1"></i> Cari
+                            </button>
+                            <button type="button" class="btn btn-light border btn-sm fs-8 btn-reset-doc-cat" data-doc-type="{{ $catKey }}" title="Reset Filter">
+                                <i class="fa-solid fa-rotate-left"></i>
+                            </button>
+                        </form>
+                        <a href="{{ $catBox['route'] }}" class="btn btn-sm {{ $catBox['btnClass'] }} rounded-3 fs-8 fw-semibold">
+                            {{ $catBox['btnLabel'] }} <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </a>
                     </div>
                 </div>
+
+                <div id="docCategoryContainer_{{ $catKey }}" class="doc-category-async-container" data-doc-type="{{ $catKey }}">
+                    <div class="p-4 text-center text-muted fs-8">
+                        <div class="spinner-border spinner-border-sm text-primary me-1" role="status"></div>
+                        Memuat dokumen {{ strtoupper($catKey) }}...
+                    </div>
+                </div>
+            </div>
             @endforeach
         </div>
     </div>
@@ -515,11 +531,11 @@
                 <span class="text-muted fs-8">Daftar kolaborator dan assignee aktif pada proyek {{ $selectedProject->title }}.</span>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
-                @if (in_array('teams.manage', $projectPermissions ?? [], true))
-                    <button type="button" class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 fs-7 shadow-sm" data-bs-toggle="modal" data-bs-target="#addKanbanTeamModal">
-                        <i class="fa-solid fa-user-plus"></i> Add Team Member
-                    </button>
-                @endif
+                @canPermissionInProject('teams.manage', $selectedProject?->id)
+                <button type="button" class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 fs-7 shadow-sm" data-bs-toggle="modal" data-bs-target="#addKanbanTeamModal">
+                    <i class="fa-solid fa-user-plus"></i> Add Team Member
+                </button>
+                @endcanPermissionInProject
                 <a href="{{ route('workspace.teams') }}" class="btn btn-outline-secondary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 fs-7">
                     <i class="fa-solid fa-users"></i> Full Teams Hub
                 </a>
@@ -538,7 +554,7 @@
                     <select class="form-select form-select-sm fs-7" id="kanbanTeamsRole">
                         <option value="">All Roles</option>
                         @foreach ($projectRoles as $pRole)
-                            <option value="{{ $pRole->name }}">{{ $pRole->name }}</option>
+                        <option value="{{ $pRole->name }}">{{ $pRole->name }}</option>
                         @endforeach
                     </select>
                 </div>
@@ -594,18 +610,18 @@
                         </button>
                     </div>
 
-                    @if (in_array('board-whiteboard.manage', $projectPermissions ?? [], true))
-                        <button type="button" id="btnNewTaskWhiteboard" class="btn btn-outline-primary btn-sm rounded-3 fs-8 fw-semibold d-inline-flex align-items-center gap-1 px-2.5"
-                                title="Kanvas Board Baru">
-                            <i class="fa-solid fa-plus"></i>
-                            <span class="d-none d-xl-inline">Baru</span>
-                        </button>
+                    @canPermissionInProject('board-whiteboard.manage', $selectedProject?->id)
+                    <button type="button" id="btnNewTaskWhiteboard" class="btn btn-outline-primary btn-sm rounded-3 fs-8 fw-semibold d-inline-flex align-items-center gap-1 px-2.5"
+                        title="Kanvas Board Baru">
+                        <i class="fa-solid fa-plus"></i>
+                        <span class="d-none d-xl-inline">Baru</span>
+                    </button>
 
-                        <button type="button" id="btnSaveTaskWhiteboard" class="btn btn-primary btn-sm rounded-3 fs-8 fw-semibold d-inline-flex align-items-center gap-1.5 px-3 shadow-sm" title="Simpan Whiteboard">
-                            <i class="fa-solid fa-floppy-disk"></i>
-                            <span>Simpan</span>
-                        </button>
-                    @endif
+                    <button type="button" id="btnSaveTaskWhiteboard" class="btn btn-primary btn-sm rounded-3 fs-8 fw-semibold d-inline-flex align-items-center gap-1.5 px-3 shadow-sm" title="Simpan Whiteboard">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span>Simpan</span>
+                    </button>
+                    @endcanPermissionInProject
 
                     <a href="{{ route('workspace.board') }}" class="btn btn-outline-secondary btn-sm rounded-3 fs-8 fw-semibold d-inline-flex align-items-center gap-1.5 px-2.5" title="Buka Full Whiteboard Studio">
                         <i class="fa-solid fa-up-right-from-square"></i>
@@ -1088,7 +1104,7 @@
                         <select name="project_id" class="form-select" required>
                             <option value="">-- Pilih Proyek --</option>
                             @foreach ($projects as $prj)
-                                <option value="{{ $prj->id }}" @selected((string) $selectedProjectId === (string) $prj->id)>{{ $prj->title }}</option>
+                            <option value="{{ $prj->id }}" @selected((string) $selectedProjectId===(string) $prj->id)>{{ $prj->title }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -1123,7 +1139,7 @@
                         <select name="assignee_id" class="form-select">
                             <option value="">-- Pilih Assignee --</option>
                             @foreach ($users as $u)
-                                <option value="{{ $u->id }}">{{ $u->name }}</option>
+                            <option value="{{ $u->id }}">{{ $u->name }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -1217,12 +1233,12 @@
                                     </label>
                                 </div>
                                 @foreach ($users as $u)
-                                    <div class="col-12 col-sm-6">
-                                        <label class="d-flex align-items-center gap-2 p-2 bg-white border rounded-3 cursor-pointer mb-0">
-                                            <input type="radio" name="assignee_id" value="{{ $u->id }}" class="form-check-input mt-0 edit-task-assignee-radio">
-                                            <span class="fs-7 fw-semibold text-dark">{{ $u->name }}</span>
-                                        </label>
-                                    </div>
+                                <div class="col-12 col-sm-6">
+                                    <label class="d-flex align-items-center gap-2 p-2 bg-white border rounded-3 cursor-pointer mb-0">
+                                        <input type="radio" name="assignee_id" value="{{ $u->id }}" class="form-check-input mt-0 edit-task-assignee-radio">
+                                        <span class="fs-7 fw-semibold text-dark">{{ $u->name }}</span>
+                                    </label>
+                                </div>
                                 @endforeach
                             </div>
                         </div>
@@ -1381,7 +1397,7 @@
                         <select name="user_id" class="form-select fs-7" required>
                             <option value="">-- Pilih User --</option>
                             @foreach ($users as $usr)
-                                <option value="{{ $usr->id }}">{{ $usr->name }} ({{ $usr->email }})</option>
+                            <option value="{{ $usr->id }}">{{ $usr->name }} ({{ $usr->email }})</option>
                             @endforeach
                         </select>
                     </div>
@@ -1391,7 +1407,7 @@
                             <select name="project_role" class="form-select fs-7" required>
                                 <option value="">-- Pilih Role --</option>
                                 @foreach ($projectRoles as $pRole)
-                                    <option value="{{ $pRole->name }}">{{ $pRole->name }}</option>
+                                <option value="{{ $pRole->name }}">{{ $pRole->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -1431,7 +1447,7 @@
                         <label class="form-label fs-7 fw-semibold">Team Member <span class="text-danger">*</span></label>
                         <select name="user_id" id="editKanbanTeamUserId" class="form-select fs-7" required>
                             @foreach ($users as $usr)
-                                <option value="{{ $usr->id }}">{{ $usr->name }} ({{ $usr->email }})</option>
+                            <option value="{{ $usr->id }}">{{ $usr->name }} ({{ $usr->email }})</option>
                             @endforeach
                         </select>
                     </div>
@@ -1440,7 +1456,7 @@
                             <label class="form-label fs-7 fw-semibold">Project Role <span class="text-danger">*</span></label>
                             <select name="project_role" id="editKanbanTeamRole" class="form-select fs-7" required>
                                 @foreach ($projectRoles as $pRole)
-                                    <option value="{{ $pRole->name }}">{{ $pRole->name }}</option>
+                                <option value="{{ $pRole->name }}">{{ $pRole->name }}</option>
                                 @endforeach
                             </select>
                         </div>
@@ -1466,85 +1482,85 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
-$(document).ready(function () {
-    const portfolioCharts = {};
-    const sprintCharts = {};
-    let portfolioLoaded = false;
-    let sprintLoaded = false;
-    let calendarMonthDate = new Date();
-    let calendarInitialized = false;
+    $(document).ready(function() {
+        const portfolioCharts = {};
+        const sprintCharts = {};
+        let portfolioLoaded = false;
+        let sprintLoaded = false;
+        let calendarMonthDate = new Date();
+        let calendarInitialized = false;
 
-    function getCurrentTasksFromDom() {
-        const el = document.getElementById('kanbanTasksJson');
-        if (!el) return [];
-        try {
-            return JSON.parse(el.textContent || '[]');
-        } catch (e) {
-            return [];
+        function getCurrentTasksFromDom() {
+            const el = document.getElementById('kanbanTasksJson');
+            if (!el) return [];
+            try {
+                return JSON.parse(el.textContent || '[]');
+            } catch (e) {
+                return [];
+            }
         }
-    }
 
-    function getStatusPillClass(status) {
-        if (status === 'completed') return 'badge-complete';
-        if (status === 'review') return 'badge-review';
-        if (status === 'in-progress') return 'badge-progress';
-        return 'badge-todo';
-    }
+        function getStatusPillClass(status) {
+            if (status === 'completed') return 'badge-complete';
+            if (status === 'review') return 'badge-review';
+            if (status === 'in-progress') return 'badge-progress';
+            return 'badge-todo';
+        }
 
-    let activeDetailTask = null;
+        let activeDetailTask = null;
 
-    function openTaskDetailModal(t) {
-        activeDetailTask = t;
-        $('#detailTaskCode').text(t.task_code || 'TSK');
-        $('#detailTaskProjectTitle').text('{{ $selectedProject?->title ?? "Workspace" }}');
-        $('#detailTaskTitle').text(t.title || '-');
-        $('#detailTaskDescription').text(t.description || 'Belum ada deskripsi untuk task ini.');
+        function openTaskDetailModal(t) {
+            activeDetailTask = t;
+            $('#detailTaskCode').text(t.task_code || 'TSK');
+            $('#detailTaskProjectTitle').text('{{ $selectedProject?->title ?? "Workspace" }}');
+            $('#detailTaskTitle').text(t.title || '-');
+            $('#detailTaskDescription').text(t.description || 'Belum ada deskripsi untuk task ini.');
 
-        const subtasks = Array.isArray(t.subtasks) ? t.subtasks : [];
-        const doneSub = subtasks.filter(s => Boolean(s.done)).length;
-        const pct = subtasks.length > 0 ? Math.round((doneSub / subtasks.length) * 100) : parseInt(t.progress || 0, 10);
-        $('#detailTaskProgressLabel').text(subtasks.length > 0 ? `${doneSub} of ${subtasks.length} completed` : `${pct}%`);
-        $('#detailTaskProgressBar').css('width', pct + '%');
+            const subtasks = Array.isArray(t.subtasks) ? t.subtasks : [];
+            const doneSub = subtasks.filter(s => Boolean(s.done)).length;
+            const pct = subtasks.length > 0 ? Math.round((doneSub / subtasks.length) * 100) : parseInt(t.progress || 0, 10);
+            $('#detailTaskProgressLabel').text(subtasks.length > 0 ? `${doneSub} of ${subtasks.length} completed` : `${pct}%`);
+            $('#detailTaskProgressBar').css('width', pct + '%');
 
-        const $subList = $('#detailTaskSubtasksList');
-        $subList.empty();
-        if (!subtasks.length) {
-            $subList.html('<div class="text-muted fs-8">Belum ada subtask. Klik Edit Lengkap untuk menambahkan subtask.</div>');
-        } else {
-            subtasks.forEach(function (st, idx) {
-                const $item = $(`
+            const $subList = $('#detailTaskSubtasksList');
+            $subList.empty();
+            if (!subtasks.length) {
+                $subList.html('<div class="text-muted fs-8">Belum ada subtask. Klik Edit Lengkap untuk menambahkan subtask.</div>');
+            } else {
+                subtasks.forEach(function(st, idx) {
+                    const $item = $(`
                     <label class="d-flex align-items-center gap-2 p-2 bg-light border rounded-3 cursor-pointer mb-0">
                         <input type="checkbox" class="form-check-input mt-0 detail-subtask-checkbox" data-index="${idx}" ${st.done ? 'checked' : ''}>
                         <span class="fs-7 ${st.done ? 'text-decoration-line-through text-muted' : 'text-dark fw-semibold'}">${st.title}</span>
                     </label>
                 `);
-                $subList.append($item);
-            });
-        }
+                    $subList.append($item);
+                });
+            }
 
-        $('#detailTaskStatusSelect').val(t.status || 'todo');
-        $('#detailTaskStartDate').text(t.start_date || '-');
-        $('#detailTaskDueDateText').text(t.due_date || '-');
-        $('#detailTaskDueDateInput').val(t.due_date || '');
+            $('#detailTaskStatusSelect').val(t.status || 'todo');
+            $('#detailTaskStartDate').text(t.start_date || '-');
+            $('#detailTaskDueDateText').text(t.due_date || '-');
+            $('#detailTaskDueDateInput').val(t.due_date || '');
 
-        let durationText = (t.estimate_hours || 0) + ' Hours';
-        if (t.start_date && t.due_date) {
-            const diffMs = new Date(t.due_date) - new Date(t.start_date);
-            const diffDays = Math.max(1, Math.round(diffMs / 86400000) + 1);
-            durationText = `${diffDays} Days (${t.estimate_hours || 0}h)`;
-        }
-        $('#detailTaskDuration').text(durationText);
+            let durationText = (t.estimate_hours || 0) + ' Hours';
+            if (t.start_date && t.due_date) {
+                const diffMs = new Date(t.due_date) - new Date(t.start_date);
+                const diffDays = Math.max(1, Math.round(diffMs / 86400000) + 1);
+                durationText = `${diffDays} Days (${t.estimate_hours || 0}h)`;
+            }
+            $('#detailTaskDuration').text(durationText);
 
-        const prioClass = t.priority === 'Urgent'
-            ? 'badge-priority-urgent'
-            : (t.priority === 'High' ? 'badge-priority-high' : (t.priority === 'Medium' ? 'badge-priority-medium' : 'badge-priority-low'));
-        $('#detailTaskPriorityBadge').attr('class', 'badge fs-8 px-2.5 py-1 ' + prioClass).text((t.priority || 'NORMAL').toUpperCase());
+            const prioClass = t.priority === 'Urgent' ?
+                'badge-priority-urgent' :
+                (t.priority === 'High' ? 'badge-priority-high' : (t.priority === 'Medium' ? 'badge-priority-medium' : 'badge-priority-low'));
+            $('#detailTaskPriorityBadge').attr('class', 'badge fs-8 px-2.5 py-1 ' + prioClass).text((t.priority || 'NORMAL').toUpperCase());
 
-        const assigneeName = t.assignee_name || 'Unassigned';
-        $('#detailTaskAssigneeName').text(assigneeName);
-        $('#detailTaskAssigneeAvatar').text(assigneeName.charAt(0).toUpperCase());
+            const assigneeName = t.assignee_name || 'Unassigned';
+            $('#detailTaskAssigneeName').text(assigneeName);
+            $('#detailTaskAssigneeAvatar').text(assigneeName.charAt(0).toUpperCase());
 
-        $('#detailTaskActivityList').html(`
+            $('#detailTaskActivityList').html(`
             <div class="d-flex align-items-start gap-2 p-2.5 bg-light rounded-3">
                 <i class="fa-solid fa-circle-info text-primary mt-1 fs-8"></i>
                 <div class="fs-8 text-secondary">
@@ -1553,28 +1569,28 @@ $(document).ready(function () {
             </div>
         `);
 
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('taskDetailModal')).show();
-    }
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('taskDetailModal')).show();
+        }
 
-    function getTimelineBarClass(status) {
-        if (status === 'completed') return 'timeline-bar-complete';
-        if (status === 'review') return 'timeline-bar-review';
-        if (status === 'in-progress') return 'timeline-bar-progress';
-        return 'timeline-bar-todo';
-    }
+        function getTimelineBarClass(status) {
+            if (status === 'completed') return 'timeline-bar-complete';
+            if (status === 'review') return 'timeline-bar-review';
+            if (status === 'in-progress') return 'timeline-bar-progress';
+            return 'timeline-bar-todo';
+        }
 
-    function openCalendarScheduleModal(dateStr, dayTasks) {
-        $('#calModalDateLabel').text(dateStr);
-        $('#calModalQuickAddBtn').data('date', dateStr);
+        function openCalendarScheduleModal(dateStr, dayTasks) {
+            $('#calModalDateLabel').text(dateStr);
+            $('#calModalQuickAddBtn').data('date', dateStr);
 
-        const $list = $('#calModalTaskList');
-        $list.empty();
+            const $list = $('#calModalTaskList');
+            $list.empty();
 
-        if (!dayTasks.length) {
-            $list.html('<div class="text-center text-muted fs-7 py-4">Tidak ada task terjadwal pada tanggal ini.</div>');
-        } else {
-            dayTasks.forEach(function (t) {
-                const $row = $(`
+            if (!dayTasks.length) {
+                $list.html('<div class="text-center text-muted fs-7 py-4">Tidak ada task terjadwal pada tanggal ini.</div>');
+            } else {
+                dayTasks.forEach(function(t) {
+                    const $row = $(`
                     <div class="timeline-row mb-2 d-flex flex-wrap align-items-center justify-content-between gap-2">
                         <div>
                             <div class="d-flex align-items-center gap-2 mb-1">
@@ -1592,140 +1608,152 @@ $(document).ready(function () {
                         </div>
                     </div>
                 `);
-                $row.find('.btn-cal-edit-task').on('click', function () {
-                    bootstrap.Modal.getOrCreateInstance(document.getElementById('calendarScheduleModal')).hide();
-                    openEditTaskFromData(t);
+                    $row.find('.btn-cal-edit-task').on('click', function() {
+                        bootstrap.Modal.getOrCreateInstance(document.getElementById('calendarScheduleModal')).hide();
+                        openEditTaskFromData(t);
+                    });
+                    $list.append($row);
                 });
-                $list.append($row);
-            });
+            }
+
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('calendarScheduleModal')).show();
         }
 
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('calendarScheduleModal')).show();
-    }
+        function openEditTaskFromData(t) {
+            $('#editTaskForm').attr('action', "{{ url('workspace/api-data/kanban-task') }}/" + t.id);
+            $('#editTaskProjectId').val(t.project_id);
+            $('#editTaskTitle').val(t.title);
+            $('#editTaskProgress').val(t.progress);
+            $('#editTaskStatus').val(t.status);
+            $('#editTaskPriority').val(t.priority);
+            const assigneeVal = String(t.assignee_id || '');
+            $('.edit-task-assignee-radio').each(function() {
+                $(this).prop('checked', $(this).val() === assigneeVal);
+            });
+            $('#editTaskEstimate').val(t.estimate_hours || 0);
+            $('#editTaskStartDate').val(t.start_date || '');
+            $('#editTaskDueDate').val(t.due_date || '');
+            $('#editTaskTags').val(t.tags || t.task_code || '');
+            $('#editTaskDescription').val(t.description || '');
+            renderEditSubtaskInputs(Array.isArray(t.subtasks) ? t.subtasks : []);
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('editTaskModal')).show();
+        }
 
-    function openEditTaskFromData(t) {
-        $('#editTaskForm').attr('action', "{{ url('workspace/api-data/kanban-task') }}/" + t.id);
-        $('#editTaskProjectId').val(t.project_id);
-        $('#editTaskTitle').val(t.title);
-        $('#editTaskProgress').val(t.progress);
-        $('#editTaskStatus').val(t.status);
-        $('#editTaskPriority').val(t.priority);
-        const assigneeVal = String(t.assignee_id || '');
-        $('.edit-task-assignee-radio').each(function () {
-            $(this).prop('checked', $(this).val() === assigneeVal);
-        });
-        $('#editTaskEstimate').val(t.estimate_hours || 0);
-        $('#editTaskStartDate').val(t.start_date || '');
-        $('#editTaskDueDate').val(t.due_date || '');
-        $('#editTaskTags').val(t.tags || t.task_code || '');
-        $('#editTaskDescription').val(t.description || '');
-        renderEditSubtaskInputs(Array.isArray(t.subtasks) ? t.subtasks : []);
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('editTaskModal')).show();
-    }
+        function renderCalendarAndGantt() {
+            const $grid = $('#calGridDays');
+            if (!$grid.length) return;
 
-    function renderCalendarAndGantt() {
-        const $grid = $('#calGridDays');
-        if (!$grid.length) return;
+            const tasks = getCurrentTasksFromDom();
+            if (!calendarInitialized) {
+                const firstDated = tasks.find(t => t.due_date);
+                if (firstDated) {
+                    const parts = firstDated.due_date.split('-');
+                    calendarMonthDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, 1);
+                } else {
+                    calendarMonthDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+                }
+                calendarInitialized = true;
+            }
 
-        const tasks = getCurrentTasksFromDom();
-        if (!calendarInitialized) {
-            const firstDated = tasks.find(t => t.due_date);
-            if (firstDated) {
-                const parts = firstDated.due_date.split('-');
-                calendarMonthDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, 1);
+            const year = calendarMonthDate.getFullYear();
+            const month = calendarMonthDate.getMonth();
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            $('#calMonthLabel').text(`${monthNames[month]} ${year}`);
+
+            const firstDayOfWeek = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const prevMonthDays = new Date(year, month, 0).getDate();
+
+            const cells = [];
+            for (let i = firstDayOfWeek - 1; i >= 0; i--) {
+                cells.push({
+                    day: prevMonthDays - i,
+                    inMonth: false,
+                    dateStr: null
+                });
+            }
+            for (let d = 1; d <= daysInMonth; d++) {
+                const mStr = String(month + 1).padStart(2, '0');
+                const dStr = String(d).padStart(2, '0');
+                cells.push({
+                    day: d,
+                    inMonth: true,
+                    dateStr: `${year}-${mStr}-${dStr}`
+                });
+            }
+            while (cells.length % 7 !== 0) {
+                cells.push({
+                    day: cells.length - (firstDayOfWeek + daysInMonth) + 1,
+                    inMonth: false,
+                    dateStr: null
+                });
+            }
+
+            $grid.empty();
+            cells.forEach(function(cell) {
+                const dayTasks = cell.dateStr ?
+                    tasks.filter(function(t) {
+                        if (!t.due_date) return false;
+                        const start = t.start_date || t.due_date;
+                        return start <= cell.dateStr && cell.dateStr <= t.due_date;
+                    }) :
+                    [];
+                const $cell = $('<div>').addClass('cal-cell' + (cell.inMonth ? '' : ' bg-light-subtle opacity-75'));
+                const $header = $('<div>').addClass('cal-cell-header');
+                $header.append($('<span>').addClass('cal-date-num').text(cell.day));
+                if (cell.inMonth && cell.dateStr) {
+                    const $addBtn = $('<button type="button" class="btn btn-sm btn-link text-decoration-none cal-cell-add-btn text-muted" title="Tambah Task pada tanggal ini"><i class="fa-solid fa-plus"></i></button>');
+                    $addBtn.on('click', function(e) {
+                        e.stopPropagation();
+                        $('#addTaskModal input[name="due_date"]').val(cell.dateStr);
+                        bootstrap.Modal.getOrCreateInstance(document.getElementById('addTaskModal')).show();
+                    });
+                    $header.append($addBtn);
+                }
+                $cell.append($cellHeader = $header);
+
+                dayTasks.slice(0, 3).forEach(function(t) {
+                    const $pill = $('<div>')
+                        .addClass('cal-task-pill ' + getStatusPillClass(t.status) + ' text-truncate d-flex align-items-center gap-1 shadow-2xs')
+                        .attr('title', `${t.task_code}: ${t.title} (${t.start_date || '-'} s/d ${t.due_date || '-'})`)
+                        .html(`<i class="fa-solid fa-check-double fs-9"></i> <span class="fw-semibold">${t.title}</span>`);
+                    $pill.on('click', function(e) {
+                        e.stopPropagation();
+                        openTaskDetailModal(t);
+                    });
+                    $cell.append($pill);
+                });
+
+                if (dayTasks.length > 3) {
+                    const $more = $('<div>')
+                        .addClass('fs-8 text-primary fw-bold px-1')
+                        .css('cursor', 'pointer')
+                        .text(`+${dayTasks.length - 3} more`);
+                    $more.on('click', function(e) {
+                        e.stopPropagation();
+                        openCalendarScheduleModal(cell.dateStr, dayTasks);
+                    });
+                    $cell.append($more);
+                }
+
+                $grid.append($cell);
+            });
+
+            // Render Gantt Timeline Rows (.gantt-grid-row dari calendar.css)
+            const $ganttRows = $('#ganttTimelineRows');
+            $ganttRows.empty();
+            const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+            const monthTasks = tasks.filter(t => t.due_date && t.due_date.startsWith(monthPrefix));
+
+            if (!monthTasks.length) {
+                $ganttRows.html(`<div class="text-center text-muted fs-7 py-4">Tidak ada task terjadwal pada ${monthNames[month]} ${year}.</div>`);
             } else {
-                calendarMonthDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-            }
-            calendarInitialized = true;
-        }
+                monthTasks.forEach(function(t) {
+                    const dueDay = parseInt(t.due_date.split('-')[2], 10);
+                    const startPct = Math.max(0, Math.min(85, Math.round(((dueDay - 3) / daysInMonth) * 100)));
+                    const widthPct = Math.max(12, Math.min(100 - startPct, Math.round((3 / daysInMonth) * 100)));
 
-        const year = calendarMonthDate.getFullYear();
-        const month = calendarMonthDate.getMonth();
-        const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-        $('#calMonthLabel').text(`${monthNames[month]} ${year}`);
-
-        const firstDayOfWeek = new Date(year, month, 1).getDay();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const prevMonthDays = new Date(year, month, 0).getDate();
-
-        const cells = [];
-        for (let i = firstDayOfWeek - 1; i >= 0; i--) {
-            cells.push({ day: prevMonthDays - i, inMonth: false, dateStr: null });
-        }
-        for (let d = 1; d <= daysInMonth; d++) {
-            const mStr = String(month + 1).padStart(2, '0');
-            const dStr = String(d).padStart(2, '0');
-            cells.push({ day: d, inMonth: true, dateStr: `${year}-${mStr}-${dStr}` });
-        }
-        while (cells.length % 7 !== 0) {
-            cells.push({ day: cells.length - (firstDayOfWeek + daysInMonth) + 1, inMonth: false, dateStr: null });
-        }
-
-        $grid.empty();
-        cells.forEach(function (cell) {
-            const dayTasks = cell.dateStr
-                ? tasks.filter(function (t) {
-                    if (!t.due_date) return false;
-                    const start = t.start_date || t.due_date;
-                    return start <= cell.dateStr && cell.dateStr <= t.due_date;
-                })
-                : [];
-            const $cell = $('<div>').addClass('cal-cell' + (cell.inMonth ? '' : ' bg-light-subtle opacity-75'));
-            const $header = $('<div>').addClass('cal-cell-header');
-            $header.append($('<span>').addClass('cal-date-num').text(cell.day));
-            if (cell.inMonth && cell.dateStr) {
-                const $addBtn = $('<button type="button" class="btn btn-sm btn-link text-decoration-none cal-cell-add-btn text-muted" title="Tambah Task pada tanggal ini"><i class="fa-solid fa-plus"></i></button>');
-                $addBtn.on('click', function (e) {
-                    e.stopPropagation();
-                    $('#addTaskModal input[name="due_date"]').val(cell.dateStr);
-                    bootstrap.Modal.getOrCreateInstance(document.getElementById('addTaskModal')).show();
-                });
-                $header.append($addBtn);
-            }
-            $cell.append($cellHeader = $header);
-
-            dayTasks.slice(0, 3).forEach(function (t) {
-                const $pill = $('<div>')
-                    .addClass('cal-task-pill ' + getStatusPillClass(t.status) + ' text-truncate d-flex align-items-center gap-1 shadow-2xs')
-                    .attr('title', `${t.task_code}: ${t.title} (${t.start_date || '-'} s/d ${t.due_date || '-'})`)
-                    .html(`<i class="fa-solid fa-check-double fs-9"></i> <span class="fw-semibold">${t.title}</span>`);
-                $pill.on('click', function (e) {
-                    e.stopPropagation();
-                    openTaskDetailModal(t);
-                });
-                $cell.append($pill);
-            });
-
-            if (dayTasks.length > 3) {
-                const $more = $('<div>')
-                    .addClass('fs-8 text-primary fw-bold px-1')
-                    .css('cursor', 'pointer')
-                    .text(`+${dayTasks.length - 3} more`);
-                $more.on('click', function (e) {
-                    e.stopPropagation();
-                    openCalendarScheduleModal(cell.dateStr, dayTasks);
-                });
-                $cell.append($more);
-            }
-
-            $grid.append($cell);
-        });
-
-        // Render Gantt Timeline Rows (.gantt-grid-row dari calendar.css)
-        const $ganttRows = $('#ganttTimelineRows');
-        $ganttRows.empty();
-        const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
-        const monthTasks = tasks.filter(t => t.due_date && t.due_date.startsWith(monthPrefix));
-
-        if (!monthTasks.length) {
-            $ganttRows.html(`<div class="text-center text-muted fs-7 py-4">Tidak ada task terjadwal pada ${monthNames[month]} ${year}.</div>`);
-        } else {
-            monthTasks.forEach(function (t) {
-                const dueDay = parseInt(t.due_date.split('-')[2], 10);
-                const startPct = Math.max(0, Math.min(85, Math.round(((dueDay - 3) / daysInMonth) * 100)));
-                const widthPct = Math.max(12, Math.min(100 - startPct, Math.round((3 / daysInMonth) * 100)));
-
-                const $row = $(`
+                    const $row = $(`
                     <div class="gantt-grid-row gantt-task-child-row gap-3">
                         <div>
                             <div class="fw-bold text-dark fs-7 text-truncate">${t.title}</div>
@@ -1740,257 +1768,303 @@ $(document).ready(function () {
                         </div>
                     </div>
                 `);
-                $row.on('click', function () { openEditTaskFromData(t); });
-                $ganttRows.append($row);
-            });
-        }
-    }
-
-    function destroyPortfolioCharts() {
-        Object.keys(portfolioCharts).forEach(function (k) {
-            if (portfolioCharts[k]) {
-                portfolioCharts[k].destroy();
-                delete portfolioCharts[k];
+                    $row.on('click', function() {
+                        openEditTaskFromData(t);
+                    });
+                    $ganttRows.append($row);
+                });
             }
-        });
-    }
-
-    function renderPortfolioCharts() {
-        const el = document.getElementById('workspaceDashboardChartData');
-        if (!el || typeof Chart === 'undefined') return;
-
-        let payload = {};
-        try {
-            payload = JSON.parse(el.textContent || '{}');
-        } catch (e) {
-            return;
         }
 
-        destroyPortfolioCharts();
-
-        const statusCtx = document.getElementById('chartTasksByStatus');
-        if (statusCtx && payload.tasksByStatus) {
-            portfolioCharts.tasksByStatus = new Chart(statusCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: payload.tasksByStatus.labels || [],
-                    datasets: [{
-                        data: payload.tasksByStatus.counts || [],
-                        backgroundColor: ['#64748b', '#3b82f6', '#f59e0b', '#10b981'],
-                        borderWidth: 2,
-                        borderColor: '#ffffff'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '64%',
-                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14 } } }
+        function destroyPortfolioCharts() {
+            Object.keys(portfolioCharts).forEach(function(k) {
+                if (portfolioCharts[k]) {
+                    portfolioCharts[k].destroy();
+                    delete portfolioCharts[k];
                 }
             });
         }
 
-        const prioCtx = document.getElementById('chartTasksByPriority');
-        if (prioCtx && payload.tasksByPriority) {
-            portfolioCharts.tasksByPriority = new Chart(prioCtx, {
-                type: 'bar',
-                data: {
-                    labels: payload.tasksByPriority.labels || [],
-                    datasets: [{
-                        label: 'Jumlah Task',
-                        data: payload.tasksByPriority.counts || [],
-                        backgroundColor: ['#ef4444', '#f97316', '#f59e0b', '#0ea5e9'],
-                        borderRadius: 8,
-                        maxBarThickness: 42
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+        function renderPortfolioCharts() {
+            const el = document.getElementById('workspaceDashboardChartData');
+            if (!el || typeof Chart === 'undefined') return;
+
+            let payload = {};
+            try {
+                payload = JSON.parse(el.textContent || '{}');
+            } catch (e) {
+                return;
+            }
+
+            destroyPortfolioCharts();
+
+            const statusCtx = document.getElementById('chartTasksByStatus');
+            if (statusCtx && payload.tasksByStatus) {
+                portfolioCharts.tasksByStatus = new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: payload.tasksByStatus.labels || [],
+                        datasets: [{
+                            data: payload.tasksByStatus.counts || [],
+                            backgroundColor: ['#64748b', '#3b82f6', '#f59e0b', '#10b981'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '64%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    boxWidth: 12,
+                                    padding: 14
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const prioCtx = document.getElementById('chartTasksByPriority');
+            if (prioCtx && payload.tasksByPriority) {
+                portfolioCharts.tasksByPriority = new Chart(prioCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: payload.tasksByPriority.labels || [],
+                        datasets: [{
+                            label: 'Jumlah Task',
+                            data: payload.tasksByPriority.counts || [],
+                            backgroundColor: ['#ef4444', '#f97316', '#f59e0b', '#0ea5e9'],
+                            borderRadius: 8,
+                            maxBarThickness: 42
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const progCtx = document.getElementById('chartProjectProgress');
+            if (progCtx && payload.projectProgress) {
+                portfolioCharts.projectProgress = new Chart(progCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: payload.projectProgress.labels || [],
+                        datasets: [{
+                            label: 'Progress (%)',
+                            data: payload.projectProgress.progress || [],
+                            backgroundColor: 'rgba(79, 70, 229, 0.85)',
+                            borderRadius: 6,
+                            maxBarThickness: 28
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function loadPortfolioDashboardAsync() {
+            const projectId = $('#filterProject').val() || '';
+            if (!projectId || !$('#portfolioAsyncContainer').length) return;
+
+            AppApi.loadHtml("{{ route('workspace.dashboard.async') }}", {
+                project_id: projectId
+            }, '#portfolioAsyncContainer', {
+                errorMessage: 'Gagal memuat portofolio dashboard proyek.',
+                onSuccess: function() {
+                    portfolioLoaded = true;
+                    renderPortfolioCharts();
                 }
             });
         }
 
-        const progCtx = document.getElementById('chartProjectProgress');
-        if (progCtx && payload.projectProgress) {
-            portfolioCharts.projectProgress = new Chart(progCtx, {
-                type: 'bar',
-                data: {
-                    labels: payload.projectProgress.labels || [],
-                    datasets: [{
-                        label: 'Progress (%)',
-                        data: payload.projectProgress.progress || [],
-                        backgroundColor: 'rgba(79, 70, 229, 0.85)',
-                        borderRadius: 6,
-                        maxBarThickness: 28
-                    }]
-                },
-                options: {
-                    indexAxis: 'y',
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { x: { beginAtZero: true, max: 100 } }
-                }
-            });
-        }
-    }
-
-    function loadPortfolioDashboardAsync() {
-        const projectId = $('#filterProject').val() || '';
-        if (!projectId || !$('#portfolioAsyncContainer').length) return;
-
-        AppApi.loadHtml("{{ route('workspace.dashboard.async') }}", {
-            project_id: projectId
-        }, '#portfolioAsyncContainer', {
-            errorMessage: 'Gagal memuat portofolio dashboard proyek.',
-            onSuccess: function () {
-                portfolioLoaded = true;
-                renderPortfolioCharts();
-            }
-        });
-    }
-
-    function destroySprintCharts() {
-        Object.keys(sprintCharts).forEach(function (k) {
-            if (sprintCharts[k]) {
-                sprintCharts[k].destroy();
-                delete sprintCharts[k];
-            }
-        });
-    }
-
-    function renderSprintCharts() {
-        const el = document.getElementById('sprintAnalyticsChartData');
-        if (!el || typeof Chart === 'undefined') return;
-
-        let payload = {};
-        try {
-            payload = JSON.parse(el.textContent || '{}');
-        } catch (e) {
-            return;
-        }
-
-        destroySprintCharts();
-
-        const effortCtx = document.getElementById('chartSprintEffort');
-        if (effortCtx && payload.effortBreakdown) {
-            sprintCharts.effort = new Chart(effortCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: payload.effortBreakdown.labels || [],
-                    datasets: [{
-                        data: payload.effortBreakdown.values || [],
-                        backgroundColor: ['#10b981', '#f59e0b'],
-                        borderWidth: 2,
-                        borderColor: '#ffffff'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '64%',
-                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14 } } }
+        function destroySprintCharts() {
+            Object.keys(sprintCharts).forEach(function(k) {
+                if (sprintCharts[k]) {
+                    sprintCharts[k].destroy();
+                    delete sprintCharts[k];
                 }
             });
         }
 
-        const workCtx = document.getElementById('chartSprintWorkload');
-        if (workCtx && payload.workloadByAssignee) {
-            sprintCharts.workload = new Chart(workCtx, {
-                type: 'bar',
-                data: {
-                    labels: payload.workloadByAssignee.labels || [],
-                    datasets: [{
-                        label: 'Hours',
-                        data: payload.workloadByAssignee.hours || [],
-                        backgroundColor: 'rgba(14, 165, 233, 0.85)',
-                        borderRadius: 8,
-                        maxBarThickness: 42
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true } }
+        function renderSprintCharts() {
+            const el = document.getElementById('sprintAnalyticsChartData');
+            if (!el || typeof Chart === 'undefined') return;
+
+            let payload = {};
+            try {
+                payload = JSON.parse(el.textContent || '{}');
+            } catch (e) {
+                return;
+            }
+
+            destroySprintCharts();
+
+            const effortCtx = document.getElementById('chartSprintEffort');
+            if (effortCtx && payload.effortBreakdown) {
+                sprintCharts.effort = new Chart(effortCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: payload.effortBreakdown.labels || [],
+                        datasets: [{
+                            data: payload.effortBreakdown.values || [],
+                            backgroundColor: ['#10b981', '#f59e0b'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '64%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    boxWidth: 12,
+                                    padding: 14
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const workCtx = document.getElementById('chartSprintWorkload');
+            if (workCtx && payload.workloadByAssignee) {
+                sprintCharts.workload = new Chart(workCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: payload.workloadByAssignee.labels || [],
+                        datasets: [{
+                            label: 'Hours',
+                            data: payload.workloadByAssignee.hours || [],
+                            backgroundColor: 'rgba(14, 165, 233, 0.85)',
+                            borderRadius: 8,
+                            maxBarThickness: 42
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function loadSprintAnalyticsAsync() {
+            const projectId = $('#filterProject').val() || '';
+            if (!projectId || !$('#sprintAnalyticsAsyncContainer').length) return;
+
+            AppApi.loadHtml("{{ route('workspace.kanban-task.sprint-analytics') }}", {
+                project_id: projectId
+            }, '#sprintAnalyticsAsyncContainer', {
+                errorMessage: 'Gagal memuat sprint analytics proyek.',
+                onSuccess: function() {
+                    sprintLoaded = true;
+                    renderSprintCharts();
                 }
             });
         }
-    }
 
-    function loadSprintAnalyticsAsync() {
-        const projectId = $('#filterProject').val() || '';
-        if (!projectId || !$('#sprintAnalyticsAsyncContainer').length) return;
+        function renderBoardListView() {
+            const $gridCards = $('#boardGridCardsContainer');
+            const $tbody = $('#boardListTableBody');
+            if (!$gridCards.length || !$tbody.length) return;
 
-        AppApi.loadHtml("{{ route('workspace.kanban-task.sprint-analytics') }}", {
-            project_id: projectId
-        }, '#sprintAnalyticsAsyncContainer', {
-            errorMessage: 'Gagal memuat sprint analytics proyek.',
-            onSuccess: function () {
-                sprintLoaded = true;
-                renderSprintCharts();
-            }
-        });
-    }
+            const tasks = getCurrentTasksFromDom();
+            $gridCards.empty();
+            $tbody.empty();
 
-    function renderBoardListView() {
-        const $gridCards = $('#boardGridCardsContainer');
-        const $tbody = $('#boardListTableBody');
-        if (!$gridCards.length || !$tbody.length) return;
-
-        const tasks = getCurrentTasksFromDom();
-        $gridCards.empty();
-        $tbody.empty();
-
-        if (!tasks.length) {
-            $gridCards.html('<div class="col-12 text-center text-muted py-4 fs-7">Belum ada task pada proyek ini.</div>');
-            $tbody.html('<tr><td colspan="9" class="text-center text-muted py-4">Belum ada task pada proyek ini.</td></tr>');
-            return;
-        }
-
-        tasks.forEach(function (t) {
-            const subs = Array.isArray(t.subtasks) ? t.subtasks : [];
-            const doneSubs = subs.filter(s => Boolean(s.done)).length;
-            const pct = subs.length > 0 ? Math.round((doneSubs / subs.length) * 100) : parseInt(t.progress || 0, 10);
-            const checklistLabel = subs.length > 0 ? `Checklist ${doneSubs}/${subs.length} (${pct}%)` : `Progress (${pct}%)`;
-            const subShort = subs.length > 0 ? `${doneSubs}/${subs.length}` : `${pct}%`;
-            const prioClass = t.priority === 'Urgent'
-                ? 'badge-priority-urgent'
-                : (t.priority === 'High' ? 'badge-priority-high' : (t.priority === 'Medium' ? 'badge-priority-medium' : 'badge-priority-low'));
-
-            let durationDays = '1d';
-            if (t.start_date && t.due_date) {
-                const diff = Math.max(1, Math.round((new Date(t.due_date) - new Date(t.start_date)) / 86400000) + 1);
-                durationDays = `${diff}d`;
+            if (!tasks.length) {
+                $gridCards.html('<div class="col-12 text-center text-muted py-4 fs-7">Belum ada task pada proyek ini.</div>');
+                $tbody.html('<tr><td colspan="9" class="text-center text-muted py-4">Belum ada task pada proyek ini.</td></tr>');
+                return;
             }
 
-            const fmtShort = function (iso) {
-                if (!iso) return '-';
-                const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-                const p = iso.split('-');
-                return `${months[parseInt(p[1], 10) - 1]} ${p[2]}`;
-            };
-            const dateRange = `${fmtShort(t.start_date)} - ${fmtShort(t.due_date)}`;
+            tasks.forEach(function(t) {
+                const subs = Array.isArray(t.subtasks) ? t.subtasks : [];
+                const doneSubs = subs.filter(s => Boolean(s.done)).length;
+                const pct = subs.length > 0 ? Math.round((doneSubs / subs.length) * 100) : parseInt(t.progress || 0, 10);
+                const checklistLabel = subs.length > 0 ? `Checklist ${doneSubs}/${subs.length} (${pct}%)` : `Progress (${pct}%)`;
+                const subShort = subs.length > 0 ? `${doneSubs}/${subs.length}` : `${pct}%`;
+                const prioClass = t.priority === 'Urgent' ?
+                    'badge-priority-urgent' :
+                    (t.priority === 'High' ? 'badge-priority-high' : (t.priority === 'Medium' ? 'badge-priority-medium' : 'badge-priority-low'));
 
-            const rawTags = (t.tags || t.task_code || 'Task').split(',').map(s => s.trim()).filter(Boolean);
-            const tagColors = ['bg-primary-subtle text-primary', 'bg-info-subtle text-info', 'bg-danger-subtle text-danger', 'bg-warning-subtle text-warning'];
-            const tagsHtml = rawTags.slice(0, 2).map((tg, idx) =>
-                `<span class="badge ${tagColors[idx % tagColors.length]} fs-8 fw-semibold px-2 py-1 rounded-2">${tg}</span>`
-            ).join('');
+                let durationDays = '1d';
+                if (t.start_date && t.due_date) {
+                    const diff = Math.max(1, Math.round((new Date(t.due_date) - new Date(t.start_date)) / 86400000) + 1);
+                    durationDays = `${diff}d`;
+                }
 
-            const barClass = t.status === 'completed' ? 'bg-success' : (t.status === 'review' ? 'bg-warning' : (t.status === 'in-progress' ? 'bg-primary' : 'bg-danger'));
-            const checklistLeft = subs.length > 0 ? 'Checklist' : 'Progress';
-            const checklistRight = subs.length > 0 ? `${doneSubs}/${subs.length} (${pct}%)` : `${pct}%`;
-            const initials = (t.assignee_name && t.assignee_name !== '-')
-                ? t.assignee_name.split(' ').map(w => w.charAt(0)).join('').slice(0, 2).toUpperCase()
-                : '?';
+                const fmtShort = function(iso) {
+                    if (!iso) return '-';
+                    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+                    const p = iso.split('-');
+                    return `${months[parseInt(p[1], 10) - 1]} ${p[2]}`;
+                };
+                const dateRange = `${fmtShort(t.start_date)} - ${fmtShort(t.due_date)}`;
 
-            // 1. Grid Board Card (responsive min-width 290px matching screenshot)
-            const $col = $('<div>');
-            const $card = $(`
+                const rawTags = (t.tags || t.task_code || 'Task').split(',').map(s => s.trim()).filter(Boolean);
+                const tagColors = ['bg-primary-subtle text-primary', 'bg-info-subtle text-info', 'bg-danger-subtle text-danger', 'bg-warning-subtle text-warning'];
+                const tagsHtml = rawTags.slice(0, 2).map((tg, idx) =>
+                    `<span class="badge ${tagColors[idx % tagColors.length]} fs-8 fw-semibold px-2 py-1 rounded-2">${tg}</span>`
+                ).join('');
+
+                const barClass = t.status === 'completed' ? 'bg-success' : (t.status === 'review' ? 'bg-warning' : (t.status === 'in-progress' ? 'bg-primary' : 'bg-danger'));
+                const checklistLeft = subs.length > 0 ? 'Checklist' : 'Progress';
+                const checklistRight = subs.length > 0 ? `${doneSubs}/${subs.length} (${pct}%)` : `${pct}%`;
+                const initials = (t.assignee_name && t.assignee_name !== '-') ?
+                    t.assignee_name.split(' ').map(w => w.charAt(0)).join('').slice(0, 2).toUpperCase() :
+                    '?';
+
+                // 1. Grid Board Card (responsive min-width 290px matching screenshot)
+                const $col = $('<div>');
+                const $card = $(`
                 <div class="card border rounded-4 bg-white p-3 h-100 timeline-schedule-card" style="cursor: pointer; box-shadow: 0 1px 2px rgba(15,23,42,0.03);">
                     <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
                         <div class="d-flex flex-wrap gap-1">${tagsHtml}</div>
@@ -2025,14 +2099,14 @@ $(document).ready(function () {
                     </div>
                 </div>
             `);
-            $card.on('click', function () {
-                openTaskDetailModal(t);
-            });
-            $col.append($card);
-            $gridCards.append($col);
+                $card.on('click', function() {
+                    openTaskDetailModal(t);
+                });
+                $col.append($card);
+                $gridCards.append($col);
 
-            // 2. Table List Row
-            const $tr = $(`
+                // 2. Table List Row
+                const $tr = $(`
                 <tr>
                     <td class="ps-3"><code>${t.task_code}</code></td>
                     <td>
@@ -2063,63 +2137,63 @@ $(document).ready(function () {
                 </tr>
             `);
 
-            $tr.find('.btn-list-open-detail').on('click', function (e) {
-                e.preventDefault();
-                openTaskDetailModal(t);
+                $tr.find('.btn-list-open-detail').on('click', function(e) {
+                    e.preventDefault();
+                    openTaskDetailModal(t);
+                });
+                $tr.find('.btn-list-open-edit').on('click', function() {
+                    openEditTaskFromData(t);
+                });
+                $tbody.append($tr);
             });
-            $tr.find('.btn-list-open-edit').on('click', function () {
-                openEditTaskFromData(t);
+        }
+
+        function loadTasksAsync() {
+            return AppApi.loadHtml("{{ route('workspace.kanban-task.async') }}", {
+                search: $('#filterSearch').val() || '',
+                project_id: $('#filterProject').val() || '',
+                priority: $('#filterPriority').val() || ''
+            }, '#asyncTableContainer', {
+                button: $('#filterForm button[type="submit"]'),
+                errorMessage: 'Gagal memuat data task.',
+                onSuccess: function() {
+                    if (portfolioLoaded) {
+                        loadPortfolioDashboardAsync();
+                    }
+                    if (sprintLoaded) {
+                        loadSprintAnalyticsAsync();
+                    }
+                    renderCalendarAndGantt();
+                    renderBoardListView();
+                }
             });
-            $tbody.append($tr);
+        }
+
+        $(document).on('submit', '#filterForm', function(e) {
+            e.preventDefault();
+            loadTasksAsync();
         });
-    }
 
-    function loadTasksAsync() {
-        AppApi.loadHtml("{{ route('workspace.kanban-task.async') }}", {
-            search: $('#filterSearch').val() || '',
-            project_id: $('#filterProject').val() || '',
-            priority: $('#filterPriority').val() || ''
-        }, '#asyncTableContainer', {
-            button: $('#filterForm button[type="submit"]'),
-            errorMessage: 'Gagal memuat data task.',
-            onSuccess: function () {
-                if (portfolioLoaded) {
-                    loadPortfolioDashboardAsync();
-                }
-                if (sprintLoaded) {
-                    loadSprintAnalyticsAsync();
-                }
-                renderCalendarAndGantt();
-                renderBoardListView();
-            }
-        });
-    }
-
-    $(document).on('submit', '#filterForm', function (e) {
-        e.preventDefault();
-        loadTasksAsync();
-    });
-
-    $(document).on('click', '#btnResetFilter', function () {
-        $('#filterSearch').val('');
-        @if ($selectedProjectId === '')
+        $(document).on('click', '#btnResetFilter', function() {
+            $('#filterSearch').val('');
+            @if($selectedProjectId === '')
             $('#filterProject').val('');
-        @endif
-        $('#filterPriority').val('');
-        loadTasksAsync();
-    });
-
-    function renderEditSubtaskInputs(subtasks) {
-        const $list = $('#editTaskSubtasksList');
-        $list.empty();
-        (subtasks || []).forEach(function (st) {
-            appendEditSubtaskRow(st.title || '', Boolean(st.done));
+            @endif
+            $('#filterPriority').val('');
+            loadTasksAsync();
         });
-        syncEditSubtasksJson();
-    }
 
-    function appendEditSubtaskRow(title, done) {
-        const $item = $(`
+        function renderEditSubtaskInputs(subtasks) {
+            const $list = $('#editTaskSubtasksList');
+            $list.empty();
+            (subtasks || []).forEach(function(st) {
+                appendEditSubtaskRow(st.title || '', Boolean(st.done));
+            });
+            syncEditSubtasksJson();
+        }
+
+        function appendEditSubtaskRow(title, done) {
+            const $item = $(`
             <div class="input-group input-group-sm edit-subtask-row">
                 <span class="input-group-text bg-white">
                     <input class="form-check-input mt-0 edit-subtask-done" type="checkbox" ${done ? 'checked' : ''}>
@@ -2128,701 +2202,745 @@ $(document).ready(function () {
                 <button type="button" class="btn btn-outline-danger btn-remove-subtask"><i class="fa-solid fa-xmark"></i></button>
             </div>
         `);
-        $item.find('.edit-subtask-title').val(title || '');
-        $item.find('.btn-remove-subtask').on('click', function () {
-            $item.remove();
-            syncEditSubtasksJson();
-        });
-        $('#editTaskSubtasksList').append($item);
-    }
-
-    function syncEditSubtasksJson() {
-        const items = [];
-        $('#editTaskSubtasksList .edit-subtask-row').each(function () {
-            const title = ($(this).find('.edit-subtask-title').val() || '').trim();
-            const done = $(this).find('.edit-subtask-done').is(':checked');
-            if (title) {
-                items.push({ title: title, done: done });
-            }
-        });
-        $('#editTaskSubtasksJson').val(JSON.stringify(items));
-    }
-
-    $(document).on('input change', '#editTaskSubtasksList .edit-subtask-title, #editTaskSubtasksList .edit-subtask-done', function () {
-        syncEditSubtasksJson();
-    });
-
-    $(document).on('change', '.detail-subtask-checkbox', function () {
-        if (!activeDetailTask) return;
-        const idx = $(this).data('index');
-        const done = $(this).is(':checked');
-        AppApi.patch("{{ url('workspace/api-data/kanban-task') }}/" + activeDetailTask.id + "/subtask", {
-            index: idx,
-            done: done ? 1 : 0
-        }, {
-            errorMessage: 'Gagal memperbarui checklist subtask.',
-            onSuccess: function () {
-                if (Array.isArray(activeDetailTask.subtasks) && activeDetailTask.subtasks[idx]) {
-                    activeDetailTask.subtasks[idx].done = done;
-                    openTaskDetailModal(activeDetailTask);
-                }
-                loadTasksAsync();
-            }
-        });
-    });
-
-    $(document).on('click', '.btn-edit-task', function () {
-        $('#editTaskForm').attr('action', "{{ url('workspace/api-data/kanban-task') }}/" + $(this).data('id'));
-        $('#editTaskProjectId').val($(this).data('project-id'));
-        $('#editTaskTitle').val($(this).data('title'));
-        $('#editTaskProgress').val($(this).data('progress'));
-        $('#editTaskStatus').val($(this).data('status'));
-        $('#editTaskPriority').val($(this).data('priority'));
-        const assigneeVal = String($(this).data('assignee-id') || '');
-        $('.edit-task-assignee-radio').each(function () {
-            $(this).prop('checked', $(this).val() === assigneeVal);
-        });
-        $('#editTaskEstimate').val($(this).data('estimate') || 0);
-        $('#editTaskStartDate').val($(this).data('start-date') || '');
-        $('#editTaskDueDate').val($(this).data('due-date') || '');
-        $('#editTaskTags').val($(this).data('tags') || $(this).data('task-code') || '');
-        $('#editTaskDescription').val($(this).data('description') || '');
-        renderEditSubtaskInputs($(this).data('subtasks') || []);
-    });
-
-    $(document).on('click', '#btnAddEditSubtask', function () {
-        appendEditSubtaskRow('', false);
-    });
-
-    $(document).on('change', '.select-task-status', function () {
-        const taskId = $(this).data('id');
-        const newStatus = $(this).val();
-        AppApi.patch("{{ url('workspace/api-data/kanban-task') }}/" + taskId + "/status", {
-            status: newStatus
-        }, {
-            errorMessage: 'Gagal mengubah status task.',
-            onSuccess: function () {
-                loadTasksAsync();
-            }
-        });
-    });
-
-    AppApi.bindKanbanDragDrop({
-        statusUrlPrefix: "{{ url('workspace/api-data/kanban-task') }}",
-        errorMessage: 'Gagal memindahkan task.',
-        onReload: function () { loadTasksAsync(); }
-    });
-
-    AppApi.bindCrud({
-        addForm: '#addTaskModal form',
-        editForm: '#editTaskForm',
-        onReload: function () { loadTasksAsync(); }
-    });
-
-    $(document).on('click', '#calPrevMonth', function () {
-        calendarMonthDate = new Date(calendarMonthDate.getFullYear(), calendarMonthDate.getMonth() - 1, 1);
-        renderCalendarAndGantt();
-    });
-
-    $(document).on('click', '#calNextMonth', function () {
-        calendarMonthDate = new Date(calendarMonthDate.getFullYear(), calendarMonthDate.getMonth() + 1, 1);
-        renderCalendarAndGantt();
-    });
-
-    $(document).on('click', '#calTodayBtn', function () {
-        const now = new Date();
-        calendarMonthDate = new Date(now.getFullYear(), now.getMonth(), 1);
-        renderCalendarAndGantt();
-    });
-
-    $(document).on('change', '#detailTaskStatusSelect', function () {
-        if (!activeDetailTask) return;
-        const newStatus = $(this).val();
-        AppApi.patch("{{ url('workspace/api-data/kanban-task') }}/" + activeDetailTask.id + "/status", {
-            status: newStatus
-        }, {
-            errorMessage: 'Gagal mengubah status task.',
-            onSuccess: function () {
-                activeDetailTask.status = newStatus;
-                loadTasksAsync();
-            }
-        });
-    });
-
-    $(document).on('click', '#btnSaveDetailSchedule', function () {
-        if (!activeDetailTask) return;
-        const newDue = $('#detailTaskDueDateInput').val() || '';
-        AppApi.put("{{ url('workspace/api-data/kanban-task') }}/" + activeDetailTask.id, {
-            project_id: activeDetailTask.project_id,
-            title: activeDetailTask.title,
-            description: activeDetailTask.description,
-            status: $('#detailTaskStatusSelect').val() || activeDetailTask.status,
-            priority: activeDetailTask.priority,
-            progress: activeDetailTask.progress,
-            assignee_id: activeDetailTask.assignee_id || '',
-            estimate_hours: activeDetailTask.estimate_hours || 0,
-            due_date: newDue
-        }, {
-            button: this,
-            loadingText: 'Menyimpan...',
-            errorMessage: 'Gagal memperbarui jadwal task.',
-            onSuccess: function () {
-                $('#detailTaskDueDateText').text(newDue || '-');
-                loadTasksAsync();
-            }
-        });
-    });
-
-    $(document).on('click', '#btnDetailOpenEditModal', function () {
-        if (!activeDetailTask) return;
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('taskDetailModal')).hide();
-        openEditTaskFromData(activeDetailTask);
-    });
-
-    $(document).on('click', '#calModalQuickAddBtn', function () {
-        const dateStr = $(this).data('date') || '';
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('calendarScheduleModal')).hide();
-        $('#addTaskModal input[name="due_date"]').val(dateStr);
-        bootstrap.Modal.getOrCreateInstance(document.getElementById('addTaskModal')).show();
-    });
-
-    $(document).on('click', '#btnSubGridBoard', function () {
-        $(this).addClass('active');
-        $('#btnSubTableList').removeClass('active');
-        $('#subviewGridBoard').addClass('active');
-        $('#subviewTableList').removeClass('active');
-    });
-
-    $(document).on('click', '#btnSubTableList', function () {
-        $(this).addClass('active');
-        $('#btnSubGridBoard').removeClass('active');
-        $('#subviewTableList').addClass('active');
-        $('#subviewGridBoard').removeClass('active');
-    });
-
-    $(document).on('click', '#btnModeCalendar', function () {
-        $(this).addClass('active');
-        $('#btnModeGantt').removeClass('active');
-        $('#calGridWrapper').removeClass('d-none');
-        $('#ganttTimelineWrapper').addClass('d-none');
-    });
-
-    $(document).on('click', '#btnModeGantt', function () {
-        $(this).addClass('active');
-        $('#btnModeCalendar').removeClass('active');
-        $('#ganttTimelineWrapper').removeClass('d-none');
-        $('#calGridWrapper').addClass('d-none');
-    });
-
-    const activeTabStorageKey = 'sdn_kanban_active_tab_' + @json($selectedProjectId ?: 'all');
-
-    $(document).on('click', '.view-tab-btn', function () {
-        const target = $(this).data('target');
-        try {
-            if (target) {
-                localStorage.setItem(activeTabStorageKey, target);
-            }
-        } catch (e) {}
-
-        $('.view-tab-btn')
-            .removeClass('active text-primary border-bottom border-2 border-primary')
-            .addClass('text-secondary border-0');
-        $(this)
-            .addClass('active text-primary border-bottom border-2 border-primary')
-            .removeClass('text-secondary border-0');
-
-        $('.view-content').removeClass('active');
-        $(target).addClass('active');
-
-        if (target === '#viewPortfolio') {
-            loadPortfolioDashboardAsync();
-        } else if (target === '#viewSprintAnalytics') {
-            loadSprintAnalyticsAsync();
-        } else if (target === '#viewTimeline') {
-            renderCalendarAndGantt();
-        } else if (target === '#viewList') {
-            renderBoardListView();
-        } else if (target === '#viewDocumentation') {
-            loadAllDocCategoriesAsync();
-        } else if (target === '#viewTeams') {
-            loadKanbanTeamsAsync();
-        } else if (target === '#viewWhiteboard') {
-            initTaskWhiteboardCanvas();
-            loadProjectBoardsAsync();
-        }
-    });
-
-    const projectBoardsAsyncUrl = "{{ route('workspace.kanban-task.boards.async') }}";
-    function loadProjectBoardsAsync(pageUrl) {
-        if (!$('#asyncProjectBoardsContainer').length) return;
-        AppApi.loadHtml(
-            pageUrl || projectBoardsAsyncUrl,
-            pageUrl ? {} : {
-                project_id: "{{ $selectedProject?->id ?? '' }}",
-                search: $('#projBoardSearchInput').val() || '',
-                per_page: 10
-            },
-            '#asyncProjectBoardsContainer'
-        );
-    }
-
-    $('#projBoardFilterForm').on('submit', function (e) {
-        e.preventDefault();
-        loadProjectBoardsAsync();
-    });
-
-    $(document).on('click', '#asyncProjectBoardsContainer .pagination a', function (e) {
-        e.preventDefault();
-        const href = $(this).attr('href');
-        if (href) loadProjectBoardsAsync(href);
-    });
-
-    let activeBoardId = null;
-    let activeBoardName = @json(($selectedProject?->title ?? 'Project') . ' — Whiteboard');
-    let activeBoardPattern = 'bg-grid-dots';
-
-    function setCanvasPattern(pattern) {
-        activeBoardPattern = pattern || 'bg-grid-dots';
-        $('#projBoardCanvasWrapper').removeClass('bg-grid-dots bg-darkboard').addClass(activeBoardPattern);
-        $('#viewWhiteboard .btn-board-quick-theme').removeClass('active');
-        $('#viewWhiteboard .btn-board-quick-theme[data-pattern="' + activeBoardPattern + '"]').addClass('active');
-    }
-
-    function loadBoardIntoCanvas(board) {
-        initTaskWhiteboardCanvas();
-        activeBoardId = board.id || null;
-        activeBoardName = board.name || @json(($selectedProject?->title ?? 'Project') . ' — Whiteboard');
-        $('#activeBoardTitle').text(activeBoardName);
-        $('#activeBoardCodeBadge').html('<i class="fa-solid fa-diagram-project"></i> ' + (board.code || 'Project Board'));
-        setCanvasPattern(board.bg_pattern || 'bg-grid-dots');
-
-        const canvas = document.getElementById('projTaskWhiteboardCanvas');
-        if (canvas) {
-            const ctx = canvas.getContext('2d');
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            const imgData = board.drawings?.image_data || null;
-            if (imgData) {
-                const img = new Image();
-                img.onload = function () {
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                };
-                img.src = imgData;
-            }
-        }
-    }
-
-    $(document).on('click', '.btn-open-project-board', function () {
-        const btn = $(this);
-        let drawings = btn.data('drawings');
-        if (typeof drawings === 'string') {
-            try { drawings = JSON.parse(drawings); } catch (e) { drawings = {}; }
-        }
-        loadBoardIntoCanvas({
-            id: btn.data('id'),
-            code: btn.data('code'),
-            name: btn.data('name'),
-            bg_pattern: btn.data('bg-pattern'),
-            drawings: drawings || {}
-        });
-        document.getElementById('projWhiteboardContainer')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-
-    $('#btnNewTaskWhiteboard').on('click', function () {
-        loadBoardIntoCanvas({
-            id: null,
-            code: 'New Board',
-            name: @json(($selectedProject?->title ?? 'Project') . ' — Whiteboard'),
-            bg_pattern: 'bg-grid-dots',
-            drawings: {}
-        });
-        if (window.showAppToast) window.showAppToast('Kanvas baru siap digambar. Klik Simpan untuk menyimpan board.', 'info');
-    });
-
-    $('#btnSaveTaskWhiteboard').on('click', function () {
-        initTaskWhiteboardCanvas();
-        const canvas = document.getElementById('projTaskWhiteboardCanvas');
-        const imageData = canvas ? canvas.toDataURL('image/png') : '';
-
-        if (!activeBoardId) {
-            $('#formNewProjectBoard [name="bg_pattern"]').val(activeBoardPattern);
-            bootstrap.Modal.getOrCreateInstance(document.getElementById('modalNewProjectBoard')).show();
-            return;
+            $item.find('.edit-subtask-title').val(title || '');
+            $item.find('.btn-remove-subtask').on('click', function() {
+                $item.remove();
+                syncEditSubtasksJson();
+            });
+            $('#editTaskSubtasksList').append($item);
         }
 
-        const $btn = $(this);
-        const origHtml = $btn.html();
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
-
-        $.ajax({
-            url: "{{ url('workspace/api-data/board') }}/" + activeBoardId,
-            method: 'POST',
-            data: {
-                _method: 'PUT',
-                name: activeBoardName,
-                bg_pattern: activeBoardPattern,
-                drawings_json: { image_data: imageData }
-            },
-            headers: {
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            },
-            success: function (res) {
-                loadProjectBoardsAsync();
-                if (window.showAppToast) window.showAppToast(res.message || 'Whiteboard berhasil disimpan.', 'success');
-            },
-            error: function (xhr) {
-                const msg = xhr.responseJSON?.message || 'Gagal menyimpan whiteboard.';
-                if (window.showAppToast) window.showAppToast(msg, 'error');
-            },
-            complete: function () {
-                $btn.prop('disabled', false).html(origHtml);
-            }
-        });
-    });
-
-    $('#formNewProjectBoard').on('submit', function (e) {
-        e.preventDefault();
-        initTaskWhiteboardCanvas();
-        const formEl = this;
-        const canvas = document.getElementById('projTaskWhiteboardCanvas');
-        const $btn = $(formEl).find('button[type="submit"]').first();
-        const origHtml = $btn.html();
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
-
-        $.ajax({
-            url: $(formEl).attr('action'),
-            method: 'POST',
-            data: {
-                project_id: $(formEl).find('[name="project_id"]').val(),
-                name: $(formEl).find('[name="name"]').val(),
-                bg_pattern: $(formEl).find('[name="bg_pattern"]').val(),
-                description: $(formEl).find('[name="description"]').val(),
-                drawings_json: canvas ? { image_data: canvas.toDataURL('image/png') } : {}
-            },
-            headers: {
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            },
-            success: function (res) {
-                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalNewProjectBoard')).hide();
-                formEl.reset();
-                if (res.data) {
-                    loadBoardIntoCanvas({
-                        id: res.data.id,
-                        code: res.data.code,
-                        name: res.data.name,
-                        bg_pattern: res.data.bg_pattern,
-                        drawings: res.data.drawings_json || {}
+        function syncEditSubtasksJson() {
+            const items = [];
+            $('#editTaskSubtasksList .edit-subtask-row').each(function() {
+                const title = ($(this).find('.edit-subtask-title').val() || '').trim();
+                const done = $(this).find('.edit-subtask-done').is(':checked');
+                if (title) {
+                    items.push({
+                        title: title,
+                        done: done
                     });
                 }
-                loadProjectBoardsAsync();
-                if (window.showAppToast) window.showAppToast(res.message || 'Board proyek berhasil dibuat.', 'success');
-            },
-            error: function (xhr) {
-                const msg = xhr.responseJSON?.message || 'Gagal membuat board proyek.';
-                if (window.showAppToast) window.showAppToast(msg, 'error');
-            },
-            complete: function () {
-                $btn.prop('disabled', false).html(origHtml);
-            }
-        });
-    });
-
-    AppApi.bindCrud({
-        deleteForm: '.form-delete-project-board-async',
-        onReload: function () { loadProjectBoardsAsync(); }
-    });
-
-    let wbInitialized = false;
-    function initTaskWhiteboardCanvas() {
-        const canvas = document.getElementById('projTaskWhiteboardCanvas');
-        if (!canvas) return;
-        if (!wbInitialized) {
-            canvas.width = canvas.offsetWidth || 960;
-            canvas.height = 460;
-            wbInitialized = true;
-
-            const ctx = canvas.getContext('2d');
-            let drawing = false;
-            let tool = 'pen';
-            let color = '#4f46e5';
-
-            const getPos = (e) => {
-                const rect = canvas.getBoundingClientRect();
-                return { x: (e.clientX - rect.left) * (canvas.width / rect.width), y: (e.clientY - rect.top) * (canvas.height / rect.height) };
-            };
-
-            canvas.addEventListener('mousedown', (e) => {
-                drawing = true;
-                const p = getPos(e);
-                ctx.beginPath();
-                ctx.moveTo(p.x, p.y);
             });
-            canvas.addEventListener('mousemove', (e) => {
-                if (!drawing) return;
-                const p = getPos(e);
-                ctx.lineWidth = tool === 'eraser' ? 18 : 3;
-                ctx.lineCap = 'round';
-                ctx.globalCompositeOperation = tool === 'eraser' ? 'destination-out' : 'source-over';
-                ctx.strokeStyle = color;
-                ctx.lineTo(p.x, p.y);
-                ctx.stroke();
-            });
-            window.addEventListener('mouseup', () => { drawing = false; });
-
-            $('#viewWhiteboard').on('click', '.board-tool-btn[data-tool]', function () {
-                $('#viewWhiteboard .board-tool-btn[data-tool]').removeClass('active');
-                $(this).addClass('active');
-                tool = $(this).data('tool');
-            });
-
-            $('#viewWhiteboard').on('click', '.color-swatch-btn', function () {
-                $('#viewWhiteboard .color-swatch-btn').removeClass('active');
-                $(this).addClass('active');
-                color = $(this).data('color');
-                tool = 'pen';
-            });
-
-            $('#btnClearTaskWhiteboard').on('click', function () {
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-            });
-
-            $('#viewWhiteboard').on('click', '.btn-board-quick-theme', function () {
-                setCanvasPattern($(this).data('pattern'));
-            });
-        }
-    }
-
-    const docsAsyncUrl = "{{ route('workspace.kanban-task.documents.async') }}";
-
-    function loadAllDocCategoriesAsync() {
-        const cats = ['brd', 'fsd', 'prd', 'erd', 'blueprint', 'assets', 'other'];
-        let idx = 0;
-
-        function next() {
-            if (idx >= cats.length) return;
-            const cat = cats[idx++];
-            const req = loadDocCategoryAsync(cat);
-            if (req && typeof req.always === 'function') {
-                req.always(next);
-            } else {
-                next();
-            }
+            $('#editTaskSubtasksJson').val(JSON.stringify(items));
         }
 
-        next();
-    }
-
-    function loadDocCategoryAsync(docType, pageUrl) {
-        const container = '#docCategoryContainer_' + docType;
-        if (!$(container).length) return null;
-
-        return AppApi.loadHtml(
-            pageUrl || docsAsyncUrl,
-            pageUrl ? {} : {
-                project_id: $('#filterProject').val() || '',
-                doc_type: docType,
-                search: $('#docSearch_' + docType).val() || '',
-                per_page: $('#docPerPage_' + docType).val() || 5
-            },
-            container
-        );
-    }
-
-    $(document).on('click', '.gh-subtab-btn', function () {
-        const sub = $(this).data('subtab');
-        $('.gh-subtab-btn').removeClass('active');
-        $(this).addClass('active');
-        $('.gh-subtab-content').addClass('d-none');
-        if (sub === 'commits') $('#ghContentCommits').removeClass('d-none');
-        if (sub === 'pushes') $('#ghContentPushes').removeClass('d-none');
-        if (sub === 'compare') $('#ghContentCompare').removeClass('d-none');
-        if (sub === 'stats') $('#ghContentStats').removeClass('d-none');
-    });
-
-    $(document).on('click', '#btnRefreshGithub', function () {
-        if (window.showAppToast) window.showAppToast('success', 'Data GitHub Stream berhasil disinkronkan.');
-    });
-
-    function initTaskDocumentationRepo() {
-        if (!$('#docCategoryBoxesWrapper').length) return;
-
-        $(document).on('submit', '.doc-cat-filter-form', function (e) {
-            e.preventDefault();
-            const docType = $(this).data('doc-type');
-            if (docType) {
-                loadDocCategoryAsync(docType);
-            }
+        $(document).on('input change', '#editTaskSubtasksList .edit-subtask-title, #editTaskSubtasksList .edit-subtask-done', function() {
+            syncEditSubtasksJson();
         });
 
-        $(document).on('click', '.btn-reset-doc-cat', function () {
-            const docType = $(this).data('doc-type');
-            if (!docType) return;
-            $('#docSearch_' + docType).val('');
-            $('#docPerPage_' + docType).val('5');
-            loadDocCategoryAsync(docType);
-        });
-
-        $(document).on('click', '.doc-category-async-container .pagination a', function (e) {
-            e.preventDefault();
-            const href = $(this).attr('href');
-            const docType = $(this).closest('.doc-category-async-container').data('doc-type');
-            if (href && docType) {
-                loadDocCategoryAsync(docType, href);
-            }
-        });
-
-        const dropzone = document.getElementById('quickTaskDocDropzone');
-        if (dropzone) {
-            dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('border-primary', 'bg-primary-subtle'); });
-            dropzone.addEventListener('dragleave', () => { dropzone.classList.remove('border-primary', 'bg-primary-subtle'); });
-            dropzone.addEventListener('drop', (e) => {
-                e.preventDefault();
-                dropzone.classList.remove('border-primary', 'bg-primary-subtle');
-                const file = e.dataTransfer?.files?.[0];
-                if (file) {
-                    const dt = new DataTransfer();
-                    dt.items.add(file);
-                    document.getElementById('uploadTaskDocFileInput').files = dt.files;
-                    $('#uploadTaskDocTitle').val(file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' '));
-                    bootstrap.Modal.getOrCreateInstance(document.getElementById('uploadTaskDocModal')).show();
+        $(document).on('change', '.detail-subtask-checkbox', function() {
+            if (!activeDetailTask) return;
+            const idx = $(this).data('index');
+            const done = $(this).is(':checked');
+            AppApi.patch("{{ url('workspace/api-data/kanban-task') }}/" + activeDetailTask.id + "/subtask", {
+                index: idx,
+                done: done ? 1 : 0
+            }, {
+                errorMessage: 'Gagal memperbarui checklist subtask.',
+                onSuccess: function() {
+                    if (Array.isArray(activeDetailTask.subtasks) && activeDetailTask.subtasks[idx]) {
+                        activeDetailTask.subtasks[idx].done = done;
+                        openTaskDetailModal(activeDetailTask);
+                    }
+                    loadTasksAsync();
                 }
             });
+        });
+
+        $(document).on('click', '.btn-edit-task', function() {
+            $('#editTaskForm').attr('action', "{{ url('workspace/api-data/kanban-task') }}/" + $(this).data('id'));
+            $('#editTaskProjectId').val($(this).data('project-id'));
+            $('#editTaskTitle').val($(this).data('title'));
+            $('#editTaskProgress').val($(this).data('progress'));
+            $('#editTaskStatus').val($(this).data('status'));
+            $('#editTaskPriority').val($(this).data('priority'));
+            const assigneeVal = String($(this).data('assignee-id') || '');
+            $('.edit-task-assignee-radio').each(function() {
+                $(this).prop('checked', $(this).val() === assigneeVal);
+            });
+            $('#editTaskEstimate').val($(this).data('estimate') || 0);
+            $('#editTaskStartDate').val($(this).data('start-date') || '');
+            $('#editTaskDueDate').val($(this).data('due-date') || '');
+            $('#editTaskTags').val($(this).data('tags') || $(this).data('task-code') || '');
+            $('#editTaskDescription').val($(this).data('description') || '');
+            renderEditSubtaskInputs($(this).data('subtasks') || []);
+        });
+
+        $(document).on('click', '#btnAddEditSubtask', function() {
+            appendEditSubtaskRow('', false);
+        });
+
+        $(document).on('change', '.select-task-status', function() {
+            const taskId = $(this).data('id');
+            const newStatus = $(this).val();
+            AppApi.patch("{{ url('workspace/api-data/kanban-task') }}/" + taskId + "/status", {
+                status: newStatus
+            }, {
+                errorMessage: 'Gagal mengubah status task.',
+                onSuccess: function() {
+                    loadTasksAsync();
+                }
+            });
+        });
+
+        AppApi.bindKanbanDragDrop({
+            statusUrlPrefix: "{{ url('workspace/api-data/kanban-task') }}",
+            errorMessage: 'Gagal memindahkan task.',
+            onReload: function() {
+                loadTasksAsync();
+            }
+        });
+
+        AppApi.bindCrud({
+            addForm: '#addTaskModal form',
+            editForm: '#editTaskForm',
+            onReload: function() {
+                loadTasksAsync();
+            }
+        });
+
+        $(document).on('click', '#calPrevMonth', function() {
+            calendarMonthDate = new Date(calendarMonthDate.getFullYear(), calendarMonthDate.getMonth() - 1, 1);
+            renderCalendarAndGantt();
+        });
+
+        $(document).on('click', '#calNextMonth', function() {
+            calendarMonthDate = new Date(calendarMonthDate.getFullYear(), calendarMonthDate.getMonth() + 1, 1);
+            renderCalendarAndGantt();
+        });
+
+        $(document).on('click', '#calTodayBtn', function() {
+            const now = new Date();
+            calendarMonthDate = new Date(now.getFullYear(), now.getMonth(), 1);
+            renderCalendarAndGantt();
+        });
+
+        $(document).on('change', '#detailTaskStatusSelect', function() {
+            if (!activeDetailTask) return;
+            const newStatus = $(this).val();
+            AppApi.patch("{{ url('workspace/api-data/kanban-task') }}/" + activeDetailTask.id + "/status", {
+                status: newStatus
+            }, {
+                errorMessage: 'Gagal mengubah status task.',
+                onSuccess: function() {
+                    activeDetailTask.status = newStatus;
+                    loadTasksAsync();
+                }
+            });
+        });
+
+        $(document).on('click', '#btnSaveDetailSchedule', function() {
+            if (!activeDetailTask) return;
+            const newDue = $('#detailTaskDueDateInput').val() || '';
+            AppApi.put("{{ url('workspace/api-data/kanban-task') }}/" + activeDetailTask.id, {
+                project_id: activeDetailTask.project_id,
+                title: activeDetailTask.title,
+                description: activeDetailTask.description,
+                status: $('#detailTaskStatusSelect').val() || activeDetailTask.status,
+                priority: activeDetailTask.priority,
+                progress: activeDetailTask.progress,
+                assignee_id: activeDetailTask.assignee_id || '',
+                estimate_hours: activeDetailTask.estimate_hours || 0,
+                due_date: newDue
+            }, {
+                button: this,
+                loadingText: 'Menyimpan...',
+                errorMessage: 'Gagal memperbarui jadwal task.',
+                onSuccess: function() {
+                    $('#detailTaskDueDateText').text(newDue || '-');
+                    loadTasksAsync();
+                }
+            });
+        });
+
+        $(document).on('click', '#btnDetailOpenEditModal', function() {
+            if (!activeDetailTask) return;
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('taskDetailModal')).hide();
+            openEditTaskFromData(activeDetailTask);
+        });
+
+        $(document).on('click', '#calModalQuickAddBtn', function() {
+            const dateStr = $(this).data('date') || '';
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('calendarScheduleModal')).hide();
+            $('#addTaskModal input[name="due_date"]').val(dateStr);
+            bootstrap.Modal.getOrCreateInstance(document.getElementById('addTaskModal')).show();
+        });
+
+        $(document).on('click', '#btnSubGridBoard', function() {
+            $(this).addClass('active');
+            $('#btnSubTableList').removeClass('active');
+            $('#subviewGridBoard').addClass('active');
+            $('#subviewTableList').removeClass('active');
+        });
+
+        $(document).on('click', '#btnSubTableList', function() {
+            $(this).addClass('active');
+            $('#btnSubGridBoard').removeClass('active');
+            $('#subviewTableList').addClass('active');
+            $('#subviewGridBoard').removeClass('active');
+        });
+
+        $(document).on('click', '#btnModeCalendar', function() {
+            $(this).addClass('active');
+            $('#btnModeGantt').removeClass('active');
+            $('#calGridWrapper').removeClass('d-none');
+            $('#ganttTimelineWrapper').addClass('d-none');
+        });
+
+        $(document).on('click', '#btnModeGantt', function() {
+            $(this).addClass('active');
+            $('#btnModeCalendar').removeClass('active');
+            $('#ganttTimelineWrapper').removeClass('d-none');
+            $('#calGridWrapper').addClass('d-none');
+        });
+
+        const activeTabStorageKey = 'sdn_kanban_active_tab_' + @json($selectedProjectId ? : 'all');
+
+        $(document).on('click', '.view-tab-btn', function() {
+            const target = $(this).data('target');
+            try {
+                if (target) {
+                    localStorage.setItem(activeTabStorageKey, target);
+                }
+            } catch (e) {}
+
+            $('.view-tab-btn')
+                .removeClass('active text-primary border-bottom border-2 border-primary')
+                .addClass('text-secondary border-0');
+            $(this)
+                .addClass('active text-primary border-bottom border-2 border-primary')
+                .removeClass('text-secondary border-0');
+
+            $('.view-content').removeClass('active');
+            $(target).addClass('active');
+
+            if (target === '#viewPortfolio') {
+                loadPortfolioDashboardAsync();
+            } else if (target === '#viewSprintAnalytics') {
+                loadSprintAnalyticsAsync();
+            } else if (target === '#viewTimeline') {
+                renderCalendarAndGantt();
+            } else if (target === '#viewList') {
+                renderBoardListView();
+            } else if (target === '#viewDocumentation') {
+                loadAllDocCategoriesAsync();
+            } else if (target === '#viewTeams') {
+                loadKanbanTeamsAsync();
+            } else if (target === '#viewWhiteboard') {
+                initTaskWhiteboardCanvas();
+                loadProjectBoardsAsync();
+            }
+        });
+
+        const projectBoardsAsyncUrl = "{{ route('workspace.kanban-task.boards.async') }}";
+
+        function loadProjectBoardsAsync(pageUrl) {
+            if (!$('#asyncProjectBoardsContainer').length) return;
+            AppApi.loadHtml(
+                pageUrl || projectBoardsAsyncUrl,
+                pageUrl ? {} : {
+                    project_id: "{{ $selectedProject?->id ?? '' }}",
+                    search: $('#projBoardSearchInput').val() || '',
+                    per_page: 10
+                },
+                '#asyncProjectBoardsContainer'
+            );
         }
 
-        $('#formUploadTaskDoc').on('submit', function (e) {
+        $('#projBoardFilterForm').on('submit', function(e) {
             e.preventDefault();
-            const formEl = this;
-            const uploadedCat = $('#uploadTaskDocCategory').val() || 'brd';
-            const formData = new FormData(formEl);
-            const submitBtn = $(formEl).find('button[type="submit"]');
-            const origHtml = submitBtn.html();
-            submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Mengunggah...');
+            loadProjectBoardsAsync();
+        });
+
+        $(document).on('click', '#asyncProjectBoardsContainer .pagination a', function(e) {
+            e.preventDefault();
+            const href = $(this).attr('href');
+            if (href) loadProjectBoardsAsync(href);
+        });
+
+        let activeBoardId = null;
+        let activeBoardName = @json((optional($selectedProject)->title ?? 'Project') . ' — Whiteboard');
+        let activeBoardPattern = 'bg-grid-dots';
+
+        function setCanvasPattern(pattern) {
+            activeBoardPattern = pattern || 'bg-grid-dots';
+            $('#projBoardCanvasWrapper').removeClass('bg-grid-dots bg-darkboard').addClass(activeBoardPattern);
+            $('#viewWhiteboard .btn-board-quick-theme').removeClass('active');
+            $('#viewWhiteboard .btn-board-quick-theme[data-pattern="' + activeBoardPattern + '"]').addClass('active');
+        }
+
+        function loadBoardIntoCanvas(board) {
+            initTaskWhiteboardCanvas();
+            activeBoardId = board.id || null;
+            activeBoardName = board.name || @json((optional($selectedProject)->title ?? 'Project') . ' — Whiteboard');
+            $('#activeBoardTitle').text(activeBoardName);
+            $('#activeBoardCodeBadge').html('<i class="fa-solid fa-diagram-project"></i> ' + (board.code || 'Project Board'));
+            setCanvasPattern(board.bg_pattern || 'bg-grid-dots');
+
+            const canvas = document.getElementById('projTaskWhiteboardCanvas');
+            if (canvas) {
+                const ctx = canvas.getContext('2d');
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const imgData = board.drawings?.image_data || null;
+                if (imgData) {
+                    const img = new Image();
+                    img.onload = function() {
+                        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    };
+                    img.src = imgData;
+                }
+            }
+        }
+
+        $(document).on('click', '.btn-open-project-board', function() {
+            const btn = $(this);
+            let drawings = btn.data('drawings');
+            if (typeof drawings === 'string') {
+                try {
+                    drawings = JSON.parse(drawings);
+                } catch (e) {
+                    drawings = {};
+                }
+            }
+            loadBoardIntoCanvas({
+                id: btn.data('id'),
+                code: btn.data('code'),
+                name: btn.data('name'),
+                bg_pattern: btn.data('bg-pattern'),
+                drawings: drawings || {}
+            });
+            document.getElementById('projWhiteboardContainer')?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        });
+
+        $('#btnNewTaskWhiteboard').on('click', function() {
+            loadBoardIntoCanvas({
+                id: null,
+                code: 'New Board',
+                name: @json((optional($selectedProject)->title ?? 'Project') . ' — Whiteboard'),
+                bg_pattern: 'bg-grid-dots',
+                drawings: {}
+            });
+            if (window.showAppToast) window.showAppToast('Kanvas baru siap digambar. Klik Simpan untuk menyimpan board.', 'info');
+        });
+
+        $('#btnSaveTaskWhiteboard').on('click', function() {
+            initTaskWhiteboardCanvas();
+            const canvas = document.getElementById('projTaskWhiteboardCanvas');
+            const imageData = canvas ? canvas.toDataURL('image/png') : '';
+
+            if (!activeBoardId) {
+                $('#formNewProjectBoard [name="bg_pattern"]').val(activeBoardPattern);
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('modalNewProjectBoard')).show();
+                return;
+            }
+
+            const $btn = $(this);
+            const origHtml = $btn.html();
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
 
             $.ajax({
-                url: $(formEl).attr('action'),
+                url: "{{ url('workspace/api-data/board') }}/" + activeBoardId,
                 method: 'POST',
-                data: formData,
-                processData: false,
-                contentType: false,
+                data: {
+                    _method: 'PUT',
+                    name: activeBoardName,
+                    bg_pattern: activeBoardPattern,
+                    drawings_json: {
+                        image_data: imageData
+                    }
+                },
                 headers: {
                     'Accept': 'application/json',
                     'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
                 },
-                success: function (res) {
-                    bootstrap.Modal.getOrCreateInstance(document.getElementById('uploadTaskDocModal')).hide();
-                    formEl.reset();
-                    loadDocCategoryAsync(uploadedCat);
-                    if (window.showAppToast) window.showAppToast('success', res.message || 'Dokumen berhasil diunggah ke database.');
+                success: function(res) {
+                    loadProjectBoardsAsync();
+                    if (window.showAppToast) window.showAppToast(res.message || 'Whiteboard berhasil disimpan.', 'success');
                 },
-                error: function (xhr) {
-                    const msg = xhr.responseJSON?.message || 'Gagal mengunggah dokumen.';
-                    if (window.showAppToast) window.showAppToast('danger', msg);
+                error: function(xhr) {
+                    const msg = xhr.responseJSON?.message || 'Gagal menyimpan whiteboard.';
+                    if (window.showAppToast) window.showAppToast(msg, 'error');
                 },
-                complete: function () {
-                    submitBtn.prop('disabled', false).html(origHtml);
+                complete: function() {
+                    $btn.prop('disabled', false).html(origHtml);
                 }
             });
         });
 
-        $(document).on('click', '.btn-preview-doc', function () {
-            const btn = $(this);
-            $('#previewDocTitle').text(btn.data('title'));
-            $('#previewDocSubtitle').text(btn.data('code') + ' • ' + btn.data('uploader'));
-            $('#previewDocFilename').text(btn.data('filename'));
-            $('#previewDocSize').text(btn.data('size'));
-            $('#previewDocCategory').text(btn.data('category'));
-            $('#previewDocVersion').text(btn.data('version'));
-            $('#previewDocDesc').text(btn.data('notes') || 'Tidak ada catatan tambahan.');
-            bootstrap.Modal.getOrCreateInstance(document.getElementById('previewDocFileModal')).show();
-        });
-
-        $(document).on('submit', '.form-delete-doc-async', function (e) {
+        $('#formNewProjectBoard').on('submit', function(e) {
             e.preventDefault();
-            const form = $(this);
-            const docType = form.data('doc-type');
-            const msg = form.data('confirm') || 'Hapus dokumen ini?';
-            if (!confirm(msg)) return;
+            initTaskWhiteboardCanvas();
+            const formEl = this;
+            const canvas = document.getElementById('projTaskWhiteboardCanvas');
+            const $btn = $(formEl).find('button[type="submit"]').first();
+            const origHtml = $btn.html();
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
 
-            AppApi.delete(form.attr('action'), {}, {
-                onSuccess: function (res) {
-                    if (docType) loadDocCategoryAsync(docType);
-                    if (window.showAppToast) window.showAppToast('success', res.message || 'Dokumen berhasil dihapus.');
+            $.ajax({
+                url: $(formEl).attr('action'),
+                method: 'POST',
+                data: {
+                    project_id: $(formEl).find('[name="project_id"]').val(),
+                    name: $(formEl).find('[name="name"]').val(),
+                    bg_pattern: $(formEl).find('[name="bg_pattern"]').val(),
+                    description: $(formEl).find('[name="description"]').val(),
+                    drawings_json: canvas ? {
+                        image_data: canvas.toDataURL('image/png')
+                    } : {}
+                },
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function(res) {
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('modalNewProjectBoard')).hide();
+                    formEl.reset();
+                    if (res.data) {
+                        loadBoardIntoCanvas({
+                            id: res.data.id,
+                            code: res.data.code,
+                            name: res.data.name,
+                            bg_pattern: res.data.bg_pattern,
+                            drawings: res.data.drawings_json || {}
+                        });
+                    }
+                    loadProjectBoardsAsync();
+                    if (window.showAppToast) window.showAppToast(res.message || 'Board proyek berhasil dibuat.', 'success');
+                },
+                error: function(xhr) {
+                    const msg = xhr.responseJSON?.message || 'Gagal membuat board proyek.';
+                    if (window.showAppToast) window.showAppToast(msg, 'error');
+                },
+                complete: function() {
+                    $btn.prop('disabled', false).html(origHtml);
                 }
             });
         });
-    }
 
-    function restoreLastActiveTab() {
-        let savedTab = null;
-        try {
-            savedTab = localStorage.getItem(activeTabStorageKey);
-        } catch (e) {}
+        AppApi.bindCrud({
+            deleteForm: '.form-delete-project-board-async',
+            onReload: function() {
+                loadProjectBoardsAsync();
+            }
+        });
 
-        if (!savedTab || savedTab === '#viewBoard') return;
+        let wbInitialized = false;
 
-        const $tabBtn = $('.view-tab-btn[data-target="' + savedTab + '"]');
-        if ($tabBtn.length && $(savedTab).length) {
-            $tabBtn.trigger('click');
-            if (typeof $tabBtn[0].scrollIntoView === 'function') {
-                $tabBtn[0].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        function initTaskWhiteboardCanvas() {
+            const canvas = document.getElementById('projTaskWhiteboardCanvas');
+            if (!canvas) return;
+            if (!wbInitialized) {
+                canvas.width = canvas.offsetWidth || 960;
+                canvas.height = 460;
+                wbInitialized = true;
+
+                const ctx = canvas.getContext('2d');
+                let drawing = false;
+                let tool = 'pen';
+                let color = '#4f46e5';
+
+                const getPos = (e) => {
+                    const rect = canvas.getBoundingClientRect();
+                    return {
+                        x: (e.clientX - rect.left) * (canvas.width / rect.width),
+                        y: (e.clientY - rect.top) * (canvas.height / rect.height)
+                    };
+                };
+
+                canvas.addEventListener('mousedown', (e) => {
+                    drawing = true;
+                    const p = getPos(e);
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                });
+                canvas.addEventListener('mousemove', (e) => {
+                    if (!drawing) return;
+                    const p = getPos(e);
+                    ctx.lineWidth = tool === 'eraser' ? 18 : 3;
+                    ctx.lineCap = 'round';
+                    ctx.globalCompositeOperation = tool === 'eraser' ? 'destination-out' : 'source-over';
+                    ctx.strokeStyle = color;
+                    ctx.lineTo(p.x, p.y);
+                    ctx.stroke();
+                });
+                window.addEventListener('mouseup', () => {
+                    drawing = false;
+                });
+
+                $('#viewWhiteboard').on('click', '.board-tool-btn[data-tool]', function() {
+                    $('#viewWhiteboard .board-tool-btn[data-tool]').removeClass('active');
+                    $(this).addClass('active');
+                    tool = $(this).data('tool');
+                });
+
+                $('#viewWhiteboard').on('click', '.color-swatch-btn', function() {
+                    $('#viewWhiteboard .color-swatch-btn').removeClass('active');
+                    $(this).addClass('active');
+                    color = $(this).data('color');
+                    tool = 'pen';
+                });
+
+                $('#btnClearTaskWhiteboard').on('click', function() {
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                });
+
+                $('#viewWhiteboard').on('click', '.btn-board-quick-theme', function() {
+                    setCanvasPattern($(this).data('pattern'));
+                });
             }
         }
-    }
 
-    const kanbanTeamsAsyncUrl = "{{ route('workspace.teams.async') }}";
+        const docsAsyncUrl = "{{ route('workspace.kanban-task.documents.async') }}";
 
-    function loadKanbanTeamsAsync() {
-        if (!$('#asyncKanbanTeamsContainer').length) return;
+        function loadAllDocCategoriesAsync() {
+            const cats = ['brd', 'fsd', 'prd', 'erd', 'blueprint', 'assets', 'other'];
+            let idx = 0;
 
-        AppApi.loadHtml(
-            kanbanTeamsAsyncUrl,
-            {
-                project_id: $('#filterProject').val() || '',
-                search: $('#kanbanTeamsSearch').val() || '',
-                project_role: $('#kanbanTeamsRole').val() || '',
-                availability_status: $('#kanbanTeamsStatus').val() || '',
-                per_page: 50,
-                mode: 'cards'
-            },
-            '#asyncKanbanTeamsContainer'
-        );
-    }
+            function next() {
+                if (idx >= cats.length) return;
+                const cat = cats[idx++];
+                const req = loadDocCategoryAsync(cat);
+                if (req && typeof req.always === 'function') {
+                    req.always(next);
+                } else {
+                    next();
+                }
+            }
 
-    $('#kanbanTeamsFilterForm').on('submit', function (e) {
-        e.preventDefault();
-        loadKanbanTeamsAsync();
+            next();
+        }
+
+        function loadDocCategoryAsync(docType, pageUrl) {
+            const container = '#docCategoryContainer_' + docType;
+            if (!$(container).length) return null;
+
+            return AppApi.loadHtml(
+                pageUrl || docsAsyncUrl,
+                pageUrl ? {} : {
+                    project_id: $('#filterProject').val() || '',
+                    doc_type: docType,
+                    search: $('#docSearch_' + docType).val() || '',
+                    per_page: $('#docPerPage_' + docType).val() || 5
+                },
+                container
+            );
+        }
+
+        $(document).on('click', '.gh-subtab-btn', function() {
+            const sub = $(this).data('subtab');
+            $('.gh-subtab-btn').removeClass('active');
+            $(this).addClass('active');
+            $('.gh-subtab-content').addClass('d-none');
+            if (sub === 'commits') $('#ghContentCommits').removeClass('d-none');
+            if (sub === 'pushes') $('#ghContentPushes').removeClass('d-none');
+            if (sub === 'compare') $('#ghContentCompare').removeClass('d-none');
+            if (sub === 'stats') $('#ghContentStats').removeClass('d-none');
+        });
+
+        $(document).on('click', '#btnRefreshGithub', function() {
+            if (window.showAppToast) window.showAppToast('success', 'Data GitHub Stream berhasil disinkronkan.');
+        });
+
+        function initTaskDocumentationRepo() {
+            if (!$('#docCategoryBoxesWrapper').length) return;
+
+            $(document).on('submit', '.doc-cat-filter-form', function(e) {
+                e.preventDefault();
+                const docType = $(this).data('doc-type');
+                if (docType) {
+                    loadDocCategoryAsync(docType);
+                }
+            });
+
+            $(document).on('click', '.btn-reset-doc-cat', function() {
+                const docType = $(this).data('doc-type');
+                if (!docType) return;
+                $('#docSearch_' + docType).val('');
+                $('#docPerPage_' + docType).val('5');
+                loadDocCategoryAsync(docType);
+            });
+
+            $(document).on('click', '.doc-category-async-container .pagination a', function(e) {
+                e.preventDefault();
+                const href = $(this).attr('href');
+                const docType = $(this).closest('.doc-category-async-container').data('doc-type');
+                if (href && docType) {
+                    loadDocCategoryAsync(docType, href);
+                }
+            });
+
+            const dropzone = document.getElementById('quickTaskDocDropzone');
+            if (dropzone) {
+                dropzone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    dropzone.classList.add('border-primary', 'bg-primary-subtle');
+                });
+                dropzone.addEventListener('dragleave', () => {
+                    dropzone.classList.remove('border-primary', 'bg-primary-subtle');
+                });
+                dropzone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    dropzone.classList.remove('border-primary', 'bg-primary-subtle');
+                    const file = e.dataTransfer?.files?.[0];
+                    if (file) {
+                        const dt = new DataTransfer();
+                        dt.items.add(file);
+                        document.getElementById('uploadTaskDocFileInput').files = dt.files;
+                        $('#uploadTaskDocTitle').val(file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' '));
+                        bootstrap.Modal.getOrCreateInstance(document.getElementById('uploadTaskDocModal')).show();
+                    }
+                });
+            }
+
+            $('#formUploadTaskDoc').on('submit', function(e) {
+                e.preventDefault();
+                const formEl = this;
+                const uploadedCat = $('#uploadTaskDocCategory').val() || 'brd';
+                const formData = new FormData(formEl);
+                const submitBtn = $(formEl).find('button[type="submit"]');
+                const origHtml = submitBtn.html();
+                submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Mengunggah...');
+
+                $.ajax({
+                    url: $(formEl).attr('action'),
+                    method: 'POST',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                    headers: {
+                        'Accept': 'application/json',
+                        'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                    },
+                    success: function(res) {
+                        bootstrap.Modal.getOrCreateInstance(document.getElementById('uploadTaskDocModal')).hide();
+                        formEl.reset();
+                        loadDocCategoryAsync(uploadedCat);
+                        if (window.showAppToast) window.showAppToast('success', res.message || 'Dokumen berhasil diunggah ke database.');
+                    },
+                    error: function(xhr) {
+                        const msg = xhr.responseJSON?.message || 'Gagal mengunggah dokumen.';
+                        if (window.showAppToast) window.showAppToast('danger', msg);
+                    },
+                    complete: function() {
+                        submitBtn.prop('disabled', false).html(origHtml);
+                    }
+                });
+            });
+
+            $(document).on('click', '.btn-preview-doc', function() {
+                const btn = $(this);
+                $('#previewDocTitle').text(btn.data('title'));
+                $('#previewDocSubtitle').text(btn.data('code') + ' • ' + btn.data('uploader'));
+                $('#previewDocFilename').text(btn.data('filename'));
+                $('#previewDocSize').text(btn.data('size'));
+                $('#previewDocCategory').text(btn.data('category'));
+                $('#previewDocVersion').text(btn.data('version'));
+                $('#previewDocDesc').text(btn.data('notes') || 'Tidak ada catatan tambahan.');
+                bootstrap.Modal.getOrCreateInstance(document.getElementById('previewDocFileModal')).show();
+            });
+
+            $(document).on('submit', '.form-delete-doc-async', function(e) {
+                e.preventDefault();
+                const form = $(this);
+                const docType = form.data('doc-type');
+                const msg = form.data('confirm') || 'Hapus dokumen ini?';
+                if (!confirm(msg)) return;
+
+                AppApi.delete(form.attr('action'), {}, {
+                    onSuccess: function(res) {
+                        if (docType) loadDocCategoryAsync(docType);
+                        if (window.showAppToast) window.showAppToast('success', res.message || 'Dokumen berhasil dihapus.');
+                    }
+                });
+            });
+        }
+
+        function restoreLastActiveTab() {
+            let savedTab = null;
+            try {
+                savedTab = localStorage.getItem(activeTabStorageKey);
+            } catch (e) {}
+
+            let $tabBtn = savedTab ? $('.view-tab-btn[data-target="' + savedTab + '"]') : $();
+            if (!$tabBtn.length || !$(savedTab).length) {
+                $tabBtn = $('#kanbanProjectViewTabs .view-tab-btn').first();
+            }
+
+            if ($tabBtn.length) {
+                const target = $tabBtn.data('target');
+                if (target !== '#viewBoard' || !$('#viewBoard').hasClass('active')) {
+                    $tabBtn.trigger('click');
+                }
+                if (typeof $tabBtn[0].scrollIntoView === 'function') {
+                    $tabBtn[0].scrollIntoView({
+                        behavior: 'smooth',
+                        inline: 'center',
+                        block: 'nearest'
+                    });
+                }
+            } else {
+                $('.view-content').removeClass('active');
+            }
+        }
+
+        const kanbanTeamsAsyncUrl = "{{ route('workspace.teams.async') }}";
+
+        function loadKanbanTeamsAsync() {
+            if (!$('#asyncKanbanTeamsContainer').length) return;
+
+            AppApi.loadHtml(
+                kanbanTeamsAsyncUrl, {
+                    project_id: $('#filterProject').val() || '',
+                    search: $('#kanbanTeamsSearch').val() || '',
+                    project_role: $('#kanbanTeamsRole').val() || '',
+                    availability_status: $('#kanbanTeamsStatus').val() || '',
+                    per_page: 50,
+                    mode: 'cards'
+                },
+                '#asyncKanbanTeamsContainer'
+            );
+        }
+
+        $('#kanbanTeamsFilterForm').on('submit', function(e) {
+            e.preventDefault();
+            loadKanbanTeamsAsync();
+        });
+
+        $('#btnResetKanbanTeamsFilter').on('click', function() {
+            $('#kanbanTeamsFilterForm')[0].reset();
+            loadKanbanTeamsAsync();
+        });
+
+        $(document).on('click', '.btn-edit-kanban-team', function() {
+            const btn = $(this);
+            $('#editKanbanTeamForm').attr('action', "{{ url('workspace/api-data/teams') }}/" + btn.data('id'));
+            $('#editKanbanTeamProjectId').val(btn.data('project-id'));
+            $('#editKanbanTeamUserId').val(btn.data('user-id'));
+            $('#editKanbanTeamRole').val(btn.data('project-role'));
+            $('#editKanbanTeamStatus').val(btn.data('status'));
+        });
+
+        AppApi.bindCrud({
+            addForm: '#addKanbanTeamForm',
+            editForm: '#editKanbanTeamForm',
+            deleteForm: '.form-delete-kanban-team-async',
+            onReload: function() {
+                loadKanbanTeamsAsync();
+            }
+        });
+
+        initTaskDocumentationRepo();
+        const initialTasksReq = loadTasksAsync();
+        if (initialTasksReq && typeof initialTasksReq.always === 'function') {
+            initialTasksReq.always(restoreLastActiveTab);
+        } else {
+            restoreLastActiveTab();
+        }
     });
-
-    $('#btnResetKanbanTeamsFilter').on('click', function () {
-        $('#kanbanTeamsFilterForm')[0].reset();
-        loadKanbanTeamsAsync();
-    });
-
-    $(document).on('click', '.btn-edit-kanban-team', function () {
-        const btn = $(this);
-        $('#editKanbanTeamForm').attr('action', "{{ url('workspace/api-data/teams') }}/" + btn.data('id'));
-        $('#editKanbanTeamProjectId').val(btn.data('project-id'));
-        $('#editKanbanTeamUserId').val(btn.data('user-id'));
-        $('#editKanbanTeamRole').val(btn.data('project-role'));
-        $('#editKanbanTeamStatus').val(btn.data('status'));
-    });
-
-    AppApi.bindCrud({
-        addForm: '#addKanbanTeamForm',
-        editForm: '#editKanbanTeamForm',
-        deleteForm: '.form-delete-kanban-team-async',
-        onReload: function () { loadKanbanTeamsAsync(); }
-    });
-
-    initTaskDocumentationRepo();
-    const initialTasksReq = loadTasksAsync();
-    if (initialTasksReq && typeof initialTasksReq.always === 'function') {
-        initialTasksReq.always(restoreLastActiveTab);
-    } else {
-        restoreLastActiveTab();
-    }
-});
 </script>
 @endpush
 @endsection

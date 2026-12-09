@@ -15,6 +15,7 @@ class DashboardController extends Controller
 
     /**
      * Menampilkan halaman utama Dashboard Workspace proyek beserta filter proyek.
+     * @route GET /workspace/dashboard (workspace.dashboard)
      */
     public function index(): View
     {
@@ -26,6 +27,7 @@ class DashboardController extends Controller
 
     /**
      * Memuat partial HTML KPI dan grafik Chart.js Workspace Dashboard secara asynchronous.
+     * @route GET /workspace/dashboard/async (workspace.dashboard.async)
      */
     public function indexAsync(Request $request): View
     {

@@ -9,6 +9,7 @@ class NotificationsController extends Controller
 {
     /**
      * Menampilkan halaman pengaturan preferensi notifikasi pengguna dan sistem.
+     * @route GET /setting/notifications (setting.notifications)
      */
     public function index(): View
     {

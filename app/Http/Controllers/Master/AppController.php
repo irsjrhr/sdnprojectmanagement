@@ -18,6 +18,7 @@ class AppController extends Controller
 
     /**
      * Menampilkan halaman utama Master App Management.
+     * @route GET /master/app (master.app)
      */
     public function index(): View
     {
@@ -26,6 +27,7 @@ class AppController extends Controller
 
     /**
      * Memuat partial HTML tabel daftar app secara asynchronous dengan filter pencarian, status, dan paginasi.
+     * @route GET /master/app/async (master.app.async)
      */
     public function indexAsync(Request $request): View
     {
@@ -43,6 +45,7 @@ class AppController extends Controller
 
     /**
      * Memvalidasi input dan menyimpan data app baru melalui AppFacade.
+     * @route POST /master/api-data/app (master.app.store)
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
@@ -61,6 +64,7 @@ class AppController extends Controller
 
     /**
      * Memvalidasi input dan memperbarui data app yang dipilih melalui AppFacade.
+     * @route PUT /master/api-data/app/{app} (master.app.update)
      */
     public function update(Request $request, App $app): RedirectResponse|JsonResponse
     {
@@ -80,6 +84,7 @@ class AppController extends Controller
 
     /**
      * Menghapus data app yang dipilih melalui AppFacade.
+     * @route DELETE /master/api-data/app/{app} (master.app.destroy)
      */
     public function destroy(Request $request, App $app): RedirectResponse|JsonResponse
     {

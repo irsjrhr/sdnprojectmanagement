@@ -4,7 +4,7 @@ Aplikasi manajemen proyek internal SDN berbasis Laravel 12 dengan arsitektur mod
 
 ## Daftar Modul & Menu
 1. **Workspace** (`/workspace/*`)
-   - `dashboard`, `kanban-project` (tab: `Kanban Board`, `Board & List View`, `Portofolio Dashboard`, `Calendar & Timeline`), `kanban-task` (tab: `Kanban Board`, `Board & List View`, `Portofolio Dashboard`, `Sprint Analytics`, `Calendar & Timeline`, `Documentation`, `Teams`, `Board (Whiteboard)`, `Setting`, `GitHub Stream`, `Overview`), `calendar-timeline` (`timeline` redirect; tab: `Calendar & Timeline`, `Delivery Roadmap & Milestones`, `Lifecycle & Milestone Config`), `teams`, `sla`, `board`, `messages`, `category-status`, `setting`
+   - `dashboard`, `kanban-project` (tab: `Kanban Board`, `Board & List View`, `Portofolio Dashboard`, `Calendar & Timeline`, `Role & Permission Project`), `kanban-task` (tab: `Kanban Board`, `Board & List View`, `Portofolio Dashboard`, `Sprint Analytics`, `Calendar & Timeline`, `Documentation`, `Teams`, `Board (Whiteboard)`, `Setting`, `GitHub Stream`, `Overview`), `calendar-timeline` (`timeline` redirect; tab: `Calendar & Timeline`, `Delivery Roadmap & Milestones`, `Lifecycle & Milestone Config`), `teams`, `sla`, `board`, `messages`, `category-status`, `setting`
    - **Documentation** (`/workspace/documentation/*`): `brd`, `fsd`, `prd`, `erd`, `blueprints`, `tracking-version`
 2. **Monitoring** (`/monitoring/*`)
    - `dashboard`, `servers`, `traffic`, `database`, `domains`
@@ -22,7 +22,7 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 2. **3-Tier Services Pipeline**: `{Name}Facade::execute($method, $payload = [], $async = false, $recordLog = true)` -> `ProcessSync`/`ProcessAsync` -> `{Name}Service` (0-parameter).
    - Operasi read-only memakai prefix **`get_*`** dengan `recordLog: false`.
    - Operasi mutasi memakai default `recordLog: true` dan tercatat di `log_services.payload`.
-3. **Controller (0-Query HTTP Interface)**: Bebas query Eloquent langsung, terpisah antara `SECTION: VIEW / CLIENT FE` dan `SECTION: SERVICE / SERVER BE`, serta memiliki komentar fungsional PHPDoc pada setiap method.
+3. **Controller (0-Query HTTP Interface)**: Bebas query Eloquent langsung, terpisah antara `SECTION: VIEW / CLIENT FE` dan `SECTION: SERVICE / SERVER BE`, memiliki komentar fungsional PHPDoc pada setiap method, serta anotasi `@route <HTTP_METHOD> <URL> (<route.name>)` pada setiap method yang memiliki route URL.
 4. **View Async & FE JS**: Shell `index.blade.php` + partial `index_async.blade.php` via `AppApi.loadHtml(...)`, dengan action form edit mengarah ke prefix `api-data`.
 
 ## Indeks Dokumentasi
@@ -38,6 +38,10 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 - [Implementation Plan — Documentation Suite (BRD, FSD, PRD, ERD, Blueprints, Tracking Version)](DOCUMENTATION_SUITE_IMPLEMENTATION_PLAN.md)
 - [Implementation Plan — Services Pipeline & Observer](SERVICES_AND_OBSERVER_IMPLEMENTATION_PLAN.md)
 - [Panduan Autentikasi & RBAC (`db_sdnprojectmanagement`)](AUTH_AND_RBAC_GUIDE.md)
+- [Materi Lengkap: Autorisasi Role & Permission Project Workspace](WORKSPACE_PROJECT_AUTHORIZATION_GUIDE.md)
+- [Implementation Plan — Project-Level Workspace Authorization](PROJECT_AUTHORIZATION_IMPLEMENTATION_PLAN.md)
+- [SQL DDL Project-Level Workspace Authorization](../database/sql/db_sdnprojectmanagement_project_auth_ddl.sql)
+- [SQL Seed Project-Level Workspace Authorization (11 Modules & 22 Permissions)](../database/sql/db_sdnprojectmanagement_project_auth_seed.sql)
 - [SQL DDL Autentikasi & RBAC (`db_sdnprojectmanagement`)](../database/sql/db_sdnprojectmanagement_auth_rbac_ddl.sql)
 - [SQL DDL Service & Model Audit Logs (`db_sdnprojectmanagement`)](../database/sql/db_sdnprojectmanagement_logging_ddl.sql)
 - [SQL DDL Master App & Relasi `module.app_id`](../database/sql/db_sdnprojectmanagement_app_ddl.sql)

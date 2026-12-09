@@ -18,6 +18,7 @@ class SlaController extends Controller
 
     /**
      * Menampilkan halaman pemantauan dan konfigurasi SLA (Service Level Agreement).
+     * @route GET /workspace/sla (workspace.sla)
      */
     public function index(): View
     {
@@ -30,6 +31,7 @@ class SlaController extends Controller
 
     /**
      * Memuat partial HTML metrik kepatuhan SLA, matriks prioritas, dan watchlist task secara asynchronous.
+     * @route GET /workspace/sla/async (workspace.sla.async)
      */
     public function indexAsync(Request $request): View
     {
@@ -65,6 +67,7 @@ class SlaController extends Controller
 
     /**
      * Memvalidasi input dan menyimpan kebijakan SLA baru melalui SlaFacade.
+     * @route POST /workspace/api-data/sla (workspace.sla.store)
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
@@ -83,6 +86,7 @@ class SlaController extends Controller
 
     /**
      * Memvalidasi input dan memperbarui kebijakan SLA melalui SlaFacade.
+     * @route PUT /workspace/api-data/sla/{policy} (workspace.sla.update)
      */
     public function update(Request $request, WorkspaceSlaPolicy $policy): RedirectResponse|JsonResponse
     {
@@ -102,6 +106,7 @@ class SlaController extends Controller
 
     /**
      * Menghapus kebijakan SLA melalui SlaFacade.
+     * @route DELETE /workspace/api-data/sla/{policy} (workspace.sla.destroy)
      */
     public function destroy(Request $request, WorkspaceSlaPolicy $policy): RedirectResponse|JsonResponse
     {

@@ -15,6 +15,7 @@ class CategoryStatusController extends Controller
 
     /**
      * Menampilkan halaman manajemen kategori dan status tugas pada proyek workspace.
+     * @route GET /workspace/category-status (workspace.category-status)
      */
     public function index(Request $request): View
     {
@@ -28,6 +29,7 @@ class CategoryStatusController extends Controller
 
     /**
      * Memuat partial HTML daftar tugas berdasarkan filter status, proyek, prioritas, dan pencarian secara async.
+     * @route GET /workspace/category-status/async (workspace.category-status.async)
      */
     public function indexAsync(Request $request): View
     {

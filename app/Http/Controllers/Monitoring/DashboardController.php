@@ -9,6 +9,7 @@ class DashboardController extends Controller
 {
     /**
      * Menampilkan halaman utama Dashboard Monitoring sistem dan infrastruktur.
+     * @route GET /monitoring/dashboard (monitoring.dashboard)
      */
     public function index(): View
     {

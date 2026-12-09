@@ -58,7 +58,7 @@
                         data-notes="{{ $notes }}">
                         <i class="fa-regular fa-eye"></i>
                     </button>
-                    @if (in_array('documentation.delete', $projectPermissions ?? [], true))
+                    @canPermissionInProject('documentation.delete', $doc->project_id)
                         <form action="{{ route('workspace.kanban-task.documents.destroy', $doc->id) }}" method="POST" class="d-inline form-delete-doc-async" data-doc-type="{{ $docType }}" data-confirm="Hapus dokumen {{ $doc->doc_code }}?">
                             @csrf
                             @method('DELETE')
@@ -66,7 +66,7 @@
                                 <i class="fa-solid fa-trash"></i>
                             </button>
                         </form>
-                    @endif
+                    @endcanPermissionInProject
                 </div>
             </div>
         </div>

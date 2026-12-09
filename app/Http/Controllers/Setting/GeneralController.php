@@ -9,6 +9,7 @@ class GeneralController extends Controller
 {
     /**
      * Menampilkan halaman pengaturan umum aplikasi.
+     * @route GET /setting/general (setting.general)
      */
     public function index(): View
     {

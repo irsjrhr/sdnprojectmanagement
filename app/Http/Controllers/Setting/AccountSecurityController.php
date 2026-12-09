@@ -9,6 +9,7 @@ class AccountSecurityController extends Controller
 {
     /**
      * Menampilkan halaman pengaturan keamanan akun pribadi (password & sesi).
+     * @route GET /setting/account-security (setting.account-security)
      */
     public function index(): View
     {

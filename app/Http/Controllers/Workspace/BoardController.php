@@ -18,6 +18,7 @@ class BoardController extends Controller
 
     /**
      * Menampilkan halaman studio whiteboard kolaboratif beserta opsi relasi proyek dan task.
+     * @route GET /workspace/board (workspace.board)
      */
     public function index(): View
     {
@@ -31,6 +32,7 @@ class BoardController extends Controller
 
     /**
      * Memuat partial HTML daftar whiteboard dari database secara asynchronous.
+     * @route GET /workspace/board/async (workspace.board.async)
      */
     public function indexAsync(Request $request): View
     {
@@ -48,6 +50,7 @@ class BoardController extends Controller
 
     /**
      * Menyimpan whiteboard baru ke database melalui BoardFacade.
+     * @route POST /workspace/api-data/board (workspace.board.store)
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
@@ -70,6 +73,7 @@ class BoardController extends Controller
 
     /**
      * Memperbarui metadata atau kanvas whiteboard melalui BoardFacade.
+     * @route PUT /workspace/api-data/board/{board} (workspace.board.update)
      */
     public function update(Request $request, WorkspaceBoard $board): RedirectResponse|JsonResponse
     {
@@ -89,6 +93,7 @@ class BoardController extends Controller
 
     /**
      * Menghapus whiteboard secara soft-delete melalui BoardFacade.
+     * @route DELETE /workspace/api-data/board/{board} (workspace.board.destroy)
      */
     public function destroy(Request $request, WorkspaceBoard $board): RedirectResponse|JsonResponse
     {

@@ -72,7 +72,7 @@
                                    title="Buka di Full Studio">
                                     <i class="fa-solid fa-up-right-from-square"></i>
                                 </a>
-                                @if (in_array('board-whiteboard.manage', $projectPermissions ?? [], true))
+                                @canPermissionInProject('board-whiteboard.manage', request()->query('project_id'))
                                     <form action="{{ route('workspace.board.destroy', $board->id) }}" method="POST" class="d-inline form-delete-project-board-async">
                                         @csrf
                                         @method('DELETE')
@@ -80,7 +80,7 @@
                                             <i class="fa-regular fa-trash-can"></i>
                                         </button>
                                     </form>
-                                @endif
+                                @endcanPermissionInProject
                             </div>
                         </div>
                     </div>

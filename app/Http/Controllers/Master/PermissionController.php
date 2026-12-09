@@ -18,6 +18,7 @@ class PermissionController extends Controller
 
     /**
      * Menampilkan halaman utama Master Permission beserta daftar modul untuk filter dan dropdown form.
+     * @route GET /master/permission (master.permission)
      */
     public function index(): View
     {
@@ -29,6 +30,7 @@ class PermissionController extends Controller
 
     /**
      * Memuat partial HTML tabel daftar permission secara asynchronous dengan filter pencarian, modul, dan paginasi.
+     * @route GET /master/permission/async (master.permission.async)
      */
     public function indexAsync(Request $request): View
     {
@@ -46,6 +48,7 @@ class PermissionController extends Controller
 
     /**
      * Memvalidasi input dan menyimpan data permission baru melalui PermissionFacade.
+     * @route POST /master/api-data/permission (master.permission.store)
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
@@ -62,6 +65,7 @@ class PermissionController extends Controller
 
     /**
      * Memvalidasi input dan memperbarui data permission yang dipilih melalui PermissionFacade.
+     * @route PUT /master/api-data/permission/{permission} (master.permission.update)
      */
     public function update(Request $request, Permission $permission): RedirectResponse|JsonResponse
     {
@@ -78,6 +82,7 @@ class PermissionController extends Controller
 
     /**
      * Menghapus data permission yang dipilih melalui PermissionFacade.
+     * @route DELETE /master/api-data/permission/{permission} (master.permission.destroy)
      */
     public function destroy(Request $request, Permission $permission): RedirectResponse|JsonResponse
     {

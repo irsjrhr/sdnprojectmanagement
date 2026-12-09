@@ -17,6 +17,7 @@ class TrackingVersionController extends Controller
 
     /**
      * Menampilkan halaman pelacakan versi (Tracking Version) dokumen proyek.
+     * @route GET /workspace/documentation/tracking-version (workspace.documentation.tracking-version)
      */
     public function index(Request $request): View
     {
@@ -37,6 +38,7 @@ class TrackingVersionController extends Controller
 
     /**
      * Memuat partial HTML riwayat versi dokumen secara asynchronous (Matrix / Tree).
+     * @route GET /workspace/documentation/tracking-version/async (workspace.documentation.tracking-version.async)
      */
     public function indexAsync(Request $request): View
     {
@@ -60,6 +62,7 @@ class TrackingVersionController extends Controller
 
     /**
      * Merilis versi baru (semantic bump atau versi kustom) untuk sebuah dokumen melalui DocumentFacade.
+     * @route POST /workspace/documentation/api-data/tracking-version/bump (workspace.documentation.tracking-version.bump)
      */
     public function bumpVersion(Request $request): RedirectResponse|JsonResponse
     {

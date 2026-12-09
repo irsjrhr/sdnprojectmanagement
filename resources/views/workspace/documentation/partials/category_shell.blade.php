@@ -16,7 +16,7 @@
         @php
             $projAuth = app(\App\Services\WorkspaceServices\ProjectAuthorizationService::class);
             $currentUser = auth()->user();
-            $uploadableProjects = $projects->filter(fn ($p) => $projAuth->canInProject($currentUser, (int) $p->id, 'documentation.upload'));
+            $uploadableProjects = $projects->filter(fn ($p) => $projAuth->canPermissionInProject($currentUser, (int) $p->id, 'documentation.upload'));
             $canUploadAny = $projAuth->isSuperAdmin($currentUser) || $uploadableProjects->isNotEmpty();
         @endphp
         @if ($canUploadAny)

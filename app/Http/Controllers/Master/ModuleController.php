@@ -18,6 +18,7 @@ class ModuleController extends Controller
 
     /**
      * Menampilkan halaman utama Master Module beserta daftar App untuk filter dan form.
+     * @route GET /master/module (master.module)
      */
     public function index(): View
     {
@@ -29,6 +30,7 @@ class ModuleController extends Controller
 
     /**
      * Memuat partial HTML tabel daftar module secara asynchronous dengan filter pencarian, app, dan paginasi.
+     * @route GET /master/module/async (master.module.async)
      */
     public function indexAsync(Request $request): View
     {
@@ -46,6 +48,7 @@ class ModuleController extends Controller
 
     /**
      * Memvalidasi input dan menyimpan data module baru melalui ModuleFacade.
+     * @route POST /master/api-data/module (master.module.store)
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
@@ -58,6 +61,7 @@ class ModuleController extends Controller
 
     /**
      * Memvalidasi input dan memperbarui data module yang dipilih melalui ModuleFacade.
+     * @route PUT /master/api-data/module/{module} (master.module.update)
      */
     public function update(Request $request, Module $module): RedirectResponse|JsonResponse
     {
@@ -71,6 +75,7 @@ class ModuleController extends Controller
 
     /**
      * Menghapus data module yang dipilih melalui ModuleFacade.
+     * @route DELETE /master/api-data/module/{module} (master.module.destroy)
      */
     public function destroy(Request $request, Module $module): RedirectResponse|JsonResponse
     {

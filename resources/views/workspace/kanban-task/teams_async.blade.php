@@ -42,7 +42,7 @@
                     <a href="{{ route('workspace.messages') }}" class="btn btn-light btn-sm rounded-circle border" title="Kirim Pesan">
                         <i class="fa-regular fa-comment-dots"></i>
                     </a>
-                @if (in_array('teams.manage', $projectPermissions ?? [], true))
+                @canPermissionInProject('teams.manage', $member->project_id)
                     <button type="button"
                         class="btn btn-light btn-sm rounded-circle border text-primary btn-edit-kanban-team"
                         title="Edit Member"
@@ -62,7 +62,7 @@
                             <i class="fa-solid fa-trash"></i>
                         </button>
                     </form>
-                @endif
+                @endcanPermissionInProject
                 </div>
             </div>
         </div>

@@ -52,4 +52,15 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    /**
+     * Memeriksa hak akses user pada proyek tertentu berdasarkan Project Role Permission (string atau array).
+     *
+     * @param  string|array<int, string>  $permission
+     */
+    public function canPermissionInProject(int $projectId, string|array $permission, bool $requireAll = false): bool
+    {
+        return app(\App\Services\WorkspaceServices\ProjectAuthorizationService::class)
+            ->canPermissionInProject($this, $projectId, $permission, $requireAll);
+    }
 }

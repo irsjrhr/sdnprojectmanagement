@@ -9,6 +9,7 @@ class TrafficController extends Controller
 {
     /**
      * Menampilkan halaman pemantauan traffic jaringan dan request aplikasi.
+     * @route GET /monitoring/traffic (monitoring.traffic)
      */
     public function index(): View
     {

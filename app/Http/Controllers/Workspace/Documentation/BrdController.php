@@ -18,6 +18,7 @@ class BrdController extends Controller
 
     /**
      * Menampilkan halaman master daftar dokumen BRD (Business Requirement Document).
+     * @route GET /workspace/documentation/brd (workspace.documentation.brd)
      */
     public function index(): View
     {
@@ -30,6 +31,7 @@ class BrdController extends Controller
 
     /**
      * Memuat partial HTML daftar dokumen BRD secara asynchronous dengan pencarian, sort, dan paginasi.
+     * @route GET /workspace/documentation/brd/async (workspace.documentation.brd.async)
      */
     public function indexAsync(Request $request): View
     {
@@ -50,6 +52,7 @@ class BrdController extends Controller
 
     /**
      * Mengunggah dokumen BRD baru ke database melalui DocumentFacade.
+     * @route POST /workspace/documentation/api-data/brd (workspace.documentation.brd.store)
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
@@ -87,6 +90,7 @@ class BrdController extends Controller
 
     /**
      * Memperbarui metadata atau berkas dokumen BRD melalui DocumentFacade.
+     * @route PUT /workspace/documentation/api-data/brd/{document} (workspace.documentation.brd.update)
      */
     public function update(Request $request, WorkspaceDocument $document): RedirectResponse|JsonResponse
     {
@@ -128,6 +132,7 @@ class BrdController extends Controller
 
     /**
      * Menghapus dokumen BRD secara soft-delete melalui DocumentFacade.
+     * @route DELETE /workspace/documentation/api-data/brd/{document} (workspace.documentation.brd.destroy)
      */
     public function destroy(Request $request, WorkspaceDocument $document): RedirectResponse|JsonResponse
     {

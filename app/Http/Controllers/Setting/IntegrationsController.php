@@ -9,6 +9,7 @@ class IntegrationsController extends Controller
 {
     /**
      * Menampilkan halaman pengaturan integrasi layanan eksternal.
+     * @route GET /setting/integrations (setting.integrations)
      */
     public function index(): View
     {

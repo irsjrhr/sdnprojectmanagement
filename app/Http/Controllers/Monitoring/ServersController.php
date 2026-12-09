@@ -9,6 +9,7 @@ class ServersController extends Controller
 {
     /**
      * Menampilkan halaman pemantauan kesehatan dan utilisasi server.
+     * @route GET /monitoring/servers (monitoring.servers)
      */
     public function index(): View
     {

@@ -9,6 +9,7 @@ class DomainsController extends Controller
 {
     /**
      * Menampilkan halaman pemantauan domain dan sertifikat SSL.
+     * @route GET /monitoring/domains (monitoring.domains)
      */
     public function index(): View
     {

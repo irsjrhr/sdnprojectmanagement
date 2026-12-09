@@ -46,15 +46,22 @@ flowchart LR
     V1 --> M1["Pantau Domain, Server & SLA di Monitoring"]
 ```
 
-## 3. Flowchart Otorisasi RBAC & Monitoring
+## 3. Flowchart Otorisasi Aplikasi (Global RBAC) & Project Workspace
 
 ```mermaid
 flowchart TD
     R1["Request Masuk ke Route Aplikasi"] --> R2{"Sudah Login (middleware auth)?"}
     R2 -- Tidak --> R3["Redirect ke /login"]
     R2 -- Ya --> R4{"Role = super admin (Gate::before)?"}
-    R4 -- Ya --> R6["Izinkan Akses Penuh"]
-    R4 -- Tidak --> R5{"Memiliki Role / Permission Menu?"}
-    R5 -- Tidak --> R7["HTTP 403 Forbidden"]
-    R5 -- Ya --> R6
+    R4 -- Ya --> R6["Izinkan Akses Penuh (Aplikasi & Semua Project)"]
+    R4 -- Tidak --> R5{"Memiliki Role / Permission Menu Global?"}
+    R5 -- Tidak --> R7["HTTP 403: [Autorisasi Aplikasi]"]
+    R5 -- Ya --> P1{"Route Terikat Proyek (Workspace / Docs)?"}
+    P1 -- Tidak --> R6
+    P1 -- Ya --> P2["Visibility Filter: getAccessibleProjectIds() (lead_user_id / workspace_project_members)"]
+    P2 --> P3{"Aksi Mutasi (Middleware project.can)?"}
+    P3 -- Tidak --> P4["Render View + Guard @canPermissionInProject (11 Tab & Tombol Aksi)"]
+    P3 -- Ya --> P5{"canPermissionInProject(user, projectId, slug)?"}
+    P5 -- Tidak --> P6["HTTP 403: [Autorisasi Project]"]
+    P5 -- Ya --> P4
 ```

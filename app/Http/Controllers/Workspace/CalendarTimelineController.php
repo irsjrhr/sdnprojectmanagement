@@ -18,6 +18,7 @@ class CalendarTimelineController extends Controller
 
     /**
      * Menampilkan halaman kalender dan linimasa (timeline) jadwal proyek berbasis database.
+     * @route GET /workspace/calendar-timeline (workspace.calendar-timeline)
      */
     public function index(): View
     {
@@ -35,6 +36,7 @@ class CalendarTimelineController extends Controller
 
     /**
      * Memperbarui jadwal (start_date, due_date, priority) proyek atau task dari Unified Timeline Scheduler.
+     * @route PATCH /workspace/api-data/calendar-timeline/schedule (workspace.calendar-timeline.schedule)
      */
     public function updateSchedule(Request $request): RedirectResponse|JsonResponse
     {

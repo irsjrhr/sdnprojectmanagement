@@ -8,7 +8,6 @@ use App\Models\WorkspaceTask;
 use App\Services\WorkspaceServices\FaceCade\BoardFacade;
 use App\Services\WorkspaceServices\FaceCade\DocumentFacade;
 use App\Services\WorkspaceServices\FaceCade\TaskFacade;
-use App\Services\WorkspaceServices\ProjectAuthorizationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -24,50 +23,40 @@ class KanbanTaskController extends Controller
 
     /**
      * Menampilkan halaman papan Kanban tugas beserta filter proyek dan daftar user assignee.
+     * @route GET /workspace/kanban-task (workspace.kanban-task)
      */
     public function index(Request $request): View
     {
         $res = TaskFacade::execute('get_filters', recordLog: false);
         $projects = $res['data']['projects'] ?? collect();
         $selectedProjectId = (string) $request->query('project_id', '');
-        $activeProjectId = $selectedProjectId !== ''
-            ? (int) $selectedProjectId
-            : (int) ($projects->first()->id ?? 0);
-
-        $projectPermissions = $activeProjectId > 0
-            ? app(ProjectAuthorizationService::class)->getUserProjectPermissions($request->user(), $activeProjectId)
-            : [];
 
         return view('workspace.kanban-task.index', [
             'projects' => $projects,
             'users' => $res['data']['users'] ?? collect(),
             'projectRoles' => $res['data']['projectRoles'] ?? collect(),
             'selectedProjectId' => $selectedProjectId,
-            'projectPermissions' => $projectPermissions,
         ]);
     }
 
     /**
      * Memuat partial HTML papan Kanban tugas secara asynchronous dengan filter pencarian, proyek, status, dan prioritas.
+     * @route GET /workspace/kanban-task/async (workspace.kanban-task.async)
      */
     public function indexAsync(Request $request): View
     {
         $res = TaskFacade::execute('get_data', $request->only(['search', 'project_id', 'status', 'priority']), recordLog: false);
-        $projectId = (int) $request->query('project_id', 0);
-        $projectPermissions = $projectId > 0
-            ? app(ProjectAuthorizationService::class)->getUserProjectPermissions($request->user(), $projectId)
-            : ProjectAuthorizationService::ALL_PERMISSIONS;
 
         return view('workspace.kanban-task.index_async', [
             'tasks' => $res['data']['tasks'] ?? collect(),
             'grouped' => $res['data']['grouped'] ?? [],
-            'projectPermissions' => $projectPermissions,
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data task.'),
         ]);
     }
 
     /**
      * Memuat partial HTML Sprint Analytics (estimasi jam, velocity, beban assignee) secara asynchronous.
+     * @route GET /workspace/kanban-task/sprint-analytics (workspace.kanban-task.sprint-analytics)
      */
     public function sprintAnalyticsAsync(Request $request): View
     {
@@ -97,6 +86,7 @@ class KanbanTaskController extends Controller
 
     /**
      * Memuat partial HTML daftar dokumen per kategori secara asynchronous dengan pencarian & paginasi.
+     * @route GET /workspace/kanban-task/documents-async (workspace.kanban-task.documents.async)
      */
     public function documentsAsync(Request $request): View
     {
@@ -107,21 +97,17 @@ class KanbanTaskController extends Controller
         );
 
         $data = $res['data'] ?? [];
-        $projectId = (int) $request->query('project_id', 0);
-        $projectPermissions = $projectId > 0
-            ? app(ProjectAuthorizationService::class)->getUserProjectPermissions($request->user(), $projectId)
-            : ProjectAuthorizationService::ALL_PERMISSIONS;
 
         return view('workspace.kanban-task.document_category_async', [
             'docType' => $data['docType'] ?? $request->query('doc_type', 'brd'),
             'documents' => $data['documents'] ?? collect(),
-            'projectPermissions' => $projectPermissions,
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat dokumen kategori.'),
         ]);
     }
 
     /**
      * Memuat partial HTML daftar whiteboard yang terhubung dengan proyek yang dibuka secara asynchronous.
+     * @route GET /workspace/kanban-task/boards-async (workspace.kanban-task.boards.async)
      */
     public function boardsAsync(Request $request): View
     {
@@ -130,20 +116,16 @@ class KanbanTaskController extends Controller
             $request->only(['project_id', 'search', 'per_page', 'page']),
             recordLog: false
         );
-        $projectId = (int) $request->query('project_id', 0);
-        $projectPermissions = $projectId > 0
-            ? app(ProjectAuthorizationService::class)->getUserProjectPermissions($request->user(), $projectId)
-            : ProjectAuthorizationService::ALL_PERMISSIONS;
 
         return view('workspace.kanban-task.boards_async', [
             'boards' => $res['data']['boards'] ?? collect(),
-            'projectPermissions' => $projectPermissions,
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat daftar board proyek.'),
         ]);
     }
 
     /**
      * Mengunduh berkas dokumen yang tersimpan pada storage lokal atau ringkasan dokumen bila hanya metadata.
+     * @route GET /workspace/kanban-task/documents/{document}/download (workspace.kanban-task.documents.download)
      */
     public function downloadDocument(WorkspaceDocument $document): BinaryFileResponse|\Symfony\Component\HttpFoundation\StreamedResponse
     {
@@ -178,6 +160,7 @@ class KanbanTaskController extends Controller
 
     /**
      * Memvalidasi input dan menyimpan task baru melalui TaskFacade.
+     * @route POST /workspace/api-data/kanban-task (workspace.kanban-task.store)
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
@@ -203,6 +186,7 @@ class KanbanTaskController extends Controller
 
     /**
      * Memvalidasi input dan memperbarui data task melalui TaskFacade.
+     * @route PUT /workspace/api-data/kanban-task/{task} (workspace.kanban-task.update)
      */
     public function update(Request $request, WorkspaceTask $task): RedirectResponse|JsonResponse
     {
@@ -229,6 +213,7 @@ class KanbanTaskController extends Controller
 
     /**
      * Memperbarui status kolom Kanban task melalui TaskFacade.
+     * @route PATCH /workspace/api-data/kanban-task/{task}/status (workspace.kanban-task.status)
      */
     public function updateStatus(Request $request, WorkspaceTask $task): RedirectResponse|JsonResponse
     {
@@ -246,6 +231,7 @@ class KanbanTaskController extends Controller
 
     /**
      * Mengubah status centang salah satu subtask melalui TaskFacade.
+     * @route PATCH /workspace/api-data/kanban-task/{task}/subtask (workspace.kanban-task.subtask)
      */
     public function toggleSubtask(Request $request, WorkspaceTask $task): RedirectResponse|JsonResponse
     {
@@ -265,6 +251,7 @@ class KanbanTaskController extends Controller
 
     /**
      * Menghapus task yang dipilih melalui TaskFacade.
+     * @route DELETE /workspace/api-data/kanban-task/{task} (workspace.kanban-task.destroy)
      */
     public function destroy(Request $request, WorkspaceTask $task): RedirectResponse|JsonResponse
     {
@@ -275,6 +262,7 @@ class KanbanTaskController extends Controller
 
     /**
      * Mengunggah berkas dokumentasi proyek dan menyimpannya ke database melalui DocumentFacade.
+     * @route POST /workspace/api-data/kanban-task/documents (workspace.kanban-task.documents.store)
      */
     public function storeDocument(Request $request): RedirectResponse|JsonResponse
     {
@@ -313,6 +301,7 @@ class KanbanTaskController extends Controller
 
     /**
      * Menghapus dokumen proyek dari database melalui DocumentFacade.
+     * @route DELETE /workspace/api-data/kanban-task/documents/{document} (workspace.kanban-task.documents.destroy)
      */
     public function destroyDocument(Request $request, WorkspaceDocument $document): RedirectResponse|JsonResponse
     {

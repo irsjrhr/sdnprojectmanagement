@@ -126,7 +126,7 @@
                 @php
                     $pid = (int) ($doc->project_id ?? 0);
                     if (! isset($tvPermCache[$pid])) {
-                        $tvPermCache[$pid] = $pid > 0 ? $projAuth->canInProject($currentUser, $pid, 'documentation.upload') : $projAuth->isSuperAdmin($currentUser);
+                        $tvPermCache[$pid] = $pid > 0 ? $projAuth->canPermissionInProject($currentUser, $pid, 'documentation.upload') : $projAuth->isSuperAdmin($currentUser);
                     }
                     $canBumpDoc = $tvPermCache[$pid];
                 @endphp

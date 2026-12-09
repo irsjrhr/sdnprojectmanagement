@@ -9,6 +9,7 @@ class AccountController extends Controller
 {
     /**
      * Menampilkan halaman pengaturan profil akun pengguna.
+     * @route GET /setting/account (setting.account)
      */
     public function index(): View
     {
