@@ -263,5 +263,5 @@ sequenceDiagram
 | :--- | :--- | :--- |
 | **Wave 2A (Fondasi Data)** | DDL SQL Server & Model/Observer | `db_sdnprojectmanagement_workspace_ddl.sql`, Seed data awal, 9 Model + 9 Observer di `AppServiceProvider` |
 | **Wave 2B (Core Project & Task)** | `kanban-project`, `kanban-task`, `category-status`, `calendar-timeline`, `dashboard` | `ProjectFacade/Service`, `TaskFacade/Service`, update controller & Blade async (`AppApi.loadHtml` + `AppApi.bindCrud`), Chart.js dashboard |
-| **Wave 2C (Team, SLA, Board, Messages, Setting)** | `teams`, `sla`, `board`, `messages`, `setting` | Migrasi data `localStorage` (`sla.js`, `board.js`) & dummy (`messages.js`, `teams`) ke DB via 3-Tier Services |
-| **Wave 2D (Documentation Suite)** | `brd`, `fsd`, `prd`, `erd`, `blueprints`, `tracking-version` | `DocumentFacade/Service`, integrasi `doc-tracker.js` & `tracking-version.js` ke API `/workspace/api-data/documentation/*` |
+| **Wave 2C (Team, SLA, Board, Messages, Setting)** | `teams`, `sla`, `board`, `messages`, `setting` | Batch 1 (`TeamFacade/Service`, `SlaFacade/Service`, `TeamsController`, `SlaController`, `index_async` + `api-data`) selesai; Batch 2 (`board`, `messages`, `setting`) |
+| **Wave 2D (Documentation Suite)** | `brd`, `fsd`, `prd`, `erd`, `blueprints`, `tracking-version` | `DocumentFacade/Service` (`get_data`, `get_category_data`, `store`, `destroy`) terintegrasi di Kanban Task Documentation Hub; lanjut integrasi halaman `/workspace/documentation/*` |

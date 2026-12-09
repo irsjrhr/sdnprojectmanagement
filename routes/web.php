@@ -78,12 +78,20 @@ Route::middleware('auth')->group(function () {
             Route::get('/kanban-task', [KanbanTaskController::class, 'index'])->name('kanban-task');
             Route::get('/kanban-task/async', [KanbanTaskController::class, 'indexAsync'])->name('kanban-task.async');
             Route::get('/kanban-task/sprint-analytics', [KanbanTaskController::class, 'sprintAnalyticsAsync'])->name('kanban-task.sprint-analytics');
+            Route::get('/kanban-task/documents-async', [KanbanTaskController::class, 'documentsAsync'])->name('kanban-task.documents.async');
+            Route::get('/kanban-task/documents/{document}/download', [KanbanTaskController::class, 'downloadDocument'])->name('kanban-task.documents.download');
 
             // [BE - SERVICE] Mutasi Data (Prefix URL: /workspace/api-data/...)
             Route::prefix('api-data')->group(function () {
                 Route::post('/kanban-task', [KanbanTaskController::class, 'store'])
                     ->middleware('role_or_permission:super admin|workspace.kanban-task.create')
                     ->name('kanban-task.store');
+                Route::post('/kanban-task/documents', [KanbanTaskController::class, 'storeDocument'])
+                    ->middleware('role_or_permission:super admin|workspace.kanban-task.create')
+                    ->name('kanban-task.documents.store');
+                Route::delete('/kanban-task/documents/{document}', [KanbanTaskController::class, 'destroyDocument'])
+                    ->middleware('role_or_permission:super admin|workspace.kanban-task.delete')
+                    ->name('kanban-task.documents.destroy');
                 Route::put('/kanban-task/{task}', [KanbanTaskController::class, 'update'])
                     ->middleware('role_or_permission:super admin|workspace.kanban-task.update')
                     ->name('kanban-task.update');
@@ -114,12 +122,45 @@ Route::middleware('auth')->group(function () {
             Route::get('/category-status/async', [CategoryStatusController::class, 'indexAsync'])->name('category-status.async');
         });
 
-        Route::get('/teams', [TeamsController::class, 'index'])
-            ->middleware('role_or_permission:super admin|workspace.teams.view')
-            ->name('teams');
-        Route::get('/sla', [SlaController::class, 'index'])
-            ->middleware('role_or_permission:super admin|workspace.sla.view')
-            ->name('sla');
+        // --- Module: Teams ---
+        Route::middleware('role_or_permission:super admin|workspace.teams.view')->group(function () {
+            // [FE] View Halaman & Partial Async
+            Route::get('/teams', [TeamsController::class, 'index'])->name('teams');
+            Route::get('/teams/async', [TeamsController::class, 'indexAsync'])->name('teams.async');
+
+            // [BE - SERVICE] Mutasi Data (Prefix URL: /workspace/api-data/...)
+            Route::prefix('api-data')->group(function () {
+                Route::post('/teams', [TeamsController::class, 'store'])
+                    ->middleware('role_or_permission:super admin|workspace.teams.create')
+                    ->name('teams.store');
+                Route::put('/teams/{member}', [TeamsController::class, 'update'])
+                    ->middleware('role_or_permission:super admin|workspace.teams.update')
+                    ->name('teams.update');
+                Route::delete('/teams/{member}', [TeamsController::class, 'destroy'])
+                    ->middleware('role_or_permission:super admin|workspace.teams.delete')
+                    ->name('teams.destroy');
+            });
+        });
+
+        // --- Module: SLA ---
+        Route::middleware('role_or_permission:super admin|workspace.sla.view')->group(function () {
+            // [FE] View Halaman & Partial Async
+            Route::get('/sla', [SlaController::class, 'index'])->name('sla');
+            Route::get('/sla/async', [SlaController::class, 'indexAsync'])->name('sla.async');
+
+            // [BE - SERVICE] Mutasi Data (Prefix URL: /workspace/api-data/...)
+            Route::prefix('api-data')->group(function () {
+                Route::post('/sla', [SlaController::class, 'store'])
+                    ->middleware('role_or_permission:super admin|workspace.sla.create')
+                    ->name('sla.store');
+                Route::put('/sla/{policy}', [SlaController::class, 'update'])
+                    ->middleware('role_or_permission:super admin|workspace.sla.update')
+                    ->name('sla.update');
+                Route::delete('/sla/{policy}', [SlaController::class, 'destroy'])
+                    ->middleware('role_or_permission:super admin|workspace.sla.delete')
+                    ->name('sla.destroy');
+            });
+        });
         Route::get('/board', [BoardController::class, 'index'])
             ->middleware('role_or_permission:super admin|workspace.board.view')
             ->name('board');

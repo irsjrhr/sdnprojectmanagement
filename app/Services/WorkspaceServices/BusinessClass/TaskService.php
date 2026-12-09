@@ -23,6 +23,7 @@ class TaskService extends BaseBusinessService
         return ResponseContract::success_ok('Filter task dimuat.', [
             'projects' => WorkspaceProject::with([
                 'lead',
+                'members.user',
                 'tasks' => fn ($q) => $q->with('assignee')->orderBy('due_date'),
             ])
                 ->withCount([
