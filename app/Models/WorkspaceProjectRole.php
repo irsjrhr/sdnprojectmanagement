@@ -30,7 +30,7 @@ class WorkspaceProjectRole extends Model
     {
         return $this->belongsToMany(
             WorkspaceProjectPermission::class,
-            'workspace_project_role_has_permissions',
+            'workspace_role_has_permission',
             'project_role_id',
             'project_permission_id'
         );

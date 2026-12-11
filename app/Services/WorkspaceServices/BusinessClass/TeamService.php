@@ -14,6 +14,7 @@ use App\Models\WorkspaceTask;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 class TeamService extends BaseBusinessService
@@ -132,6 +133,10 @@ class TeamService extends BaseBusinessService
         }
 
         $roleName = trim((string) $this->getPayloadValue('project_role', 'Developer'));
+        $roleId = Schema::connection('db_sdnprojectmanagement')->hasTable('workspace_project_roles')
+            ? WorkspaceProjectRole::whereRaw('LOWER(LTRIM(RTRIM(name))) = ?', [strtolower($roleName)])->value('id')
+            : null;
+
         $payload = [
             'project_id' => $projectId,
             'user_id' => $userId,
@@ -140,10 +145,11 @@ class TeamService extends BaseBusinessService
         ];
 
         if (Schema::connection('db_sdnprojectmanagement')->hasColumn('workspace_project_members', 'project_role_id')) {
-            $payload['project_role_id'] = WorkspaceProjectRole::whereRaw('LOWER(LTRIM(RTRIM(name))) = ?', [strtolower($roleName)])->value('id');
+            $payload['project_role_id'] = $roleId;
         }
 
         $member = WorkspaceProjectMember::create($payload);
+        $this->syncWorkspaceModelHasRole($projectId, $userId, $roleId ? (int) $roleId : null);
 
         return ResponseContract::created('Anggota tim berhasil ditambahkan ke proyek.', $member);
     }
@@ -172,6 +178,10 @@ class TeamService extends BaseBusinessService
         }
 
         $roleName = trim((string) $this->getPayloadValue('project_role', $member->project_role));
+        $roleId = Schema::connection('db_sdnprojectmanagement')->hasTable('workspace_project_roles')
+            ? WorkspaceProjectRole::whereRaw('LOWER(LTRIM(RTRIM(name))) = ?', [strtolower($roleName)])->value('id')
+            : null;
+
         $payload = [
             'project_id' => $projectId,
             'user_id' => $userId,
@@ -180,10 +190,11 @@ class TeamService extends BaseBusinessService
         ];
 
         if (Schema::connection('db_sdnprojectmanagement')->hasColumn('workspace_project_members', 'project_role_id')) {
-            $payload['project_role_id'] = WorkspaceProjectRole::whereRaw('LOWER(LTRIM(RTRIM(name))) = ?', [strtolower($roleName)])->value('id');
+            $payload['project_role_id'] = $roleId;
         }
 
         $member->update($payload);
+        $this->syncWorkspaceModelHasRole($projectId, $userId, $roleId ? (int) $roleId : null);
 
         return ResponseContract::success_ok('Data anggota tim berhasil diperbarui.', $member);
     }
@@ -200,8 +211,35 @@ class TeamService extends BaseBusinessService
         }
 
         $member->delete();
+        $this->syncWorkspaceModelHasRole((int) $member->project_id, (int) $member->user_id, null);
 
         return ResponseContract::success_ok('Anggota tim berhasil dihapus dari proyek.');
+    }
+
+    /**
+     * Menyinkronkan peran anggota proyek ke tabel workspace_model_has_role.
+     */
+    protected function syncWorkspaceModelHasRole(int $projectId, int $userId, ?int $roleId): void
+    {
+        if (! ProjectAuthorizationService::hasModelHasRoleTable() || $projectId <= 0 || $userId <= 0) {
+            return;
+        }
+
+        $conn = DB::connection('db_sdnprojectmanagement');
+        $conn->table('workspace_model_has_role')
+            ->where('project_id', $projectId)
+            ->where('model_id', $userId)
+            ->where('model_type', User::class)
+            ->delete();
+
+        if ($roleId) {
+            $conn->table('workspace_model_has_role')->insert([
+                'project_role_id' => $roleId,
+                'project_id' => $projectId,
+                'model_type' => User::class,
+                'model_id' => $userId,
+            ]);
+        }
     }
 
     /**

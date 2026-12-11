@@ -66,9 +66,9 @@ WHERE NOT EXISTS (
 );
 GO
 
--- 3. Mapping Role -> Permissions
+-- 3. Mapping Role -> Permissions (workspace_role_has_permission)
 -- Project Lead & Project Manager: Semua izin
-INSERT INTO dbo.workspace_project_role_has_permissions (project_role_id, project_permission_id)
+INSERT INTO dbo.workspace_role_has_permission (project_role_id, project_permission_id)
 SELECT r.id, p.id
 FROM dbo.workspace_project_roles r
 CROSS JOIN dbo.workspace_project_permissions p
@@ -76,13 +76,13 @@ WHERE r.name IN (N'Project Lead', N'Project Manager')
   AND r.deleted_at IS NULL
   AND p.deleted_at IS NULL
   AND NOT EXISTS (
-      SELECT 1 FROM dbo.workspace_project_role_has_permissions x
+      SELECT 1 FROM dbo.workspace_role_has_permission x
       WHERE x.project_role_id = r.id AND x.project_permission_id = p.id
   );
 GO
 
 -- Developer / Designer / DevOps: Semua view + create/update/move task, schedule, upload doc, manage whiteboard, sync github
-INSERT INTO dbo.workspace_project_role_has_permissions (project_role_id, project_permission_id)
+INSERT INTO dbo.workspace_role_has_permission (project_role_id, project_permission_id)
 SELECT r.id, p.id
 FROM dbo.workspace_project_roles r
 INNER JOIN dbo.workspace_project_permissions p
@@ -101,13 +101,13 @@ WHERE r.name IN (N'Lead Backend', N'Frontend Developer', N'Fullstack Developer',
   AND r.deleted_at IS NULL
   AND p.deleted_at IS NULL
   AND NOT EXISTS (
-      SELECT 1 FROM dbo.workspace_project_role_has_permissions x
+      SELECT 1 FROM dbo.workspace_role_has_permission x
       WHERE x.project_role_id = r.id AND x.project_permission_id = p.id
   );
 GO
 
 -- QA Engineer: Semua view + create/update/move task + upload doc
-INSERT INTO dbo.workspace_project_role_has_permissions (project_role_id, project_permission_id)
+INSERT INTO dbo.workspace_role_has_permission (project_role_id, project_permission_id)
 SELECT r.id, p.id
 FROM dbo.workspace_project_roles r
 INNER JOIN dbo.workspace_project_permissions p
@@ -122,7 +122,7 @@ WHERE r.name = N'QA Engineer'
   AND r.deleted_at IS NULL
   AND p.deleted_at IS NULL
   AND NOT EXISTS (
-      SELECT 1 FROM dbo.workspace_project_role_has_permissions x
+      SELECT 1 FROM dbo.workspace_role_has_permission x
       WHERE x.project_role_id = r.id AND x.project_permission_id = p.id
   );
 GO
@@ -135,4 +135,19 @@ INNER JOIN dbo.workspace_project_roles r
     ON LOWER(LTRIM(RTRIM(m.project_role))) = LOWER(LTRIM(RTRIM(r.name)))
 WHERE m.project_role_id IS NULL
   AND r.deleted_at IS NULL;
+GO
+
+-- 5. Backfill workspace_model_has_role dari workspace_project_members
+INSERT INTO dbo.workspace_model_has_role (project_role_id, project_id, model_type, model_id)
+SELECT m.project_role_id, m.project_id, N'App\Models\User', m.user_id
+FROM dbo.workspace_project_members m
+WHERE m.project_role_id IS NOT NULL
+  AND m.project_id IS NOT NULL
+  AND m.user_id IS NOT NULL
+  AND NOT EXISTS (
+      SELECT 1 FROM dbo.workspace_model_has_role mhr
+      WHERE mhr.project_id = m.project_id
+        AND mhr.model_id = m.user_id
+        AND mhr.model_type = N'App\Models\User'
+  );
 GO

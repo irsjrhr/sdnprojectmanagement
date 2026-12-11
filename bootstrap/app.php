@@ -22,7 +22,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn () => route('workspace.kanban-project'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        $exceptions->render(function (\Spatie\Permission\Exceptions\UnauthorizedException $e, \Illuminate\Http\Request $request) {
+        $renderAppForbidden = function (\Illuminate\Http\Request $request) {
             $message = '[Autorisasi Aplikasi] Anda tidak memiliki hak akses untuk tindakan ini.';
 
             if ($request->expectsJson() || $request->ajax()) {
@@ -33,6 +33,25 @@ return Application::configure(basePath: dirname(__DIR__))
                 ], 403);
             }
 
-            return response($message, 403);
+            return response()->view('errors.403', [
+                'message' => $message,
+                'authScope' => 'application',
+            ], 403);
+        };
+
+        $exceptions->render(function (\Spatie\Permission\Exceptions\UnauthorizedException $e, \Illuminate\Http\Request $request) use ($renderAppForbidden) {
+            return $renderAppForbidden($request);
+        });
+
+        $exceptions->render(function (\Illuminate\Auth\Access\AuthorizationException $e, \Illuminate\Http\Request $request) use ($renderAppForbidden) {
+            return $renderAppForbidden($request);
+        });
+
+        $exceptions->render(function (\Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException $e, \Illuminate\Http\Request $request) use ($renderAppForbidden) {
+            if (str_starts_with($e->getMessage(), '[Autorisasi Project]')) {
+                return null;
+            }
+
+            return $renderAppForbidden($request);
         });
     })->create();

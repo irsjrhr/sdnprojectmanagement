@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Workspace;
 
 use App\Http\Controllers\Controller;
 use App\Models\WorkspaceDocument;
+use App\Models\WorkspaceProject;
 use App\Models\WorkspaceTask;
 use App\Services\WorkspaceServices\FaceCade\BoardFacade;
 use App\Services\WorkspaceServices\FaceCade\DocumentFacade;
@@ -45,7 +46,7 @@ class KanbanTaskController extends Controller
      */
     public function indexAsync(Request $request): View
     {
-        $res = TaskFacade::execute('get_data', $request->only(['search', 'project_id', 'status', 'priority']), recordLog: false);
+        $res = TaskFacade::execute('get_data', $request->only(['search', 'project_id', 'status', 'priority']), recordLog: true);
 
         return view('workspace.kanban-task.index_async', [
             'tasks' => $res['data']['tasks'] ?? collect(),
@@ -106,6 +107,17 @@ class KanbanTaskController extends Controller
     }
 
     /**
+     * Memuat partial HTML shell Documentation Hub (header, dropzone & 7 kategori) secara asynchronous.
+     * @route GET /workspace/kanban-task/documentation-hub-async (workspace.kanban-task.documentation-hub.async)
+     */
+    public function documentationHubAsync(Request $request): View
+    {
+        $selectedProject = WorkspaceProject::find((int) $request->query('project_id'));
+
+        return view('workspace.kanban-task.documentation_hub_async', compact('selectedProject'));
+    }
+
+    /**
      * Memuat partial HTML daftar whiteboard yang terhubung dengan proyek yang dibuka secara asynchronous.
      * @route GET /workspace/kanban-task/boards-async (workspace.kanban-task.boards.async)
      */
@@ -121,6 +133,57 @@ class KanbanTaskController extends Controller
             'boards' => $res['data']['boards'] ?? collect(),
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat daftar board proyek.'),
         ]);
+    }
+
+    /**
+     * Memuat partial HTML Board & List View secara asynchronous.
+     * @route GET /workspace/kanban-task/board-list-async (workspace.kanban-task.board-list.async)
+     */
+    public function boardListAsync(Request $request): View
+    {
+        return view('workspace.kanban-task.board_list_async');
+    }
+
+    /**
+     * Memuat partial HTML Calendar & Timeline secara asynchronous.
+     * @route GET /workspace/kanban-task/timeline-async (workspace.kanban-task.timeline.async)
+     */
+    public function timelineAsync(Request $request): View
+    {
+        return view('workspace.kanban-task.timeline_async');
+    }
+
+    /**
+     * Memuat partial HTML Setting proyek secara asynchronous.
+     * @route GET /workspace/kanban-task/setting-async (workspace.kanban-task.setting.async)
+     */
+    public function settingAsync(Request $request): View
+    {
+        $project = WorkspaceProject::with('lead')->find((int) $request->query('project_id'));
+
+        return view('workspace.kanban-task.setting_async', compact('project'));
+    }
+
+    /**
+     * Memuat partial HTML GitHub Stream proyek secara asynchronous.
+     * @route GET /workspace/kanban-task/github-async (workspace.kanban-task.github.async)
+     */
+    public function githubAsync(Request $request): View
+    {
+        $project = WorkspaceProject::with(['lead', 'members'])->find((int) $request->query('project_id'));
+
+        return view('workspace.kanban-task.github_async', compact('project'));
+    }
+
+    /**
+     * Memuat partial HTML Overview proyek secara asynchronous.
+     * @route GET /workspace/kanban-task/overview-async (workspace.kanban-task.overview.async)
+     */
+    public function overviewAsync(Request $request): View
+    {
+        $project = WorkspaceProject::find((int) $request->query('project_id'));
+
+        return view('workspace.kanban-task.overview_async', compact('project'));
     }
 
     /**

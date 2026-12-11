@@ -248,18 +248,21 @@ $sidebarMenu = [
 'title' => 'Dashboard',
 'url' => route('workspace.dashboard'),
 'icon' => 'fa-solid fa-chart-pie',
+'permission' => 'workspace.dashboard.view',
 'active' => $currentPage === 'dashboard',
 ],
 [
 'title' => 'Kanban Project',
 'url' => route('workspace.kanban-project'),
 'icon' => 'fa-solid fa-layer-group',
+'permission' => 'workspace.kanban-project.view',
 'active' => in_array($currentPage, ['kanban-project', 'kanban-master']),
 ],
 [
 'title' => 'Kanban Task',
 'url' => '#',
 'icon' => 'fa-solid fa-table-columns',
+'permission' => 'workspace.kanban-task.view',
 'has_submenu' => true,
 'open' => $isKanbanTaskActive,
 'active' => $isKanbanTaskActive,
@@ -301,6 +304,7 @@ $sidebarMenu = [
 'title' => 'Calendar & Timeline',
 'url' => route('workspace.calendar-timeline'),
 'icon' => 'fa-solid fa-calendar-days',
+'permission' => 'workspace.calendar-timeline.view',
 'active' => in_array($currentPage, ['calendar-timeline', 'timeline', 'calendar']),
 ],
 [
@@ -315,36 +319,42 @@ $sidebarMenu = [
 'title' => 'BRD',
 'url' => route('workspace.documentation.brd'),
 'icon' => 'fa-solid fa-file-invoice fs-7 text-primary',
+'permission' => 'workspace.documentation.brd.view',
 'active' => $currentPage === 'brd',
 ],
 [
 'title' => 'FSD',
 'url' => route('workspace.documentation.fsd'),
 'icon' => 'fa-solid fa-file-code fs-7 text-success',
+'permission' => 'workspace.documentation.fsd.view',
 'active' => $currentPage === 'fsd',
 ],
 [
 'title' => 'PRD',
 'url' => route('workspace.documentation.prd'),
 'icon' => 'fa-solid fa-rectangle-list fs-7 text-info',
+'permission' => 'workspace.documentation.prd.view',
 'active' => $currentPage === 'prd',
 ],
 [
 'title' => 'ERD',
 'url' => route('workspace.documentation.erd'),
 'icon' => 'fa-solid fa-diagram-project fs-7 text-warning',
+'permission' => 'workspace.documentation.erd.view',
 'active' => $currentPage === 'erd',
 ],
 [
 'title' => 'Blueprints',
 'url' => route('workspace.documentation.blueprints'),
 'icon' => 'fa-solid fa-cubes-stacked fs-7 text-danger',
+'permission' => 'workspace.documentation.blueprints.view',
 'active' => $currentPage === 'blueprints',
 ],
 [
 'title' => 'Tracking Version',
 'url' => route('workspace.documentation.tracking-version'),
 'icon' => 'fa-solid fa-code-compare fs-7 text-primary',
+'permission' => 'workspace.documentation.tracking-version.view',
 'active' => in_array($currentPage, ['tracking-version', 'version-tracking']),
 ],
 ],
@@ -353,18 +363,21 @@ $sidebarMenu = [
 'title' => 'Teams',
 'url' => route('workspace.teams'),
 'icon' => 'fa-solid fa-user-group',
+'permission' => 'workspace.teams.view',
 'active' => $currentPage === 'teams',
 ],
 [
 'title' => 'SLA Tracking',
 'url' => route('workspace.sla'),
 'icon' => 'fa-solid fa-stopwatch-20',
+'permission' => 'workspace.sla.view',
 'active' => in_array($currentPage, ['sla', 'sla-tracking', 'sla-management']),
 ],
 [
 'title' => 'Whiteboard Studio',
 'url' => route('workspace.board'),
 'icon' => 'fa-solid fa-chalkboard-user',
+'permission' => 'workspace.board.view',
 'active' => in_array($currentPage, ['board', 'whiteboard', 'sketch']),
 ],
 ],
@@ -524,9 +537,23 @@ break;
                 @endif
             </div>
 
+            @php
+                $canAppPerm = static function (?string $perm): bool {
+                    if (! $perm) {
+                        return true;
+                    }
+                    $u = auth()->user();
+                    return $u && ($u->hasRole('super admin') || $u->can($perm));
+                };
+            @endphp
             <ul class="nav flex-column nav-list">
                 @foreach ($sec['items'] as $item)
+                @continue(! $canAppPerm($item['permission'] ?? null))
                 @if (!empty($item['has_submenu']))
+                @php
+                    $visibleSubmenu = array_values(array_filter($item['submenu'] ?? [], fn ($s) => $canAppPerm($s['permission'] ?? null)));
+                @endphp
+                @continue(empty($visibleSubmenu))
                 <li class="nav-item has-submenu {{ !empty($item['open']) ? 'open' : '' }}">
                     <a href="#"
                         class="nav-link d-flex align-items-center justify-content-between px-2.5 py-2 rounded {{ !empty($item['active']) ? 'text-dark fw-semibold active' : 'text-secondary' }}"
@@ -538,7 +565,7 @@ break;
                         <i class="fa-solid fa-chevron-down submenu-arrow fs-8 text-muted"></i>
                     </a>
                     <ul class="submenu list-unstyled ps-4 my-1">
-                        @foreach ($item['submenu'] as $sub)
+                        @foreach ($visibleSubmenu as $sub)
                         <li class="py-1">
                             <a href="{{ $sub['url'] }}"
                                 class="submenu-link {{ !empty($sub['view']) ? 'nav-view-link' : '' }} d-flex align-items-center gap-2 px-2 py-1.5 {{ !empty($sub['active']) ? 'active text-dark fw-bold' : 'text-secondary' }} text-decoration-none rounded fs-7"
@@ -571,7 +598,7 @@ break;
         @endforeach
         @endif
 
-        @if (!empty($sidebarMenu['categories']))
+        @if (!empty($sidebarMenu['categories']) && (auth()->user()?->hasRole('super admin') || auth()->user()?->can('workspace.category-status.view')))
         <div class="sidebar-section mb-4">
             <div class="section-header px-1 mb-2 d-flex align-items-center justify-content-between">
                 <span class="section-title text-uppercase fw-bold text-muted fs-8">Categories</span>
@@ -595,7 +622,7 @@ break;
         </div>
         @endif
 
-        @if (!empty($sidebarMenu['messages']))
+        @if (!empty($sidebarMenu['messages']) && (auth()->user()?->hasRole('super admin') || auth()->user()?->can('workspace.messages.view')))
         <div class="sidebar-section mb-2">
             <div class="section-header px-1 mb-2 d-flex align-items-center justify-content-between">
                 <span class="section-title text-uppercase fw-bold text-muted fs-8">Message</span>

@@ -42,6 +42,8 @@ class ProjectAuthorizationService
 
     protected static ?bool $hasAuthTables = null;
 
+    protected static ?bool $hasModelRoleTable = null;
+
     /** @var array<string, array<int, string>> */
     protected static array $permissionCache = [];
 
@@ -53,10 +55,23 @@ class ProjectAuthorizationService
         if (self::$hasAuthTables === null) {
             $schema = Schema::connection('db_sdnprojectmanagement');
             self::$hasAuthTables = $schema->hasTable('workspace_project_permissions')
-                && $schema->hasTable('workspace_project_role_has_permissions');
+                && $schema->hasTable('workspace_role_has_permission');
         }
 
         return self::$hasAuthTables;
+    }
+
+    /**
+     * Memeriksa apakah tabel pivot workspace_model_has_role sudah tersedia di db_sdnprojectmanagement.
+     */
+    public static function hasModelHasRoleTable(): bool
+    {
+        if (self::$hasModelRoleTable === null) {
+            self::$hasModelRoleTable = Schema::connection('db_sdnprojectmanagement')
+                ->hasTable('workspace_model_has_role');
+        }
+
+        return self::$hasModelRoleTable;
     }
 
     /**
@@ -90,7 +105,16 @@ class ProjectAuthorizationService
             ->pluck('project_id')
             ->all();
 
-        return array_values(array_unique(array_map('intval', array_merge($leadIds, $memberIds))));
+        $modelRoleIds = self::hasModelHasRoleTable()
+            ? DB::connection('db_sdnprojectmanagement')
+                ->table('workspace_model_has_role')
+                ->where('model_id', $user->id)
+                ->where('model_type', User::class)
+                ->pluck('project_id')
+                ->all()
+            : [];
+
+        return array_values(array_unique(array_map('intval', array_merge($leadIds, $memberIds, $modelRoleIds))));
     }
 
     /**
@@ -147,7 +171,9 @@ class ProjectAuthorizationService
             ->where('user_id', $user->id)
             ->first();
 
-        if (! $member) {
+        $roleId = $this->resolveUserProjectRoleId($user, $projectId, $member);
+
+        if (! $roleId && ! $member) {
             return self::$permissionCache[$cacheKey] = [];
         }
 
@@ -155,7 +181,6 @@ class ProjectAuthorizationService
             return self::$permissionCache[$cacheKey] = self::ALL_PERMISSIONS;
         }
 
-        $roleId = $this->resolveMemberRoleId($member);
         if (! $roleId) {
             return self::$permissionCache[$cacheKey] = [];
         }
@@ -164,6 +189,77 @@ class ProjectAuthorizationService
             'roles',
             fn ($q) => $q->where('workspace_project_roles.id', $roleId)
         )->pluck('slug')->all();
+    }
+
+    /**
+     * Mengembalikan informasi label role project milik user pada proyek tertentu.
+     *
+     * @return array{name: string, badge_class: string, source: string}
+     */
+    public function getUserProjectRoleInfo(?User $user, int $projectId): array
+    {
+        if (! $user || $projectId <= 0) {
+            return ['name' => 'Guest', 'badge_class' => 'bg-light text-muted border', 'source' => 'none'];
+        }
+
+        if ($this->isSuperAdmin($user)) {
+            return ['name' => 'Super Admin', 'badge_class' => 'bg-danger-subtle text-danger border border-danger-subtle', 'source' => 'global'];
+        }
+
+        $isLead = WorkspaceProject::where('id', $projectId)
+            ->where('lead_user_id', $user->id)
+            ->exists();
+
+        if ($isLead) {
+            return ['name' => 'Project Lead', 'badge_class' => 'bg-primary-subtle text-primary border border-primary-subtle', 'source' => 'lead'];
+        }
+
+        $member = WorkspaceProjectMember::where('project_id', $projectId)
+            ->where('user_id', $user->id)
+            ->first();
+
+        $roleId = $this->resolveUserProjectRoleId($user, $projectId, $member);
+        if ($roleId && self::hasProjectAuthTables()) {
+            $role = WorkspaceProjectRole::where('id', $roleId)->first(['name', 'badge_class']);
+            if ($role) {
+                return [
+                    'name' => $role->name,
+                    'badge_class' => $role->badge_class ?: 'bg-info-subtle text-info border border-info-subtle',
+                    'source' => 'project_role',
+                ];
+            }
+        }
+
+        if ($member && trim((string) $member->project_role) !== '') {
+            return [
+                'name' => trim((string) $member->project_role),
+                'badge_class' => 'bg-info-subtle text-info border border-info-subtle',
+                'source' => 'member',
+            ];
+        }
+
+        return ['name' => 'No Project Role', 'badge_class' => 'bg-light text-muted border', 'source' => 'none'];
+    }
+
+    /**
+     * Menyelesaikan project_role_id milik user pada suatu proyek (dari workspace_model_has_role atau member).
+     */
+    protected function resolveUserProjectRoleId(User $user, int $projectId, ?WorkspaceProjectMember $member = null): ?int
+    {
+        if (self::hasModelHasRoleTable()) {
+            $roleId = DB::connection('db_sdnprojectmanagement')
+                ->table('workspace_model_has_role')
+                ->where('project_id', $projectId)
+                ->where('model_id', $user->id)
+                ->where('model_type', User::class)
+                ->value('project_role_id');
+
+            if ($roleId) {
+                return (int) $roleId;
+            }
+        }
+
+        return $member ? $this->resolveMemberRoleId($member) : null;
     }
 
     /**

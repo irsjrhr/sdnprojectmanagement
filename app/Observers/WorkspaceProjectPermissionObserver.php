@@ -16,7 +16,7 @@ class WorkspaceProjectPermissionObserver extends BaseAuditObserver
     public function validateDeleteSoft(Model $model): void
     {
         $inUse = DB::connection('db_sdnprojectmanagement')
-            ->table('workspace_project_role_has_permissions')
+            ->table('workspace_role_has_permission')
             ->where('project_permission_id', $model->getKey())
             ->exists();
 

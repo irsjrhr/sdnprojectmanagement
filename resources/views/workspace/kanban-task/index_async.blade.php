@@ -26,9 +26,9 @@
                     @forelse ($items as $task)
                         @php
                             $pid = (int) ($task->project_id ?? 0);
-                            $canMoveTask = auth()->user()?->canInProject($pid, 'kanban-board.move_status') ?? false;
-                            $canUpdateTask = auth()->user()?->canInProject($pid, 'kanban-board.update') ?? false;
-                            $canDeleteTask = auth()->user()?->canInProject($pid, 'kanban-board.delete') ?? false;
+                            $canMoveTask = auth()->user()?->canPermissionInProject($pid, 'kanban-board.move_status') ?? false;
+                            $canUpdateTask = auth()->user()?->canPermissionInProject($pid, 'kanban-board.update') ?? false;
+                            $canDeleteTask = auth()->user()?->canPermissionInProject($pid, 'kanban-board.delete') ?? false;
                         @endphp
                         <div class="card border rounded-3 shadow-sm bg-white p-3 {{ $canMoveTask ? 'kanban-draggable-card' : '' }}" draggable="{{ $canMoveTask ? 'true' : 'false' }}" data-id="{{ $task->id }}" data-status="{{ $task->status }}" style="cursor: {{ $canMoveTask ? 'grab' : 'default' }};">
                             <div class="d-flex align-items-center justify-content-between mb-2">

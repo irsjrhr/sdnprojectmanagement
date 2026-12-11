@@ -21,7 +21,7 @@ class CheckProjectPermission
     /**
      * Memvalidasi hak akses user pada proyek tertentu berdasarkan permission proyek.
      */
-    public function handle(Request $request, Closure $next, string $permission): Response
+    public function handle(Request $request, Closure $next, string ...$permissions): Response
     {
         $user = $request->user();
         if (! $user) {
@@ -39,8 +39,20 @@ class CheckProjectPermission
             return $next($request);
         }
 
-        if (! $this->projectAuth->canPermissionInProject($user, $projectId, $permission)) {
-            $message = "[Autorisasi Project] Anda tidak memiliki hak akses '{$permission}' pada proyek ini.";
+        $permissionList = [];
+        foreach ($permissions as $item) {
+            foreach (explode('|', $item) as $part) {
+                $trimmed = trim($part);
+                if ($trimmed !== '') {
+                    $permissionList[] = $trimmed;
+                }
+            }
+        }
+        $permissionList = array_values(array_unique($permissionList));
+
+        if (! $this->projectAuth->canPermissionInProject($user, $projectId, $permissionList)) {
+            $label = implode(' / ', $permissionList);
+            $message = "[Autorisasi Project] Anda tidak memiliki hak akses '{$label}' pada proyek ini.";
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
                     'success' => false,

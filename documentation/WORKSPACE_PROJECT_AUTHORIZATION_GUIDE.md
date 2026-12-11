@@ -11,7 +11,7 @@ Aplikasi memisahkan secara tegas antara **Autorisasi Level Aplikasi (Global RBAC
 | Aspek | Autorisasi Level Aplikasi (Global RBAC) | Autorisasi Level Project Workspace (Per-Project RBAC) |
 | :--- | :--- | :--- |
 | **Tujuan** | Mengatur akses **menu & modul aplikasi** secara global | Mengatur **proyek mana saja** yang boleh dilihat user & **aksi/tab apa saja** di dalam tiap `project_id` |
-| **Tabel Utama** | `app`, `module`, `permissions`, `roles`, `model_has_roles`, `role_has_permissions` | `workspace_project_roles`, `workspace_project_module`, `workspace_project_permissions`, `workspace_project_role_has_permissions`, `workspace_project_members` |
+| **Tabel Utama** | `app`, `module`, `permissions`, `roles`, `model_has_roles`, `role_has_permissions` | `workspace_project_roles`, `workspace_project_module`, `workspace_project_permissions`, `workspace_role_has_permission`, `workspace_project_members` |
 | **Middleware** | `role_or_permission:super admin\|<app>.<module>.<fiture>` | `project.can:<module>.<action>` (`CheckProjectPermission`) |
 | **Blade Directive** | `@can(...)`, `@role(...)` (Spatie) | `@canPermissionInProject('...' \| [...], $projectId)` |
 | **Pesan Error 403** | `[Autorisasi Aplikasi] Anda tidak memiliki hak akses untuk tindakan ini.` | `[Autorisasi Project] Anda tidak memiliki hak akses '<slug>' pada proyek ini.` |
@@ -27,9 +27,9 @@ erDiagram
     workspace_projects ||--o{ workspace_project_members : "memiliki anggota"
     users ||--o{ workspace_project_members : "tergabung sebagai"
     workspace_project_roles ||--o{ workspace_project_members : "menetapkan role (project_role_id)"
-    workspace_project_roles ||--o{ workspace_project_role_has_permissions : "memiliki izin"
+    workspace_project_roles ||--o{ workspace_role_has_permission : "memiliki izin"
     workspace_project_module ||--o{ workspace_project_permissions : "1:N (project_module_id)"
-    workspace_project_permissions ||--o{ workspace_project_role_has_permissions : "diberikan ke role"
+    workspace_project_permissions ||--o{ workspace_role_has_permission : "diberikan ke role"
 
     workspace_projects {
         bigint id PK
@@ -68,7 +68,7 @@ erDiagram
         datetime2 deleted_at
     }
 
-    workspace_project_role_has_permissions {
+    workspace_role_has_permission {
         bigint project_role_id FK
         bigint project_permission_id FK
     }
@@ -88,7 +88,7 @@ erDiagram
 2. **`workspace_project_roles`**: Master daftar peran di dalam proyek (mis. `Project Lead`, `Project Manager`, `Lead Backend`, `Frontend Developer`, `QA Engineer`, dll.).
 3. **`workspace_project_module`**: Master daftar modul/tab di dalam proyek (11 tab pada Kanban Task), berelasi **One-to-Many (`1:N`)** ke `workspace_project_permissions` melalui `project_module_id`.
 4. **`workspace_project_permissions`**: Master daftar izin aksi di tiap modul proyek (format `<module-slug>.<aksi>`).
-5. **`workspace_project_role_has_permissions`**: Tabel pivot yang memetakan izin apa saja yang dimiliki oleh setiap `workspace_project_roles`.
+5. **`workspace_role_has_permission`**: Tabel pivot yang memetakan izin apa saja yang dimiliki oleh setiap `workspace_project_roles`.
 6. **`workspace_project_members`**: Menghubungkan `user_id` ke `project_id` beserta peran proyeknya (`project_role_id` -> `workspace_project_roles.id`). Satu user yang sama dapat memiliki peran berbeda di proyek A dan proyek B.
 
 *(Skrip SQL Server tersedia di `database/sql/db_sdnprojectmanagement_project_auth_ddl.sql` dan `database/sql/db_sdnprojectmanagement_project_auth_seed.sql`).*
@@ -119,21 +119,25 @@ erDiagram
 Request User (Web / AJAX)
    │
    ▼
-[1] Spatie Middleware (auth + role_or_permission) -> Cek akses Level Aplikasi
+[1] Route [FE - PAGE] Guard (auth + ->can('<app>.<module>.<action>')) -> Cek akses Level Aplikasi
    │   └─ Gagal -> 403 "[Autorisasi Aplikasi] Anda tidak memiliki hak akses untuk tindakan ini."
    ▼
 [2] Visibility Filter di Service & Sidebar
    │   └─ ProjectAuthorizationService::getAccessibleProjectIds($user)
    │      ├─ super admin -> null (akses semua proyek)
-   │      └─ User biasa  -> Hanya proyek dimana user = lead_user_id ATAU ada di workspace_project_members
+   │      └─ User biasa  -> Hanya proyek dimana user = lead_user_id ATAU ada di workspace_project_members / workspace_model_has_role
    ▼
-[3] Route Mutation Guard (Middleware: project.can:<slug>)
-   │   └─ CheckProjectPermission mengekstrak project_id dari query/input/model (task, document, member, board)
+[3] Route [FE - ASYNC] Guard (->middleware('project.can:<slug>')) -> Cek akses Level Project per partial
+   │   └─ CheckProjectPermission mendukung multi-permission ('|') pada partial async Workspace/Documentation
    │      └─ Gagal -> 403 "[Autorisasi Project] Anda tidak memiliki hak akses '<slug>' pada proyek ini."
    ▼
-[4] Blade UI & Directive (@canPermissionInProject)
-       └─ ProjectAuthorizationService::getUserProjectPermissions($user, $projectId) (di-cache per request)
-          └─ Menyembunyikan tab navigasi & tombol aksi yang tidak diizinkan
+[4] Route SECTION BE (api-data: auth saja) & Rendering JS
+   │   └─ Tidak ada pengecekan autorisasi di kode JS (cukup cek DOM container) maupun route api-data
+   ▼
+[5] Blade UI & Directive (@canPermissionInProject + Labeling Role)
+       └─ Header kanban-task menampilkan badge Role Anda (ProjectAuthorizationService::getUserProjectRoleInfo)
+       └─ Top nav menampilkan 11 tab secara penuh (autorisasi per-tab terjadi di URL route [FE - ASYNC]);
+          @canPermissionInProject hanya menyembunyikan tombol aksi yang tidak diizinkan
 ```
 
 ---
@@ -171,12 +175,26 @@ app(\App\Services\WorkspaceServices\ProjectAuthorizationService::class)
     ->canPermissionInProject($user, $projectId, 'documentation.upload');
 ```
 
-### C. Di Route (`routes/web.php`)
+### C. Di Route (`routes/web.php`) & Rendering JS
 ```php
-Route::post('/kanban-task', [KanbanTaskController::class, 'store'])
-    ->middleware(['role_or_permission:super admin|workspace.kanban-task.create', 'project.can:kanban-board.create'])
-    ->name('kanban-task.store');
-```
+// SECTION FE -> [FE - PAGE] memakai fluent ->can(...)
+Route::get('/workspace/kanban-task', [KanbanTaskController::class, 'index'])
+    ->can('workspace.kanban-task.view')
+    ->name('workspace.kanban-task');
 
-### D. Pengaturan di UI Aplikasi
+// SECTION FE -> [FE - ASYNC] Workspace/Documentation memakai ->middleware('project.can:...')
+Route::get('/workspace/kanban-task/setting-async', [KanbanTaskController::class, 'settingAsync'])
+    ->middleware('project.can:setting.view')
+    ->name('workspace.kanban-task.setting.async');
+
+// SECTION BE -> Route mutasi api-data cukup di bawah auth, tanpa middleware permission
+Route::post('/workspace/api-data/kanban-task', [KanbanTaskController::class, 'store'])
+    ->name('workspace.kanban-task.store');
+```
+- **Catatan Pattern JS**: Pengecekan autorisasi level aplikasi maupun level project **tidak dilakukan di rendering JS** (`AppApi.loadHtml`, handler async, atau script view); JS hanya mengecek keberadaan container DOM (`$('#...').length`), sedangkan proteksi per-partial async ditangani server via `project.can:...` dan tombol aksi di Blade (`@can` & `@canPermissionInProject`).
+
+### D. Pengaturan di UI Aplikasi & Tampilan Guard
 - Buka **Workspace → Kanban Project → tab Role & Permission Project** (atau **Workspace → Teams → tombol Project Role Permissions**) untuk mengatur checklist izin setiap `workspace_project_roles`, lengkap dengan fitur **Live Search** dan **Multi-Select Checkbox Filter** (Role & Permission) berbasis DOM.
+- Header `/workspace/kanban-task` menampilkan **labeling box `Role Anda`** (`ProjectAuthorizationService::getUserProjectRoleInfo()`) dan seluruh section tab (`Setting`, `GitHub Stream`, `Overview`, dll.) dimuat secara asynchronous.
+- Penolakan akses halaman (`403`) menggunakan tampilan terstruktur beranimasi pada `resources/views/errors/403.blade.php` yang membedakan badge/keterangan `[Autorisasi Aplikasi]` dan `[Autorisasi Project]`.
+- Navigasi sidebar (`resources/views/layouts/partials/sidebar.blade.php`) membungkus menu Workspace dengan `@can` level aplikasi, dan dropdown **Kanban Task** hanya menampilkan proyek yang dapat diakses oleh user.

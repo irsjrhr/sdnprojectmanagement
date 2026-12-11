@@ -49,31 +49,38 @@ $currentModule = 'workspace';
             <i class="fa-solid fa-list-check fs-4"></i>
         </div>
         <div>
-            <h1 class="project-title h3 fw-extrabold mb-0">
-                Kanban Tasks{{ $selectedProject ? ' — ' . $selectedProject->title : '' }}
-            </h1>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <h1 class="project-title h3 fw-extrabold mb-0">
+                    Kanban Tasks{{ $selectedProject ? ' — ' . $selectedProject->title : '' }}
+                </h1>
+                @if ($selectedProject)
+                @php
+                $currentProjectRoleInfo = app(\App\Services\WorkspaceServices\ProjectAuthorizationService::class)
+                ->getUserProjectRoleInfo(auth()->user(), (int) $selectedProject->id);
+                @endphp
+                <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-3 border bg-light-subtle shadow-xs"
+                    title="Role Anda pada proyek {{ $selectedProject->title }}">
+                    <span class="text-muted fs-8 fw-semibold">Role Anda:</span>
+                    <span class="badge rounded-pill px-2 py-1 fs-8 fw-semibold {{ $currentProjectRoleInfo['badge_class'] }}">
+                        <i class="fa-solid fa-user-shield me-1"></i>{{ $currentProjectRoleInfo['name'] }}
+                    </span>
+                </div>
+                @endif
+            </div>
             <span class="text-muted fs-7">
-                {{ $selectedProject ? 'Kode Proyek: ' . $selectedProject->code . ' • Kelola tugas khusus proyek ini' : 'Kelola daftar seluruh tugas proyek dan progres status secara dinamis' }}
+                {{ $selectedProject ? 'Kode Proyek: ' . $selectedProject->code . ' • Kelola tugas khusus proyek ini' : 'Pilih proyek untuk melihat dan mengelola papan Kanban tugas' }}
             </span>
         </div>
     </div>
 
+    @if ($selectedProject)
     <div class="d-flex flex-wrap align-items-center gap-2">
         <form id="filterForm" class="d-flex flex-wrap align-items-center gap-2">
             <div class="input-group" style="width: 195px;">
                 <span class="input-group-text bg-white"><i class="fa-solid fa-magnifying-glass text-muted fs-8"></i></span>
                 <input type="text" class="form-control fs-7" id="filterSearch" placeholder="Cari task / kode...">
             </div>
-            @if ($selectedProjectId === '')
-            <select class="form-select fs-7" id="filterProject" style="width: 185px;">
-                <option value="">Semua Proyek</option>
-                @foreach ($projects as $prj)
-                <option value="{{ $prj->id }}">{{ $prj->title }}</option>
-                @endforeach
-            </select>
-            @else
             <input type="hidden" id="filterProject" value="{{ $selectedProjectId }}">
-            @endif
             <select class="form-select fs-7" id="filterPriority" style="width: 140px;">
                 <option value="">Semua Prioritas</option>
                 <option value="Urgent">Urgent</option>
@@ -94,110 +101,310 @@ $currentModule = 'workspace';
         </button>
         @endcanPermissionInProject
     </div>
+    @else
+    <div class="d-flex align-items-center gap-2">
+        <div class="input-group input-group-sm" style="width: 260px;">
+            <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
+            <input type="text" class="form-control border-start-0 fs-7" id="searchKanbanProjectCards" placeholder="Cari nama atau kode proyek...">
+        </div>
+    </div>
+    @endif
 </section>
 
 @if ($selectedProject)
 <nav class="bg-white border-bottom px-4 pt-2 kanban-top-nav-scroll">
     <ul class="nav nav-tabs border-bottom-0 gap-1 fs-7 fw-semibold" id="kanbanProjectViewTabs">
-        @canPermissionInProject(['kanban-board.view', 'kanban-board.create', 'kanban-board.update', 'kanban-board.move_status', 'kanban-board.delete'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link active text-primary border-bottom border-2 border-primary bg-transparent px-3 py-2 view-tab-btn" data-target="#viewBoard">
                 <i class="fa-solid fa-table-columns text-primary me-1"></i> Kanban Board
             </button>
         </li>
-        @endcanPermissionInProject
-        @canPermissionInProject(['board-list-view.view'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewList">
                 <i class="fa-solid fa-list-check text-info me-1"></i> Board &amp; List View
             </button>
         </li>
-        @endcanPermissionInProject
-        @canPermissionInProject(['portofolio-dashboard.view'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewPortfolio">
                 <i class="fa-solid fa-chart-pie me-1" style="color: #6366f1;"></i> Portofolio Dashboard
             </button>
         </li>
-        @endcanPermissionInProject
-        @canPermissionInProject(['sprint-analytics.view'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewSprintAnalytics">
                 <i class="fa-solid fa-gauge-high text-success me-1"></i> Sprint Analytics
             </button>
         </li>
-        @endcanPermissionInProject
-        @canPermissionInProject(['calendar-timeline.view', 'calendar-timeline.schedule'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewTimeline">
                 <i class="fa-regular fa-calendar-days me-1" style="color: #0d9488;"></i> Calendar &amp; Timeline
             </button>
         </li>
-        @endcanPermissionInProject
-        @canPermissionInProject(['documentation.view', 'documentation.upload', 'documentation.delete'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewDocumentation">
                 <i class="fa-regular fa-folder-open text-warning me-1"></i> Documentation
             </button>
         </li>
-        @endcanPermissionInProject
-        @canPermissionInProject(['teams.view', 'teams.manage'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewTeams">
                 <i class="fa-solid fa-users me-1" style="color: #6366f1;"></i> Teams
             </button>
         </li>
-        @endcanPermissionInProject
-        @canPermissionInProject(['board-whiteboard.view', 'board-whiteboard.manage'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewWhiteboard">
                 <i class="fa-solid fa-chalkboard-user text-primary me-1"></i> Board (Whiteboard)
             </button>
         </li>
-        @endcanPermissionInProject
-        @canPermissionInProject(['setting.view', 'setting.manage'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewSetting">
                 <i class="fa-solid fa-gear text-secondary me-1"></i> Setting
             </button>
         </li>
-        @endcanPermissionInProject
-        @canPermissionInProject(['github-stream.view', 'github-stream.sync'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewGithub">
                 <i class="fa-brands fa-github text-dark me-1"></i> GitHub Stream
             </button>
         </li>
-        @endcanPermissionInProject
-        @canPermissionInProject(['overview.view'], $selectedProject?->id)
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewOverview">
                 <i class="fa-solid fa-circle-info text-warning me-1"></i> Overview
             </button>
         </li>
-        @endcanPermissionInProject
     </ul>
 </nav>
 @endif
 
 <div class="view-wrapper flex-grow-1 p-4" style="min-width: 0; overflow-x: hidden;">
+    @if (! $selectedProject)
     @php
-    $canViewKanbanBoard = auth()->user()?->canPermissionInProject((int) ($selectedProject?->id ?? 0), [
-        'kanban-board.view', 'kanban-board.create', 'kanban-board.update', 'kanban-board.move_status', 'kanban-board.delete',
-    ]) ?? false;
+    $dashTotalProjects = $projects->count();
+    $dashTotalTasks = $projects->sum('tasks_count');
+    $dashDoneTasks = $projects->sum('done_tasks_count');
+    $dashOverallPct = $dashTotalTasks > 0 ? (int) round(($dashDoneTasks / $dashTotalTasks) * 100) : 0;
     @endphp
-    <div id="viewBoard" class="view-content {{ $canViewKanbanBoard ? 'active' : '' }}" style="max-width: 100%; overflow-x: auto;">
-        @if ($canViewKanbanBoard)
+
+    <!-- KPI Summary Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border shadow-sm rounded-4 bg-white p-3 d-flex flex-row align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted fs-8 fw-bold text-uppercase d-block">Proyek Tersedia</span>
+                    <h3 class="h4 fw-bold mb-0 text-dark">{{ $dashTotalProjects }} Proyek</h3>
+                </div>
+                <div class="rounded-3 bg-primary-subtle text-primary p-3"><i class="fa-solid fa-layer-group fs-4"></i></div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border shadow-sm rounded-4 bg-white p-3 d-flex flex-row align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted fs-8 fw-bold text-uppercase d-block">Total Task</span>
+                    <h3 class="h4 fw-bold mb-0 text-dark">{{ $dashTotalTasks }} Tasks</h3>
+                </div>
+                <div class="rounded-3 bg-info-subtle text-info p-3"><i class="fa-solid fa-list-check fs-4"></i></div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border shadow-sm rounded-4 bg-white p-3 d-flex flex-row align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted fs-8 fw-bold text-uppercase d-block">Task Selesai</span>
+                    <h3 class="h4 fw-bold mb-0 text-success">{{ $dashDoneTasks }} Done</h3>
+                </div>
+                <div class="rounded-3 bg-success-subtle text-success p-3"><i class="fa-solid fa-circle-check fs-4"></i></div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-6 col-xl-3">
+            <div class="card border shadow-sm rounded-4 bg-white p-3 d-flex flex-row align-items-center justify-content-between">
+                <div>
+                    <span class="text-muted fs-8 fw-bold text-uppercase d-block">Rata-rata Progres</span>
+                    <h3 class="h4 fw-bold mb-0 text-primary">{{ $dashOverallPct }}%</h3>
+                </div>
+                <div class="rounded-3 bg-warning-subtle text-warning p-3"><i class="fa-solid fa-chart-line fs-4"></i></div>
+            </div>
+        </div>
+    </div>
+
+    @if ($projects->isEmpty())
+    <div class="card border shadow-sm rounded-4 bg-white p-5 text-center">
+        <div class="rounded-circle bg-light border d-inline-flex align-items-center justify-content-center mx-auto mb-3" style="width: 60px; height: 60px;">
+            <i class="fa-solid fa-folder-open fs-4 text-muted"></i>
+        </div>
+        <h5 class="fw-bold text-dark mb-1">Belum ada proyek yang dapat diakses</h5>
+        <p class="text-muted fs-7 mb-0">Anda belum terdaftar sebagai anggota atau Lead pada proyek mana pun.</p>
+    </div>
+    @else
+    @php $currentDashUserId = auth()->id(); @endphp
+    <div class="d-flex flex-column gap-4" id="kanbanProjectCardsGrid">
+        @foreach ($projects as $prj)
+        @php
+        $pTasks = (int) ($prj->tasks_count ?? 0);
+        $pDone = (int) ($prj->done_tasks_count ?? 0);
+        $pPct = $pTasks > 0 ? (int) round(($pDone / $pTasks) * 100) : (int) ($prj->progress ?? 0);
+        $prioColor = match ($prj->priority ?? 'Normal') {
+        'Urgent' => 'danger',
+        'High' => 'warning',
+        'Medium' => 'info',
+        default => 'secondary',
+        };
+        $myTasks = $prj->tasks
+        ->where('assignee_id', $currentDashUserId)
+        ->filter(fn ($t) => ! in_array(strtolower((string) ($t->status ?? '')), ['completed', 'done'], true))
+        ->values();
+        $myTasksPreview = $myTasks->take(5);
+        $searchBlob = strtolower(
+        ($prj->title ?? '') . ' ' .
+        ($prj->code ?? '') . ' ' .
+        ($prj->category ?? '') . ' ' .
+        ($prj->lead->name ?? '') . ' ' .
+        $myTasks->pluck('title')->implode(' ') . ' ' .
+        $myTasks->pluck('task_code')->implode(' ')
+        );
+        @endphp
+        <div class="kanban-project-card-col" data-search="{{ $searchBlob }}">
+            <div class="card border rounded-4 shadow-sm bg-white overflow-hidden">
+                <div class="card-header bg-white border-bottom px-4 py-3">
+                    <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+                        <div class="d-flex align-items-start gap-3">
+                            <span class="rounded-3 bg-primary-subtle text-primary d-inline-flex align-items-center justify-content-center flex-shrink-0" style="width: 44px; height: 44px;">
+                                <i class="{{ $prj->icon ?: 'fa-solid fa-folder-open' }} fs-5"></i>
+                            </span>
+                            <div>
+                                <div class="d-flex flex-wrap align-items-center gap-2 mb-1">
+                                    <span class="badge bg-light text-muted border font-monospace fs-9">{{ $prj->code }}</span>
+                                    <span class="badge bg-{{ $prioColor }}-subtle text-{{ $prioColor }} fs-9">{{ $prj->priority ?? 'Normal' }}</span>
+                                    <span class="badge bg-primary-subtle text-primary text-uppercase fs-9">{{ $prj->status ?? 'active' }}</span>
+                                    <span class="text-muted fs-8">
+                                        <i class="fa-regular fa-user me-1"></i>{{ $prj->lead->name ?? 'Unassigned' }}
+                                        &bull; <i class="fa-solid fa-users ms-1 me-1"></i>{{ $prj->members->count() }} anggota
+                                    </span>
+                                </div>
+                                <h5 class="fw-bold text-dark mb-1">{{ $prj->title }}</h5>
+                                <p class="text-muted fs-8 mb-0">{{ \Illuminate\Support\Str::limit($prj->description ?? 'Kelola papan Kanban, sprint, dokumentasi, dan tim proyek ini.', 160) }}</p>
+                            </div>
+                        </div>
+
+                        <div class="d-flex flex-column flex-sm-row align-items-sm-center gap-3 flex-shrink-0">
+                            <div style="min-width: 190px;">
+                                <div class="d-flex justify-content-between fs-8 mb-1">
+                                    <span class="text-muted fw-semibold">Progress Proyek</span>
+                                    <span class="fw-bold text-dark">{{ $pDone }}/{{ $pTasks }} ({{ $pPct }}%)</span>
+                                </div>
+                                <div class="progress rounded-pill" style="height: 7px;">
+                                    <div class="progress-bar bg-primary rounded-pill" style="width: {{ $pPct }}%;"></div>
+                                </div>
+                            </div>
+                            <a href="{{ route('workspace.kanban-task', ['project_id' => $prj->id]) }}"
+                                class="btn btn-primary btn-sm rounded-3 fs-8 fw-semibold px-3 py-2 shadow-sm text-nowrap">
+                                Buka Board <i class="fa-solid fa-arrow-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-body p-0">
+                    <div class="px-4 py-2 bg-light-subtle border-bottom d-flex align-items-center justify-content-between">
+                        <div class="fs-8 fw-bold text-dark">
+                            <i class="fa-solid fa-list-check text-primary me-2"></i>Daftar Task Anda (Belum Selesai)
+                            <span class="badge bg-primary-subtle text-primary rounded-pill ms-1">{{ $myTasks->count() }}</span>
+                        </div>
+                        <span class="text-muted fs-8">Total task proyek: {{ $pTasks }}</span>
+                    </div>
+
+                    @if ($myTasks->isEmpty())
+                    <div class="px-4 py-3 text-muted fs-8 d-flex align-items-center gap-2">
+                        <i class="fa-regular fa-circle-check text-success"></i>
+                        <span>Tidak ada task yang belum selesai untuk Anda pada proyek ini.</span>
+                    </div>
+                    @else
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0 fs-8">
+                            <thead class="table-light text-muted">
+                                <tr>
+                                    <th class="ps-4" style="width: 120px;">Kode</th>
+                                    <th>Judul Task</th>
+                                    <th style="width: 110px;">Prioritas</th>
+                                    <th style="width: 130px;">Status</th>
+                                    <th style="width: 130px;">Due Date</th>
+                                    <th class="pe-4" style="width: 150px;">Progress</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($myTasksPreview as $taskItem)
+                                @php
+                                $tPrioColor = match (strtolower((string) ($taskItem->priority ?? 'normal'))) {
+                                'urgent', 'critical' => 'danger',
+                                'high' => 'warning',
+                                'medium' => 'info',
+                                default => 'secondary',
+                                };
+                                $tStatusRaw = strtolower((string) ($taskItem->status ?? 'todo'));
+                                $tStatusColor = match ($tStatusRaw) {
+                                'completed', 'done' => 'success',
+                                'in_progress', 'in progress', 'doing' => 'primary',
+                                'review', 'in_review' => 'warning',
+                                'blocked' => 'danger',
+                                default => 'secondary',
+                                };
+                                $tStatusLabel = ucwords(str_replace('_', ' ', $tStatusRaw));
+                                $tProgress = (int) ($taskItem->progress ?? 0);
+                                @endphp
+                                <tr>
+                                    <td class="ps-4 font-monospace text-muted fw-semibold">{{ $taskItem->task_code ?? ('#' . $taskItem->id) }}</td>
+                                    <td>
+                                        <a href="{{ route('workspace.kanban-task', ['project_id' => $prj->id]) }}" class="text-dark fw-semibold text-decoration-none">
+                                            {{ $taskItem->title }}
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ $tPrioColor }}-subtle text-{{ $tPrioColor }}">{{ $taskItem->priority ?? 'Normal' }}</span>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-{{ $tStatusColor }}-subtle text-{{ $tStatusColor }}">{{ $tStatusLabel }}</span>
+                                    </td>
+                                    <td class="text-muted">
+                                        @if (! empty($taskItem->due_date))
+                                        <i class="fa-regular fa-calendar me-1"></i>{{ \Carbon\Carbon::parse($taskItem->due_date)->format('d M Y') }}
+                                        @else
+                                        <span class="text-muted">-</span>
+                                        @endif
+                                    </td>
+                                    <td class="pe-4">
+                                        <div class="d-flex align-items-center gap-2">
+                                            <div class="progress flex-grow-1 rounded-pill" style="height: 6px;">
+                                                <div class="progress-bar bg-{{ $tStatusColor }} rounded-pill" style="width: {{ $tProgress }}%;"></div>
+                                            </div>
+                                            <span class="fw-semibold text-dark" style="min-width: 32px;">{{ $tProgress }}%</span>
+                                        </div>
+                                    </td>
+                                </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    @if ($myTasks->count() > 5)
+                    <div class="px-4 py-2 bg-light-subtle border-top d-flex align-items-center justify-content-between">
+                        <span class="text-muted fs-8">Menampilkan 5 dari {{ $myTasks->count() }} task belum selesai</span>
+                        <a href="{{ route('workspace.kanban-task', ['project_id' => $prj->id]) }}"
+                            class="btn btn-outline-primary btn-sm rounded-3 fs-8 fw-semibold px-3">
+                            More (+{{ $myTasks->count() - 5 }} task) <i class="fa-solid fa-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                    @endif
+                    @endif
+                </div>
+            </div>
+        </div>
+        @endforeach
+    </div>
+    @endif
+    @else
+    <div id="viewBoard" class="view-content active" style="max-width: 100%; overflow-x: auto;">
         <div id="asyncTableContainer">
             <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
                 <div class="spinner-border text-primary mx-auto mb-2" role="status"></div>
                 <div class="fs-7">Memuat papan tugas...</div>
             </div>
         </div>
-        @endif
     </div>
 
-    @if ($selectedProject)
     <div id="viewPortfolio" class="view-content">
         <div id="portfolioAsyncContainer">
             <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
@@ -217,313 +424,37 @@ $currentModule = 'workspace';
     </div>
 
     <div id="viewList" class="view-content" style="max-width: 100%; overflow-x: auto;">
-        <div class="card shadow-sm border rounded-4 p-4 bg-white">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
-                <div>
-                    <h5 class="fw-extrabold text-dark mb-0">Board &amp; List Tasks View</h5>
-                    <span class="text-muted fs-8">Switch between interactive grid cards and structured tabular task data.</span>
-                </div>
-
-                <div class="d-flex align-items-center gap-2">
-                    <ul class="nav nav-pills bg-light p-1 rounded-3 board-list-subtabs fs-8 fw-semibold">
-                        <li class="nav-item">
-                            <button type="button" class="nav-link active px-3 py-1.5" id="btnSubGridBoard">
-                                <i class="fa-solid fa-grip me-1"></i> Grid Board
-                            </button>
-                        </li>
-                        <li class="nav-item">
-                            <button type="button" class="nav-link px-3 py-1.5" id="btnSubTableList">
-                                <i class="fa-solid fa-table-list me-1"></i> Table List
-                            </button>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            <div id="subviewGridBoard" class="board-list-subview active">
-                <div id="boardGridCardsContainer" style="display: grid; grid-template-columns: repeat(4, minmax(280px, 1fr)); gap: 1rem; min-width: 1168px;"></div>
-            </div>
-
-            <div id="subviewTableList" class="board-list-subview">
-                <div class="table-responsive border rounded-3 overflow-hidden">
-                    <table class="table table-hover align-middle mb-0 fs-7 timeline-schedule-table">
-                        <thead>
-                            <tr>
-                                <th class="ps-3">Code</th>
-                                <th>Task &amp; Tags</th>
-                                <th>Status</th>
-                                <th>Priority</th>
-                                <th style="width: 150px;">Checklist / Progress</th>
-                                <th>Assignee</th>
-                                <th>Estimate</th>
-                                <th>Due Date</th>
-                                <th class="pe-3 text-end">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody id="boardListTableBody"></tbody>
-                    </table>
-                </div>
+        <div id="boardListAsyncContainer">
+            <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
+                <div class="spinner-border spinner-border-sm text-primary mx-auto mb-2" role="status"></div>
+                <div class="fs-7">Memuat Board &amp; List View...</div>
             </div>
         </div>
     </div>
 
     <div id="viewTimeline" class="view-content">
-        <div class="card shadow-sm border rounded-4 p-4 bg-white">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn btn-sm btn-light border" id="calPrevMonth" title="Bulan Sebelumnya">
-                        <i class="fa-solid fa-chevron-left"></i>
-                    </button>
-                    <h5 class="fw-extrabold mb-0 px-2" id="calMonthLabel">-</h5>
-                    <button type="button" class="btn btn-sm btn-light border" id="calNextMonth" title="Bulan Berikutnya">
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary ms-1 fs-8" id="calTodayBtn">Today</button>
-                </div>
-
-                <div class="d-flex flex-wrap align-items-center gap-3">
-                    <div class="d-flex align-items-center gap-2 fs-8">
-                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">To Do</span>
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">In Progress</span>
-                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Review</span>
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">Completed</span>
-                    </div>
-                    <ul class="nav nav-pills bg-light p-1 rounded-3 calendar-subtabs fs-8 fw-semibold" role="tablist">
-                        <li class="nav-item">
-                            <button type="button" class="nav-link active px-3 py-1.5" id="btnModeCalendar">
-                                <i class="fa-regular fa-calendar me-1"></i> Calendar Grid
-                            </button>
-                        </li>
-                        <li class="nav-item">
-                            <button type="button" class="nav-link px-3 py-1.5" id="btnModeGantt">
-                                <i class="fa-solid fa-bars-staggered me-1"></i> Gantt Timeline
-                            </button>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="text-muted fs-8 mb-3">
-                <i class="fa-solid fa-circle-info text-primary me-1"></i>
-                <strong>Schedule Manager</strong> &mdash; Klik pada task mana pun untuk melihat atau mengubah jadwal <em>due date</em>-nya.
-            </div>
-
-            <div id="calGridWrapper">
-                <div class="mb-2 text-center fw-bold fs-8 text-uppercase text-muted" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px;">
-                    <div>Sun</div>
-                    <div>Mon</div>
-                    <div>Tue</div>
-                    <div>Wed</div>
-                    <div>Thu</div>
-                    <div>Fri</div>
-                    <div>Sat</div>
-                </div>
-                <div id="calGridDays" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px;"></div>
-            </div>
-
-            <div id="ganttTimelineWrapper" class="d-none">
-                <div class="border rounded-4 overflow-hidden bg-white">
-                    <div class="gantt-grid-header">
-                        <div>Task &amp; Assignee</div>
-                        <div class="text-center">W1 (1-7)</div>
-                        <div class="text-center">W2 (8-14)</div>
-                        <div class="text-center">W3 (15-21)</div>
-                        <div class="text-center">W4 (22-31)</div>
-                        <div class="text-end">Status &amp; Due</div>
-                    </div>
-                    <div id="ganttTimelineRows" class="p-3 d-flex flex-column gap-2"></div>
-                </div>
+        <div id="timelineAsyncContainer">
+            <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
+                <div class="spinner-border spinner-border-sm text-primary mx-auto mb-2" role="status"></div>
+                <div class="fs-7">Memuat Calendar &amp; Timeline proyek...</div>
             </div>
         </div>
     </div>
 
+
+    <!-- View Async Documentation -->
     <div id="viewDocumentation" class="view-content">
-        <!-- Documentation Header Card -->
-        <div class="card shadow-sm border rounded-4 p-4 bg-white mb-4">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="p-3 bg-warning-subtle text-warning rounded-3 d-flex align-items-center justify-content-center shadow-xs" style="width: 52px; height: 52px;">
-                        <i class="fa-solid fa-folder-open fs-3 text-warning"></i>
-                    </div>
-                    <div>
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <h2 class="h5 fw-bold mb-0 text-dark">Project Documentation &amp; Asset Repository</h2>
-                            <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-8 px-2 py-0.5 rounded-2 fw-semibold">Synchronized Hub</span>
-                        </div>
-                        <span class="fs-8 text-muted mt-0.5 d-block">Pusat master spesifikasi BRD, FSD, PRD, ERD, Blueprint, UI/UX asset, serta arsip file dokumen terintegrasi langsung dengan Track Versioning.</span>
-                    </div>
-                </div>
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <button type="button" class="btn btn-sm btn-primary rounded-3 d-flex align-items-center gap-2 px-3 py-2 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#uploadTaskDocModal">
-                        <i class="fa-solid fa-cloud-arrow-up fs-6"></i>
-                        <span>Upload File Dokumentasi</span>
-                    </button>
-                    <a href="{{ route('workspace.documentation.tracking-version') }}" class="btn btn-sm btn-outline-secondary rounded-3 d-flex align-items-center gap-1.5 px-3 py-2 fw-semibold">
-                        <i class="fa-solid fa-timeline"></i> Track Versioning
-                    </a>
-                </div>
+        <div id="documentationHubAsyncContainer">
+            <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
+                <div class="spinner-border spinner-border-sm text-primary mx-auto mb-2" role="status"></div>
+                <div class="fs-7">Memuat pusat dokumentasi proyek...</div>
             </div>
-
-            <!-- Quick Jump Module Pills -->
-            <div class="d-flex flex-wrap align-items-center gap-2 pt-3 mt-3 border-top">
-                <span class="fs-8 text-muted fw-bold text-uppercase me-1"><i class="fa-solid fa-bolt me-1 text-primary"></i> Master Specs:</span>
-                <a href="{{ route('workspace.documentation.brd') }}" class="btn btn-xs btn-outline-primary rounded-pill fs-8 px-3 py-1 fw-semibold">
-                    <i class="fa-solid fa-file-invoice me-1"></i> BRD
-                </a>
-                <a href="{{ route('workspace.documentation.fsd') }}" class="btn btn-xs btn-outline-success rounded-pill fs-8 px-3 py-1 fw-semibold">
-                    <i class="fa-solid fa-file-code me-1"></i> FSD
-                </a>
-                <a href="{{ route('workspace.documentation.prd') }}" class="btn btn-xs btn-outline-info rounded-pill fs-8 px-3 py-1 fw-semibold">
-                    <i class="fa-solid fa-rectangle-list me-1"></i> PRD
-                </a>
-                <a href="{{ route('workspace.documentation.erd') }}" class="btn btn-xs btn-outline-warning rounded-pill fs-8 px-3 py-1 fw-semibold">
-                    <i class="fa-solid fa-diagram-project me-1"></i> ERD
-                </a>
-                <a href="{{ route('workspace.documentation.blueprints') }}" class="btn btn-xs btn-outline-danger rounded-pill fs-8 px-3 py-1 fw-semibold">
-                    <i class="fa-solid fa-cubes-stacked me-1"></i> Blueprints
-                </a>
-            </div>
-        </div>
-
-        @canPermissionInProject('documentation.upload', $selectedProject?->id)
-        <!-- Drag & Drop Upload Quick Zone -->
-        <div class="card shadow-sm border rounded-4 p-4 bg-white mb-4">
-            <div class="p-4 border-2 border-dashed rounded-4 text-center bg-light-subtle cursor-pointer doc-dropzone" id="quickTaskDocDropzone" style="border-style: dashed !important; border-color: #cbd5e1 !important;">
-                <div class="d-flex flex-column align-items-center justify-content-center py-2">
-                    <div class="p-3 bg-primary-subtle text-primary rounded-circle mb-3 d-flex align-items-center justify-content-center shadow-xs" style="width: 60px; height: 60px;">
-                        <i class="fa-solid fa-cloud-arrow-up fs-3"></i>
-                    </div>
-                    <h5 class="fw-bold text-dark fs-6 mb-1">Drag &amp; drop berkas dokumentasi Anda ke sini</h5>
-                    <p class="text-muted fs-8 mb-3">Mendukung semua format berkas: PDF, DOCX, XLSX, PPTX, PNG, JPG, SVG, ZIP, RAR, TXT, MD, DRAWIO, SQL (Maks. 100MB per file)</p>
-                    <button type="button" class="btn btn-sm btn-primary rounded-3 px-4 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#uploadTaskDocModal">
-                        <i class="fa-solid fa-folder-open me-1.5"></i> Pilih Berkas untuk Diunggah
-                    </button>
-                </div>
-            </div>
-        </div>
-        @endcanPermissionInProject
-
-        @php
-        $docCategories = [
-        'brd' => [
-        'title' => 'Business Requirements Document (BRD)',
-        'desc' => 'Kebutuhan bisnis, scope baseline, dan kepatuhan enterprise',
-        'icon' => 'fa-file-invoice',
-        'iconClass' => 'bg-primary-subtle text-primary',
-        'btnClass' => 'btn-outline-primary',
-        'btnLabel' => 'Buka Master BRD',
-        'route' => route('workspace.documentation.brd'),
-        ],
-        'fsd' => [
-        'title' => 'Functional Specification Document (FSD)',
-        'desc' => 'Spesifikasi logika teknis, arsitektur event, dan state machine',
-        'icon' => 'fa-file-code',
-        'iconClass' => 'bg-success-subtle text-success',
-        'btnClass' => 'btn-outline-success',
-        'btnLabel' => 'Buka Master FSD',
-        'route' => route('workspace.documentation.fsd'),
-        ],
-        'prd' => [
-        'title' => 'Product Requirements Document (PRD)',
-        'desc' => 'Fitur produk, user journey, acceptance criteria, dan roadmap',
-        'icon' => 'fa-rectangle-list',
-        'iconClass' => 'bg-info-subtle text-info',
-        'btnClass' => 'btn-outline-info',
-        'btnLabel' => 'Buka Master PRD',
-        'route' => route('workspace.documentation.prd'),
-        ],
-        'erd' => [
-        'title' => 'Entity Relationship Diagram (ERD)',
-        'desc' => 'Struktur relasi tabel database, foreign keys, dan indeks skema',
-        'icon' => 'fa-diagram-project',
-        'iconClass' => 'bg-warning-subtle text-warning',
-        'btnClass' => 'btn-outline-warning',
-        'btnLabel' => 'Buka Master ERD',
-        'route' => route('workspace.documentation.erd'),
-        ],
-        'blueprint' => [
-        'title' => 'Architecture & System Blueprints',
-        'desc' => 'Diagram infrastruktur cloud, CI/CD pipeline, dan topologi jaringan',
-        'icon' => 'fa-cubes-stacked',
-        'iconClass' => 'bg-danger-subtle text-danger',
-        'btnClass' => 'btn-outline-danger',
-        'btnLabel' => 'Buka Master Blueprints',
-        'route' => route('workspace.documentation.blueprints'),
-        ],
-        'assets' => [
-        'title' => 'UI/UX Assets & Source Packages',
-        'desc' => 'Paket desain UI/UX, komponen token, gambar, dan arsip source code',
-        'icon' => 'fa-file-zipper',
-        'iconClass' => 'bg-secondary-subtle text-dark',
-        'btnClass' => 'btn-outline-secondary',
-        'btnLabel' => 'Track Versioning',
-        'route' => route('workspace.documentation.tracking-version'),
-        ],
-        'other' => [
-        'title' => 'General & Other Documentation',
-        'desc' => 'Dokumen QA checklist, SOP operasional, dan arsip pendukung lainnya',
-        'icon' => 'fa-folder-open',
-        'iconClass' => 'bg-light text-secondary border',
-        'btnClass' => 'btn-outline-secondary',
-        'btnLabel' => 'Track Versioning',
-        'route' => route('workspace.documentation.tracking-version'),
-        ],
-        ];
-        @endphp
-
-        <!-- Category Boxes (Async Search & Pagination per Category) -->
-        <div class="d-flex flex-column gap-4" id="docCategoryBoxesWrapper">
-            @foreach ($docCategories as $catKey => $catBox)
-            <div class="card shadow-sm border rounded-4 bg-white overflow-hidden" id="doc-{{ $catKey }}">
-                <div class="card-header bg-white border-bottom p-3 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                    <div class="d-flex align-items-center gap-3">
-                        <div class="p-2.5 {{ $catBox['iconClass'] }} rounded-3 d-flex align-items-center justify-content-center" style="width: 42px; height: 42px;">
-                            <i class="fa-solid {{ $catBox['icon'] }} fs-5"></i>
-                        </div>
-                        <div>
-                            <div class="d-flex align-items-center gap-2 flex-wrap">
-                                <h5 class="mb-0 fs-6 fw-bold text-dark">{{ $catBox['title'] }}</h5>
-                                <span class="badge bg-light text-muted border font-monospace fs-8" id="docCount_{{ $catKey }}">0 Items</span>
-                            </div>
-                            <span class="fs-8 text-muted">{{ $catBox['desc'] }}</span>
-                        </div>
-                    </div>
-
-                    <div class="d-flex flex-wrap align-items-center gap-2">
-                        <form class="d-flex flex-wrap align-items-center gap-1.5 doc-cat-filter-form" data-doc-type="{{ $catKey }}">
-                            <div class="input-group input-group-sm" style="width: 195px;">
-                                <span class="input-group-text bg-light border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass fs-8"></i></span>
-                                <input type="text" class="form-control border-start-0 fs-8 doc-cat-search" data-doc-type="{{ $catKey }}" id="docSearch_{{ $catKey }}" placeholder="Cari di {{ strtoupper($catKey) }}...">
-                            </div>
-                            <select class="form-select form-select-sm fs-8 w-auto doc-cat-per-page" data-doc-type="{{ $catKey }}" id="docPerPage_{{ $catKey }}">
-                                <option value="5" selected>5 / hal</option>
-                                <option value="10">10 / hal</option>
-                                <option value="25">25 / hal</option>
-                            </select>
-                            <button type="submit" class="btn btn-outline-primary btn-sm fs-8 fw-semibold">
-                                <i class="fa-solid fa-magnifying-glass me-1"></i> Cari
-                            </button>
-                            <button type="button" class="btn btn-light border btn-sm fs-8 btn-reset-doc-cat" data-doc-type="{{ $catKey }}" title="Reset Filter">
-                                <i class="fa-solid fa-rotate-left"></i>
-                            </button>
-                        </form>
-                        <a href="{{ $catBox['route'] }}" class="btn btn-sm {{ $catBox['btnClass'] }} rounded-3 fs-8 fw-semibold">
-                            {{ $catBox['btnLabel'] }} <i class="fa-solid fa-arrow-right ms-1"></i>
-                        </a>
-                    </div>
-                </div>
-
-                <div id="docCategoryContainer_{{ $catKey }}" class="doc-category-async-container" data-doc-type="{{ $catKey }}">
-                    <div class="p-4 text-center text-muted fs-8">
-                        <div class="spinner-border spinner-border-sm text-primary me-1" role="status"></div>
-                        Memuat dokumen {{ strtoupper($catKey) }}...
-                    </div>
-                </div>
-            </div>
-            @endforeach
         </div>
     </div>
+    <!-- End Of View Async Documentation -->
 
+
+    <!-- View Async Teams -->
     <div id="viewTeams" class="view-content">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
             <div>
@@ -584,7 +515,10 @@ $currentModule = 'workspace';
             </div>
         </div>
     </div>
+    <!-- End Of View Async Teams -->
 
+
+    <!-- View Async Whiteboard -->
     <div id="viewWhiteboard" class="view-content">
         <div class="board-container embedded-mode mb-4" id="projWhiteboardContainer">
             <div class="board-header-bar">
@@ -724,237 +658,43 @@ $currentModule = 'workspace';
             </div>
         </div>
     </div>
+    <!-- End Of View Async Whiteboard -->
 
+
+    <!-- View Async Setting -->
     <div id="viewSetting" class="view-content">
-        <div class="row g-4">
-            <div class="col-12 col-xl-6">
-                <div class="card shadow-sm border rounded-4 p-4 bg-white h-100">
-                    <div class="d-flex align-items-center justify-content-between gap-3 border-bottom pb-3 mb-4">
-                        <div class="d-flex align-items-center gap-3">
-                            <div class="p-3 bg-primary-subtle text-primary rounded-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                                <i class="fa-solid fa-gear fs-4"></i>
-                            </div>
-                            <div>
-                                <h2 class="h5 fw-bold mb-0 text-dark">Project Preferences</h2>
-                                <span class="text-muted fs-7">Ringkasan informasi &amp; konfigurasi proyek aktif</span>
-                            </div>
-                        </div>
-                        <span class="badge bg-light text-dark border fs-8 px-2.5 py-1.5 rounded-3 font-monospace">{{ $selectedProject->code }}</span>
-                    </div>
-
-                    <div class="row g-3 mb-3">
-                        <div class="col-12 col-sm-8">
-                            <label class="form-label fs-7 fw-semibold text-dark">Project Name</label>
-                            <input type="text" class="form-control fs-7 bg-light" value="{{ $selectedProject->title }}" readonly>
-                        </div>
-                        <div class="col-12 col-sm-4">
-                            <label class="form-label fs-7 fw-semibold text-dark">Project Key</label>
-                            <input type="text" class="form-control fs-7 font-monospace bg-light" value="{{ $selectedProject->code }}" readonly>
-                        </div>
-                    </div>
-
-                    <div class="row g-3 mb-3">
-                        <div class="col-12 col-sm-6">
-                            <label class="form-label fs-7 fw-semibold text-dark">Category</label>
-                            <input type="text" class="form-control fs-7 bg-light" value="{{ $selectedProject->category ?? '-' }}" readonly>
-                        </div>
-                        <div class="col-12 col-sm-6">
-                            <label class="form-label fs-7 fw-semibold text-dark">Project Lead</label>
-                            <input type="text" class="form-control fs-7 bg-light" value="{{ $selectedProject->lead->name ?? '-' }}" readonly>
-                        </div>
-                    </div>
-
-                    <div class="mb-4">
-                        <label class="form-label fs-7 fw-semibold text-dark">Description</label>
-                        <textarea class="form-control fs-7 bg-light" rows="3" readonly>{{ $selectedProject->description ?? 'Belum ada deskripsi proyek.' }}</textarea>
-                    </div>
-
-                    <div class="d-flex align-items-center justify-content-end gap-2 border-top pt-3 mt-auto">
-                        <a href="{{ route('workspace.kanban-project') }}" class="btn btn-outline-primary px-3.5 fs-7 rounded-3 fw-semibold">
-                            <i class="fa-solid fa-pen-to-square me-1"></i> Kelola di Kanban Project
-                        </a>
-                        <a href="{{ route('workspace.setting') }}" class="btn btn-primary px-3.5 fs-7 rounded-3 fw-semibold">
-                            <i class="fa-solid fa-sliders me-1"></i> Workspace Setting
-                        </a>
-                    </div>
-                </div>
-            </div>
-
-            <div class="col-12 col-xl-6">
-                <div class="card shadow-sm border rounded-4 p-4 bg-white h-100">
-                    <div class="d-flex align-items-center gap-3 border-bottom pb-3 mb-4">
-                        <div class="p-3 bg-dark text-white rounded-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
-                            <i class="fa-solid fa-shield-halved fs-4"></i>
-                        </div>
-                        <div>
-                            <h2 class="h5 fw-bold mb-0 text-dark">Domain &amp; Governance Links</h2>
-                            <span class="text-muted fs-7">Integrasi domain produksi, SLA policy, dan pengaturan workspace</span>
-                        </div>
-                    </div>
-
-                    <div class="p-3 bg-light rounded-3 border mb-3">
-                        <div class="fs-8 text-muted mb-1">Production Domain</div>
-                        <div class="fw-bold text-dark font-monospace fs-7">{{ $selectedProject->domain ?: 'Belum ditautkan' }}</div>
-                    </div>
-
-                    <div class="p-3 bg-light rounded-3 border mb-4">
-                        <div class="fs-8 text-muted mb-1">Status &amp; Progress</div>
-                        <div class="d-flex align-items-center justify-content-between">
-                            <span class="badge bg-primary-subtle text-primary text-uppercase">{{ $selectedProject->status }}</span>
-                            <span class="fw-bold text-dark fs-7">{{ $selectedProject->progress }}% Completed</span>
-                        </div>
-                    </div>
-
-                    <div class="d-flex flex-wrap gap-2 mt-auto border-top pt-3">
-                        <a href="{{ route('workspace.sla') }}" class="btn btn-outline-danger btn-sm px-3 rounded-3 fw-semibold">
-                            <i class="fa-solid fa-stopwatch-20 me-1"></i> SLA Policies
-                        </a>
-                        <a href="{{ route('workspace.teams') }}" class="btn btn-outline-secondary btn-sm px-3 rounded-3 fw-semibold">
-                            <i class="fa-solid fa-users me-1"></i> Project Members
-                        </a>
-                    </div>
-                </div>
+        <div id="settingAsyncContainer">
+            <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
+                <div class="spinner-border spinner-border-sm text-primary mx-auto mb-2" role="status"></div>
+                <div class="fs-7">Memuat pengaturan proyek...</div>
             </div>
         </div>
     </div>
+    <!-- End Of View Async Setting -->
 
+
+    <!-- View Async Github -->
     <div id="viewGithub" class="view-content">
-        <div class="card shadow-sm border rounded-4 bg-white p-3 px-4 mb-4">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 bg-dark text-white p-2.5 d-flex align-items-center justify-content-center shadow-sm" style="width: 44px; height: 44px;">
-                        <i class="fa-brands fa-github fs-3"></i>
-                    </div>
-                    <div>
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
-                            <h2 class="h6 fw-extrabold text-dark mb-0 font-monospace">sdn-enterprise / {{ \Illuminate\Support\Str::slug($selectedProject->title) }}</h2>
-                            <span class="badge bg-light text-dark border px-2 py-0.5 fs-8 fw-bold"><i class="fa-solid fa-code-branch text-primary me-1"></i>main</span>
-                            <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-0.5 fs-8 fw-semibold"><i class="fa-solid fa-circle text-success fs-9 me-1"></i>Connected</span>
-                        </div>
-                        <span class="text-muted fs-8">Historical commits, branch stream, and push events tracking for {{ $selectedProject->title }}.</span>
-                    </div>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn btn-sm btn-primary rounded-3 fs-7 fw-semibold d-inline-flex align-items-center gap-1.5 px-3" id="btnRefreshGithub">
-                        <i class="fa-solid fa-rotate"></i> Sync Data
-                    </button>
-                    <a href="https://github.com" target="_blank" class="btn btn-sm btn-dark rounded-3 fs-7 fw-semibold">
-                        <i class="fa-brands fa-github me-1"></i> GitHub <i class="fa-solid fa-arrow-up-right-from-square fs-9 ms-0.5"></i>
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        <div class="card shadow-sm border rounded-4 bg-white p-4">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 pb-3 border-bottom mb-4">
-                <div class="nav nav-pills gap-2" id="githubSubTabs">
-                    <button type="button" class="nav-link active gh-subtab-btn fw-semibold py-2 px-3 rounded-3 fs-7" data-subtab="commits">
-                        <i class="fa-solid fa-code-commit me-1"></i> Commit History
-                        <span class="badge bg-primary ms-1">4</span>
-                    </button>
-                    <button type="button" class="nav-link gh-subtab-btn fw-semibold py-2 px-3 rounded-3 fs-7" data-subtab="pushes">
-                        <i class="fa-solid fa-cloud-arrow-up me-1"></i> Push Activity &amp; Events
-                    </button>
-                    <button type="button" class="nav-link gh-subtab-btn fw-semibold py-2 px-3 rounded-3 fs-7" data-subtab="compare">
-                        <i class="fa-solid fa-code-compare me-1"></i> Compare Diff
-                    </button>
-                    <button type="button" class="nav-link gh-subtab-btn fw-semibold py-2 px-3 rounded-3 fs-7" data-subtab="stats">
-                        <i class="fa-solid fa-chart-line me-1"></i> Activity &amp; Contributors
-                    </button>
-                </div>
-
-                <div class="input-group input-group-sm" style="width: 210px;">
-                    <span class="input-group-text bg-light border-end-0"><i class="fa-solid fa-code-branch text-muted"></i></span>
-                    <select class="form-select border-start-0 fs-7 fw-semibold" id="ghBranchSelect">
-                        <option value="main" selected>branch: main</option>
-                        <option value="develop">branch: develop</option>
-                        <option value="release">branch: release</option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="gh-subtab-content" id="ghContentCommits">
-                <div class="d-flex flex-column gap-3">
-                    <div class="p-3 border rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                        <div>
-                            <div class="fw-bold text-dark fs-7">feat(workspace): integrasikan Board &amp; List View serta Sprint Analytics</div>
-                            <div class="fs-8 text-muted">{{ $selectedProject->lead->name ?? 'Lead Developer' }} &bull; branch <code>main</code> &bull; 2 jam yang lalu</div>
-                        </div>
-                        <span class="badge bg-light text-dark border font-monospace">a84f21c</span>
-                    </div>
-                    <div class="p-3 border rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                        <div>
-                            <div class="fw-bold text-dark fs-7">fix(sqlsrv): amankan query withCount dan paginasi dokumen per kategori</div>
-                            <div class="fs-8 text-muted">{{ $selectedProject->lead->name ?? 'Lead Developer' }} &bull; branch <code>main</code> &bull; 5 jam yang lalu</div>
-                        </div>
-                        <span class="badge bg-light text-dark border font-monospace">c39d10e</span>
-                    </div>
-                    <div class="p-3 border rounded-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
-                        <div>
-                            <div class="fw-bold text-dark fs-7">feat(rbac): terapkan middleware permission workspace.kanban-task</div>
-                            <div class="fs-8 text-muted">Backend Team &bull; branch <code>develop</code> &bull; Kemarin</div>
-                        </div>
-                        <span class="badge bg-light text-dark border font-monospace">7e12b9a</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="gh-subtab-content d-none" id="ghContentPushes">
-                <div class="d-flex flex-column gap-3">
-                    <div class="p-3 bg-light rounded-3 border d-flex align-items-center justify-content-between">
-                        <div>
-                            <strong class="text-dark fs-7">PushEvent ke <code>refs/heads/main</code></strong>
-                            <div class="fs-8 text-muted">3 commits pushed oleh {{ $selectedProject->lead->name ?? 'Lead Developer' }}</div>
-                        </div>
-                        <span class="badge bg-success-subtle text-success">Verified</span>
-                    </div>
-                    <div class="p-3 bg-light rounded-3 border d-flex align-items-center justify-content-between">
-                        <div>
-                            <strong class="text-dark fs-7">PullRequestEvent #42 Merged</strong>
-                            <div class="fs-8 text-muted">Merge branch <code>feature/documentation-hub</code> ke <code>main</code></div>
-                        </div>
-                        <span class="badge bg-primary-subtle text-primary">Merged</span>
-                    </div>
-                </div>
-            </div>
-
-            <div class="gh-subtab-content d-none" id="ghContentCompare">
-                <div class="text-center py-4 text-muted fs-7">
-                    Pilih base branch dan head revision untuk membandingkan perubahan kode pada proyek <strong>{{ $selectedProject->title }}</strong>.
-                </div>
-            </div>
-
-            <div class="gh-subtab-content d-none" id="ghContentStats">
-                <div class="row g-3">
-                    <div class="col-12 col-md-6">
-                        <div class="p-3 bg-light rounded-4 border h-100">
-                            <h6 class="fw-bold mb-2 text-dark"><i class="fa-solid fa-chart-simple text-primary me-2"></i>Commit Frequency</h6>
-                            <p class="fs-8 text-muted mb-0">Total 24 commits dalam 7 hari terakhir pada branch aktif.</p>
-                        </div>
-                    </div>
-                    <div class="col-12 col-md-6">
-                        <div class="p-3 bg-light rounded-4 border h-100">
-                            <h6 class="fw-bold mb-2 text-dark"><i class="fa-solid fa-users text-success me-2"></i>Active Contributors</h6>
-                            <p class="fs-8 text-muted mb-0">{{ $selectedProject->members->count() ?: 1 }} kontributor aktif terhubung pada repository ini.</p>
-                        </div>
-                    </div>
-                </div>
+        <div id="githubAsyncContainer">
+            <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
+                <div class="spinner-border spinner-border-sm text-primary mx-auto mb-2" role="status"></div>
+                <div class="fs-7">Memuat GitHub stream proyek...</div>
             </div>
         </div>
     </div>
+    <!-- End Of View Async Github -->
 
+
+    <!-- View Async Overview -->
     <div id="viewOverview" class="view-content">
-        <div class="card shadow-sm border rounded-4 p-4 bg-white">
-            <h6 class="fw-bold mb-2">Project Overview — {{ $selectedProject->title }}</h6>
-            <p class="text-secondary fs-7 mb-2">{{ $selectedProject->description ?? 'Belum ada deskripsi proyek.' }}</p>
-            <div class="d-flex flex-wrap gap-3 fs-8 text-muted">
-                <span><strong>Kode:</strong> {{ $selectedProject->code }}</span>
-                <span><strong>Kategori:</strong> {{ $selectedProject->category ?? '-' }}</span>
-                <span><strong>Status:</strong> {{ $selectedProject->status }}</span>
-                <span><strong>Progress:</strong> {{ $selectedProject->progress }}%</span>
+        <div id="overviewAsyncContainer">
+            <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
+                <div class="spinner-border spinner-border-sm text-primary mx-auto mb-2" role="status"></div>
+                <div class="fs-7">Memuat ringkasan proyek...</div>
             </div>
         </div>
     </div>
+    <!-- End Of View Async Overview -->
     @endif
 </div>
 
@@ -1480,6 +1220,7 @@ $currentModule = 'workspace';
 </div>
 
 @push('scripts')
+@php $defaultBoardTitle = ($selectedProject->title ?? 'Project') . ' — Whiteboard'; @endphp
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
     $(document).ready(function() {
@@ -1696,8 +1437,7 @@ $currentModule = 'workspace';
                         if (!t.due_date) return false;
                         const start = t.start_date || t.due_date;
                         return start <= cell.dateStr && cell.dateStr <= t.due_date;
-                    }) :
-                    [];
+                    }) : [];
                 const $cell = $('<div>').addClass('cal-cell' + (cell.inMonth ? '' : ' bg-light-subtle opacity-75'));
                 const $header = $('<div>').addClass('cal-cell-header');
                 $header.append($('<span>').addClass('cal-date-num').text(cell.day));
@@ -2420,18 +2160,94 @@ $currentModule = 'workspace';
             } else if (target === '#viewSprintAnalytics') {
                 loadSprintAnalyticsAsync();
             } else if (target === '#viewTimeline') {
-                renderCalendarAndGantt();
+                loadTimelineViewAsync();
             } else if (target === '#viewList') {
-                renderBoardListView();
+                loadBoardListViewAsync();
             } else if (target === '#viewDocumentation') {
-                loadAllDocCategoriesAsync();
+                loadDocumentationHubAsync();
             } else if (target === '#viewTeams') {
                 loadKanbanTeamsAsync();
             } else if (target === '#viewWhiteboard') {
                 initTaskWhiteboardCanvas();
                 loadProjectBoardsAsync();
+            } else if (target === '#viewSetting') {
+                loadProjectSettingAsync();
+            } else if (target === '#viewGithub') {
+                loadProjectGithubAsync();
+            } else if (target === '#viewOverview') {
+                loadProjectOverviewAsync();
             }
         });
+
+        function loadDocumentationHubAsync() {
+            const projectId = $('#filterProject').val() || '';
+            if (!projectId || !$('#documentationHubAsyncContainer').length) return;
+            AppApi.loadHtml("{{ route('workspace.kanban-task.documentation-hub.async') }}", {
+                project_id: projectId
+            }, '#documentationHubAsyncContainer', {
+                errorMessage: 'Gagal memuat pusat dokumentasi proyek.',
+                onSuccess: function() {
+                    initQuickTaskDocDropzone();
+                    loadAllDocCategoriesAsync();
+                }
+            });
+        }
+
+        function loadBoardListViewAsync() {
+            const projectId = $('#filterProject').val() || '';
+            if (!projectId || !$('#boardListAsyncContainer').length) return;
+            AppApi.loadHtml("{{ route('workspace.kanban-task.board-list.async') }}", {
+                project_id: projectId
+            }, '#boardListAsyncContainer', {
+                errorMessage: 'Gagal memuat Board & List View.',
+                onSuccess: function() {
+                    renderBoardListView();
+                }
+            });
+        }
+
+        function loadTimelineViewAsync() {
+            const projectId = $('#filterProject').val() || '';
+            if (!projectId || !$('#timelineAsyncContainer').length) return;
+            AppApi.loadHtml("{{ route('workspace.kanban-task.timeline.async') }}", {
+                project_id: projectId
+            }, '#timelineAsyncContainer', {
+                errorMessage: 'Gagal memuat Calendar & Timeline proyek.',
+                onSuccess: function() {
+                    renderCalendarAndGantt();
+                }
+            });
+        }
+
+        function loadProjectSettingAsync() {
+            const projectId = $('#filterProject').val() || '';
+            if (!projectId || !$('#settingAsyncContainer').length) return;
+            AppApi.loadHtml("{{ route('workspace.kanban-task.setting.async') }}", {
+                project_id: projectId
+            }, '#settingAsyncContainer', {
+                errorMessage: 'Gagal memuat pengaturan proyek.'
+            });
+        }
+
+        function loadProjectGithubAsync() {
+            const projectId = $('#filterProject').val() || '';
+            if (!projectId || !$('#githubAsyncContainer').length) return;
+            AppApi.loadHtml("{{ route('workspace.kanban-task.github.async') }}", {
+                project_id: projectId
+            }, '#githubAsyncContainer', {
+                errorMessage: 'Gagal memuat GitHub stream proyek.'
+            });
+        }
+
+        function loadProjectOverviewAsync() {
+            const projectId = $('#filterProject').val() || '';
+            if (!projectId || !$('#overviewAsyncContainer').length) return;
+            AppApi.loadHtml("{{ route('workspace.kanban-task.overview.async') }}", {
+                project_id: projectId
+            }, '#overviewAsyncContainer', {
+                errorMessage: 'Gagal memuat ringkasan proyek.'
+            });
+        }
 
         const projectBoardsAsyncUrl = "{{ route('workspace.kanban-task.boards.async') }}";
 
@@ -2460,7 +2276,7 @@ $currentModule = 'workspace';
         });
 
         let activeBoardId = null;
-        let activeBoardName = @json((optional($selectedProject)->title ?? 'Project') . ' — Whiteboard');
+        let activeBoardName = @json($defaultBoardTitle);
         let activeBoardPattern = 'bg-grid-dots';
 
         function setCanvasPattern(pattern) {
@@ -2473,7 +2289,7 @@ $currentModule = 'workspace';
         function loadBoardIntoCanvas(board) {
             initTaskWhiteboardCanvas();
             activeBoardId = board.id || null;
-            activeBoardName = board.name || @json((optional($selectedProject)->title ?? 'Project') . ' — Whiteboard');
+            activeBoardName = board.name || @json($defaultBoardTitle);
             $('#activeBoardTitle').text(activeBoardName);
             $('#activeBoardCodeBadge').html('<i class="fa-solid fa-diagram-project"></i> ' + (board.code || 'Project Board'));
             setCanvasPattern(board.bg_pattern || 'bg-grid-dots');
@@ -2520,7 +2336,7 @@ $currentModule = 'workspace';
             loadBoardIntoCanvas({
                 id: null,
                 code: 'New Board',
-                name: @json((optional($selectedProject)->title ?? 'Project') . ' — Whiteboard'),
+                name: @json($defaultBoardTitle),
                 bg_pattern: 'bg-grid-dots',
                 drawings: {}
             });
@@ -2773,8 +2589,10 @@ $currentModule = 'workspace';
                 }
             });
 
-            const dropzone = document.getElementById('quickTaskDocDropzone');
-            if (dropzone) {
+            function initQuickTaskDocDropzone() {
+                const dropzone = document.getElementById('quickTaskDocDropzone');
+                if (!dropzone || dropzone.dataset.bound === '1') return;
+                dropzone.dataset.bound = '1';
                 dropzone.addEventListener('dragover', (e) => {
                     e.preventDefault();
                     dropzone.classList.add('border-primary', 'bg-primary-subtle');
@@ -2795,6 +2613,7 @@ $currentModule = 'workspace';
                     }
                 });
             }
+            initQuickTaskDocDropzone();
 
             $('#formUploadTaskDoc').on('submit', function(e) {
                 e.preventDefault();
@@ -2933,6 +2752,15 @@ $currentModule = 'workspace';
             }
         });
 
+        $('#searchKanbanProjectCards').on('input', function() {
+            const q = ($(this).val() || '').trim().toLowerCase();
+            $('.kanban-project-card-col').each(function() {
+                const txt = ($(this).data('search') || '').toString();
+                $(this).toggle(q === '' || txt.includes(q));
+            });
+        });
+
+        @if($selectedProject)
         initTaskDocumentationRepo();
         const initialTasksReq = loadTasksAsync();
         if (initialTasksReq && typeof initialTasksReq.always === 'function') {
@@ -2940,7 +2768,15 @@ $currentModule = 'workspace';
         } else {
             restoreLastActiveTab();
         }
+        @endif
+
+
+
+
+
     });
+
+    console.log('READY PRODUCTION');
 </script>
 @endpush
 @endsection
