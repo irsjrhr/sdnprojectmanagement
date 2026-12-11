@@ -202,18 +202,6 @@ class ProjectAuthorizationService
             return ['name' => 'Guest', 'badge_class' => 'bg-light text-muted border', 'source' => 'none'];
         }
 
-        if ($this->isSuperAdmin($user)) {
-            return ['name' => 'Super Admin', 'badge_class' => 'bg-danger-subtle text-danger border border-danger-subtle', 'source' => 'global'];
-        }
-
-        $isLead = WorkspaceProject::where('id', $projectId)
-            ->where('lead_user_id', $user->id)
-            ->exists();
-
-        if ($isLead) {
-            return ['name' => 'Project Lead', 'badge_class' => 'bg-primary-subtle text-primary border border-primary-subtle', 'source' => 'lead'];
-        }
-
         $member = WorkspaceProjectMember::where('project_id', $projectId)
             ->where('user_id', $user->id)
             ->first();
@@ -236,6 +224,18 @@ class ProjectAuthorizationService
                 'badge_class' => 'bg-info-subtle text-info border border-info-subtle',
                 'source' => 'member',
             ];
+        }
+
+        $isLead = WorkspaceProject::where('id', $projectId)
+            ->where('lead_user_id', $user->id)
+            ->exists();
+
+        if ($isLead) {
+            return ['name' => 'Project Lead', 'badge_class' => 'bg-primary-subtle text-primary border border-primary-subtle', 'source' => 'lead'];
+        }
+
+        if ($this->isSuperAdmin($user)) {
+            return ['name' => 'Super Admin (Global)', 'badge_class' => 'bg-danger-subtle text-danger border border-danger-subtle', 'source' => 'global'];
         }
 
         return ['name' => 'No Project Role', 'badge_class' => 'bg-light text-muted border', 'source' => 'none'];

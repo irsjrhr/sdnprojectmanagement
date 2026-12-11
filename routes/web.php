@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Master\ActiveAuthorizationController;
 use App\Http\Controllers\Master\AppController;
 use App\Http\Controllers\Master\DashboardController as MasterDashboardController;
 use App\Http\Controllers\Master\ModuleController;
@@ -238,8 +239,8 @@ Route::middleware('auth')->group(function () {
 
     // ++++++ MASTER - ROLE & ROLE PERMISSION
     // [FE - PAGE]
-    Route::get('/master/role', [RoleController::class, 'index'])->can('master.role.manage')->name('master.role');
-    Route::get('/master/role/{id}/createrolepermission', [RoleController::class, 'createRolePermission'])->can('master.role.manage')->name('master.role.createrolepermission');
+    Route::get('/master/role', [RoleController::class, 'index'])->can('master.role.view')->name('master.role');
+    Route::get('/master/role/{id}/createrolepermission', [RoleController::class, 'createRolePermission'])->can('master.role.permission')->name('master.role.createrolepermission');
     // [FE - ASYNC]
     Route::get('/master/role/async', [RoleController::class, 'indexAsync'])->name('master.role.async');
     //++++++ END OF MASTER - ROLE & ROLE PERMISSION
@@ -253,24 +254,31 @@ Route::middleware('auth')->group(function () {
 
     // ++++++ MASTER - PERMISSION
     // [FE - PAGE]
-    Route::get('/master/permission', [PermissionController::class, 'index'])->can('master.permission.manage')->name('master.permission');
+    Route::get('/master/permission', [PermissionController::class, 'index'])->can('master.permission.view')->name('master.permission');
     // [FE - ASYNC]
     Route::get('/master/permission/async', [PermissionController::class, 'indexAsync'])->name('master.permission.async');
     //++++++ END OF MASTER - PERMISSION
 
     // ++++++ MASTER - MODULE
     // [FE - PAGE]
-    Route::get('/master/module', [ModuleController::class, 'index'])->can('master.permission.manage')->name('master.module');
+    Route::get('/master/module', [ModuleController::class, 'index'])->can('master.module.view')->name('master.module');
     // [FE - ASYNC]
     Route::get('/master/module/async', [ModuleController::class, 'indexAsync'])->name('master.module.async');
     //++++++ END OF MASTER - MODULE
 
     // ++++++ MASTER - USERS
     // [FE - PAGE]
-    Route::get('/master/users', [UsersController::class, 'index'])->can('master.users.manage')->name('master.users');
+    Route::get('/master/users', [UsersController::class, 'index'])->can('master.users.view')->name('master.users');
     // [FE - ASYNC]
     Route::get('/master/users/async', [UsersController::class, 'indexAsync'])->name('master.users.async');
     //++++++ END OF MASTER - USERS
+
+    // ++++++ MASTER - ACTIVE AUTHORIZATION MATRIX
+    // [FE - PAGE]
+    Route::get('/master/active-authorization', [ActiveAuthorizationController::class, 'index'])->can('master.active-authorization.view')->name('master.active-authorization');
+    // [FE - ASYNC]
+    Route::get('/master/active-authorization/async', [ActiveAuthorizationController::class, 'indexAsync'])->name('master.active-authorization.async');
+    //++++++ END OF MASTER - ACTIVE AUTHORIZATION MATRIX
 
     // -------------------------------------------------------------------------
     // [App: Setting]

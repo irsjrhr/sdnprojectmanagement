@@ -149,6 +149,7 @@
                         </div>
                     </div>
 
+                    @if (auth()->user()?->can('workspace.kanban-project.role-permission.manage') || auth()->user()?->can('workspace.teams.manage'))
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <button type="button"
                                 class="btn btn-light border btn-sm rounded-3 fs-8 px-2.5"
@@ -164,6 +165,7 @@
                             <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Izin
                         </button>
                     </div>
+                    @endif
                 </div>
 
                 <!-- Card Body: Permission Modules Grid -->

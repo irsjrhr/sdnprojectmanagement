@@ -47,9 +47,11 @@
         <a href="{{ route('master.module') }}" class="btn btn-light border px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2">
             <i class="fa-solid fa-cubes text-info"></i> Modules
         </a>
+        @can('master.permission.create')
         <button class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addPermissionModal">
             <i class="fa-solid fa-plus"></i> Add Permission
         </button>
+        @endcan
     </div>
 </section>
 

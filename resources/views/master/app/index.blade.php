@@ -42,9 +42,11 @@
                 <i class="fa-solid fa-rotate-left"></i>
             </button>
         </form>
+        @can('master.app.create')
         <button class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addAppModal">
             <i class="fa-solid fa-plus"></i> Add App
         </button>
+        @endcan
     </div>
 </section>
 

@@ -71,7 +71,7 @@ window.APP_API_CONFIG = Object.assign({
                 if (parsed && typeof parsed === 'object') {
                     jsonBody = parsed;
                 }
-            } catch (e) {}
+            } catch (e) { }
         }
 
         if (jsonBody) {
@@ -106,10 +106,10 @@ window.APP_API_CONFIG = Object.assign({
         if (!$container.find('.async-loading-overlay').length) {
             $container.append(
                 '<div class="async-loading-overlay position-absolute top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center rounded-4" style="background: rgba(255,255,255,0.7); backdrop-filter: blur(1px); z-index: 10;">' +
-                    '<div class="bg-white border shadow-sm rounded-3 px-3 py-2 d-flex align-items-center gap-2 fs-7 fw-semibold text-primary">' +
-                        '<span class="spinner-border spinner-border-sm" role="status"></span>' +
-                        '<span>Memuat data...</span>' +
-                    '</div>' +
+                '<div class="bg-white border shadow-sm rounded-3 px-3 py-2 d-flex align-items-center gap-2 fs-7 fw-semibold text-primary">' +
+                '<span class="spinner-border spinner-border-sm" role="status"></span>' +
+                '<span>Memuat data...</span>' +
+                '</div>' +
                 '</div>'
             );
         }
@@ -267,7 +267,7 @@ window.APP_API_CONFIG = Object.assign({
          */
         bindCrud: function (config = {}) {
             const self = this;
-            const onReload = typeof config.onReload === 'function' ? config.onReload : function () {};
+            const onReload = typeof config.onReload === 'function' ? config.onReload : function () { };
 
             function hideParentModal($form) {
                 const $modal = $form.closest('.modal');
@@ -338,7 +338,7 @@ window.APP_API_CONFIG = Object.assign({
             const self = this;
             const statusUrlPrefix = config.statusUrlPrefix || '';
             const errorMessage = config.errorMessage || 'Gagal memindahkan kartu Kanban.';
-            const onReload = typeof config.onReload === 'function' ? config.onReload : function () {};
+            const onReload = typeof config.onReload === 'function' ? config.onReload : function () { };
 
             let draggedId = null;
             let sourceStatus = null;

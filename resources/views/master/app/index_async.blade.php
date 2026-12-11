@@ -32,6 +32,7 @@
                             @endif
                         </td>
                         <td class="pe-4 text-end">
+                            @can('master.app.update')
                             <button
                                 type="button"
                                 class="btn btn-sm btn-light border btn-edit-app"
@@ -46,6 +47,8 @@
                             >
                                 <i class="fa-solid fa-pen"></i>
                             </button>
+                            @endcan
+                            @can('master.app.delete')
                             <form method="POST" action="{{ route('master.app.destroy', $app) }}" class="d-inline form-delete-async" data-confirm="Hapus app {{ $app->name }}?">
                                 @csrf
                                 @method('DELETE')
@@ -53,6 +56,7 @@
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </form>
+                            @endcan
                         </td>
                     </tr>
                 @empty

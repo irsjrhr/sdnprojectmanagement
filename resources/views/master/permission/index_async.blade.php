@@ -41,6 +41,7 @@
                             </button>
                         </td>
                         <td class="pe-4 text-end">
+                            @can('master.permission.update')
                             <button
                                 type="button"
                                 class="btn btn-sm btn-light border btn-edit-perm"
@@ -53,6 +54,8 @@
                             >
                                 <i class="fa-solid fa-pen"></i>
                             </button>
+                            @endcan
+                            @can('master.permission.delete')
                             <form method="POST" action="{{ route('master.permission.destroy', $perm) }}" class="d-inline form-delete-async" data-confirm="Hapus permission {{ $perm->name }}?">
                                 @csrf
                                 @method('DELETE')
@@ -60,6 +63,7 @@
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </form>
+                            @endcan
                         </td>
                     </tr>
                 @empty

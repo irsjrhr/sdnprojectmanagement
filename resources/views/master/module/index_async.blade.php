@@ -45,6 +45,7 @@
                             </button>
                         </td>
                         <td class="pe-4 text-end">
+                            @can('master.module.update')
                             <button
                                 type="button"
                                 class="btn btn-sm btn-light border btn-edit-module"
@@ -59,6 +60,8 @@
                             >
                                 <i class="fa-solid fa-pen"></i>
                             </button>
+                            @endcan
+                            @can('master.module.delete')
                             <form method="POST" action="{{ route('master.module.destroy', $mod) }}" class="d-inline form-delete-async" data-confirm="Hapus module {{ $mod->name }}?">
                                 @csrf
                                 @method('DELETE')
@@ -66,6 +69,7 @@
                                     <i class="fa-solid fa-trash"></i>
                                 </button>
                             </form>
+                            @endcan
                         </td>
                     </tr>
                 @empty

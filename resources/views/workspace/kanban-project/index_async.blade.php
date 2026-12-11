@@ -61,6 +61,7 @@
                                     @endforeach
                                 </select>
                                 <div class="d-flex gap-1">
+                                    @can('workspace.kanban-project.update')
                                     <button
                                         type="button"
                                         class="btn btn-sm btn-light border btn-edit-project"
@@ -81,6 +82,8 @@
                                     >
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
+                                    @endcan
+                                    @can('workspace.kanban-project.delete')
                                     <form method="POST" action="{{ route('workspace.kanban-project.destroy', $prj) }}" class="d-inline form-delete-async" data-confirm="Hapus proyek {{ $prj->title }}?">
                                         @csrf
                                         @method('DELETE')
@@ -88,6 +91,7 @@
                                             <i class="fa-solid fa-trash"></i>
                                         </button>
                                     </form>
+                                    @endcan
                                 </div>
                             </div>
                         </div>

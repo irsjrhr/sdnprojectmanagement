@@ -73,9 +73,11 @@
                 <i class="fa-solid fa-rotate-left"></i>
             </button>
         </form>
+        @can('workspace.kanban-project.create')
         <button class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-sm" data-bs-toggle="modal" data-bs-target="#addProjectModal">
             <i class="fa-solid fa-plus"></i> Add Project
         </button>
+        @endcan
     </div>
 </section>
 
@@ -101,11 +103,13 @@
                 <i class="fa-regular fa-calendar-days me-1" style="color: #0d9488;"></i> Calendar &amp; Timeline
             </button>
         </li>
+        @can('workspace.kanban-project.role-permission.view')
         <li class="nav-item">
             <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewRolePermissions">
                 <i class="fa-solid fa-shield-halved me-1 text-primary"></i> Role &amp; Permission Project
             </button>
         </li>
+        @endcan
     </ul>
 </nav>
 
@@ -235,6 +239,7 @@
         </div>
     </div>
 
+    @can('workspace.kanban-project.role-permission.view')
     <div id="viewRolePermissions" class="view-content">
         <div class="card shadow-sm border rounded-4 p-4 bg-white">
             <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-3 border-bottom">
@@ -264,6 +269,7 @@
             </div>
         </div>
     </div>
+    @endcan
 </div>
 
 <!-- Add Project Modal -->

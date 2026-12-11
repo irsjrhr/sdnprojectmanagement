@@ -49,6 +49,7 @@
                         </td>
                         <td class="pe-4 text-end">
                             <div class="d-inline-flex align-items-center gap-1">
+                                @can('master.role.permission')
                                 @if ($primaryRole)
                                     <a
                                         href="{{ route('master.role.createrolepermission', Crypt::encrypt($primaryRole->id)) }}"
@@ -67,7 +68,9 @@
                                         <i class="fa-solid fa-key me-1"></i> Edit Permission
                                     </button>
                                 @endif
+                                @endcan
 
+                                @can('master.users.update')
                                 <button
                                     type="button"
                                     class="btn btn-sm btn-light border btn-edit-user"
@@ -82,7 +85,9 @@
                                 >
                                     <i class="fa-solid fa-pen"></i>
                                 </button>
+                                @endcan
 
+                                @can('master.users.delete')
                                 @if ($u->id !== auth()->id())
                                     <form method="POST" action="{{ route('master.users.destroy', $u) }}" class="d-inline form-delete-async" data-confirm="Hapus user {{ $u->name }}?">
                                         @csrf
@@ -92,6 +97,7 @@
                                         </button>
                                     </form>
                                 @endif
+                                @endcan
                             </div>
                         </td>
                     </tr>

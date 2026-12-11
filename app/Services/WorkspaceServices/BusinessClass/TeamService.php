@@ -123,6 +123,25 @@ class TeamService extends BaseBusinessService
     {
         $projectId = (int) $this->getPayloadValue('project_id');
         $userId = (int) $this->getPayloadValue('user_id');
+        $identifier = trim((string) $this->getPayloadValue('user_identifier', ''));
+
+        if ($userId <= 0 && $identifier !== '') {
+            $lower = strtolower($identifier);
+            $foundUser = User::whereRaw('LOWER(LTRIM(RTRIM(email))) = ?', [$lower])
+                ->orWhereRaw('LOWER(LTRIM(RTRIM(username))) = ?', [$lower])
+                ->orWhereRaw('LOWER(LTRIM(RTRIM(name))) = ?', [$lower])
+                ->first();
+
+            if (! $foundUser) {
+                return ResponseContract::bad_request("User '{$identifier}' tidak ditemukan. Pastikan nama, username, atau email sudah terdaftar.");
+            }
+
+            $userId = (int) $foundUser->id;
+        }
+
+        if ($userId <= 0 || ! User::where('id', $userId)->exists()) {
+            return ResponseContract::bad_request('User yang diinputkan tidak ditemukan atau tidak valid.');
+        }
 
         $exists = WorkspaceProjectMember::where('project_id', $projectId)
             ->where('user_id', $userId)

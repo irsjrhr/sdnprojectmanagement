@@ -103,13 +103,9 @@
                         </select>
                     </div>
                     <div>
-                        <label class="form-label fs-7 fw-semibold">Team Member <span class="text-danger">*</span></label>
-                        <select name="user_id" class="form-select fs-7" required>
-                            <option value="">-- Pilih User --</option>
-                            @foreach ($users as $usr)
-                                <option value="{{ $usr->id }}">{{ $usr->name }} ({{ $usr->email }})</option>
-                            @endforeach
-                        </select>
+                        <label class="form-label fs-7 fw-semibold">Team Member (Nama / Username / Email) <span class="text-danger">*</span></label>
+                        <input type="text" name="user_identifier" class="form-control fs-7" placeholder="Ketik nama, username, atau email user..." autocomplete="off" required>
+                        <div class="form-text fs-8 text-muted">Sistem akan memvalidasi apakah user terdaftar sebelum menambahkan ke proyek.</div>
                     </div>
                     <div class="row g-2">
                         <div class="col-md-7">

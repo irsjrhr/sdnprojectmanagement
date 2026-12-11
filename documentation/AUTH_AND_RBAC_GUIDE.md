@@ -59,3 +59,18 @@ Fitur pemulihan kata sandi di [ForgotPasswordController.php](file:///c:/xampp/ht
   @endcan
   ```
 - Role `'super admin'` otomatis memiliki seluruh permission melalui `Gate::before` di `app/Providers/AppServiceProvider.php`.
+
+## 6. Active Authorization Matrix (`/master/active-authorization`)
+- **Controller & Service**: `App\Http\Controllers\Master\ActiveAuthorizationController` -> `ActiveAuthorizationFacade` -> `ActiveAuthorizationService` (`get_filters()`, `get_data()`).
+- **Basis Query**: Relasi `users -> model_has_roles (model_type = App\Models\User) -> roles -> role_has_permissions -> permissions -> module -> app (is_active = 1)`, dengan filter **User** (termasuk shortcut *User Saya*), **Role**, **App Aktif**, dan **Search**.
+- **Tampilan (`resources/views/master/active-authorization/`)**:
+  - 3 summary card distinct (**App Aktif Digunakan**, **Role Aktif Digunakan**, **Permission Aktif Digunakan** terkelompok per prefix).
+  - 3 grafik **Chart.js 4.4** (`Permission Aktif per App`, `User & Permission per Role`, `Top 10 Module`).
+  - Tabel matriks detail terpaginasi (`User`, `Role`, `App`, `Module`, `Permission`).
+
+## 7. Autorisasi App Master (`master.<module>.<fiture>`)
+- **SQL Seed**: `database/sql/db_sdnprojectmanagement_master_modules_permissions_seed.sql` mendaftarkan App `master` beserta 7 module (`dashboard`, `role`, `permission`, `module`, `app`, `users`, `active-authorization`) dan 23 permission (`view`, `create`, `update`, `delete`, `permission`).
+- **Implementasi UI & Route**:
+  - Route `[FE - PAGE]` Master di `routes/web.php` dijaga dengan `->can('master.<module>.{view|permission}')`.
+  - Menu sidebar Master di `resources/views/layouts/partials/sidebar.blade.php` memakai `'permission' => 'master.<module>.view'`.
+  - Tombol aksi **Add**, **Edit**, **Delete**, dan **Permissions** di `resources/views/master/{role,permission,module,app,users}/{index,index_async}.blade.php` dibungkus `@can('master.<module>.{create|update|delete|permission}')`.

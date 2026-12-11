@@ -29,6 +29,7 @@
                         <td><span class="badge bg-info-subtle text-info">{{ $role->permissions_count }} Permissions</span></td>
                         <td><span class="badge bg-light text-dark border">{{ $role->users_count }} Users</span></td>
                         <td class="pe-4 text-end">
+                            @can('master.role.permission')
                             <a
                                 href="{{ route('master.role.createrolepermission', Crypt::encrypt($role->id)) }}"
                                 class="btn btn-sm btn-outline-primary me-1"
@@ -36,7 +37,9 @@
                             >
                                 <i class="fa-solid fa-key me-1"></i> Permissions
                             </a>
+                            @endcan
                             @if (strtolower($role->name) !== 'super admin')
+                                @can('master.role.update')
                                 <button
                                     type="button"
                                     class="btn btn-sm btn-light border btn-edit-role"
@@ -48,11 +51,14 @@
                                 >
                                     <i class="fa-solid fa-pen-to-square"></i>
                                 </button>
+                                @endcan
+                                @can('master.role.delete')
                                 <form method="POST" action="{{ route('master.role.destroy', $role) }}" class="d-inline form-delete-async" data-confirm="Hapus role {{ $role->name }}?">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="btn btn-sm btn-light text-danger border" title="Delete Role"><i class="fa-solid fa-trash"></i></button>
                                 </form>
+                                @endcan
                             @endif
                         </td>
                     </tr>

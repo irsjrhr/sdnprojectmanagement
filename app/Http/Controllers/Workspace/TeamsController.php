@@ -81,7 +81,8 @@ class TeamsController extends Controller
     {
         $validated = $request->validate([
             'project_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
-            'user_id' => 'required|integer|exists:db_sdnprojectmanagement.users,id',
+            'user_id' => 'nullable|integer|exists:db_sdnprojectmanagement.users,id|required_without:user_identifier',
+            'user_identifier' => 'nullable|string|max:255|required_without:user_id',
             'project_role' => 'required|string|max:80',
             'availability_status' => 'required|in:online,busy,offline',
         ]);
