@@ -5,10 +5,13 @@ namespace App\Http\Controllers\Workspace;
 use App\Http\Controllers\Controller;
 use App\Models\WorkspaceDocument;
 use App\Models\WorkspaceProject;
+use App\Models\WorkspaceProjectRole;
 use App\Models\WorkspaceTask;
+use App\Services\WorkspaceServices\ProjectAuthorizationService;
 use App\Services\WorkspaceServices\FaceCade\BoardFacade;
 use App\Services\WorkspaceServices\FaceCade\DocumentFacade;
 use App\Services\WorkspaceServices\FaceCade\TaskFacade;
+use App\Services\WorkspaceServices\FaceCade\WorkspaceDashboardFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -52,6 +55,34 @@ class KanbanTaskController extends Controller
             'tasks' => $res['data']['tasks'] ?? collect(),
             'grouped' => $res['data']['grouped'] ?? [],
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data task.'),
+        ]);
+    }
+
+    /**
+     * Memuat partial HTML Portofolio Dashboard khusus proyek secara asynchronous.
+     * @route GET /workspace/kanban-task/dashboard-async (workspace.kanban-task.dashboard.async)
+     */
+    public function dashboardAsync(Request $request): View
+    {
+        $res = WorkspaceDashboardFacade::execute('get_data', $request->only(['project_id']), recordLog: false);
+        $data = $res['data'] ?? [];
+        $dbError = ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat portofolio dashboard proyek.');
+
+        return view('workspace.kanban-task.dashboard_async', [
+            'projects' => $data['projects'] ?? collect(),
+            'kpis' => $data['kpis'] ?? [
+                'totalProjects' => 0,
+                'totalTasks' => 0,
+                'completedTasks' => 0,
+                'urgentTasks' => 0,
+                'avgProgress' => 0,
+            ],
+            'charts' => $data['charts'] ?? [
+                'tasksByStatus' => ['labels' => [], 'counts' => []],
+                'tasksByPriority' => ['labels' => [], 'counts' => []],
+                'projectProgress' => ['labels' => [], 'progress' => []],
+            ],
+            'dbError' => $dbError,
         ]);
     }
 
@@ -151,6 +182,31 @@ class KanbanTaskController extends Controller
     public function timelineAsync(Request $request): View
     {
         return view('workspace.kanban-task.timeline_async');
+    }
+
+    /**
+     * Memuat partial HTML shell Teams Hub (header, filter & container anggota proyek) secara asynchronous.
+     * @route GET /workspace/kanban-task/teams-hub-async (workspace.kanban-task.teams-hub.async)
+     */
+    public function teamsHubAsync(Request $request): View
+    {
+        $selectedProject = WorkspaceProject::find((int) $request->query('project_id'));
+        $projectRoles = ProjectAuthorizationService::hasProjectAuthTables()
+            ? WorkspaceProjectRole::where('is_active', true)->orderBy('name')->get(['id', 'name'])
+            : collect();
+
+        return view('workspace.kanban-task.teams_hub_async', compact('selectedProject', 'projectRoles'));
+    }
+
+    /**
+     * Memuat partial HTML shell Whiteboard Hub (kanvas, toolbar & daftar board) secara asynchronous.
+     * @route GET /workspace/kanban-task/whiteboard-hub-async (workspace.kanban-task.whiteboard-hub.async)
+     */
+    public function whiteboardHubAsync(Request $request): View
+    {
+        $selectedProject = WorkspaceProject::find((int) $request->query('project_id'));
+
+        return view('workspace.kanban-task.whiteboard_hub_async', compact('selectedProject'));
     }
 
     /**

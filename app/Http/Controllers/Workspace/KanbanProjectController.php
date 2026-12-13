@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Workspace;
 use App\Http\Controllers\Controller;
 use App\Models\WorkspaceProject;
 use App\Services\WorkspaceServices\FaceCade\ProjectFacade;
+use App\Services\WorkspaceServices\FaceCade\WorkspaceDashboardFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,6 +41,33 @@ class KanbanProjectController extends Controller
             'projects' => $res['data']['projects'] ?? collect(),
             'grouped' => $res['data']['grouped'] ?? [],
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data proyek.'),
+        ]);
+    }
+
+    /**
+     * Memuat partial HTML Portofolio Dashboard pada Kanban Project secara asynchronous.
+     * @route GET /workspace/kanban-project/dashboard-async (workspace.kanban-project.dashboard.async)
+     */
+    public function dashboardAsync(Request $request): View
+    {
+        $res = WorkspaceDashboardFacade::execute('get_data', $request->only(['project_id']), recordLog: false);
+        $data = $res['data'] ?? [];
+
+        return view('workspace.kanban-project.dashboard_async', [
+            'projects' => $data['projects'] ?? collect(),
+            'kpis' => $data['kpis'] ?? [
+                'totalProjects' => 0,
+                'totalTasks' => 0,
+                'completedTasks' => 0,
+                'urgentTasks' => 0,
+                'avgProgress' => 0,
+            ],
+            'charts' => $data['charts'] ?? [
+                'tasksByStatus' => ['labels' => [], 'counts' => []],
+                'tasksByPriority' => ['labels' => [], 'counts' => []],
+                'projectProgress' => ['labels' => [], 'progress' => []],
+            ],
+            'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat portofolio dashboard proyek.'),
         ]);
     }
 

@@ -93,7 +93,7 @@ class ForgotPasswordController extends Controller
 
         // Render view verifikasi OTP dengan header anti-cache
         return response()
-            ->view('auth.verify-otp', ['email' => $email])
+            ->view('auth.otp', ['email' => $email])
             ->header('Cache-Control', 'no-cache, no-store, max-age=0, must-revalidate');
     }
 

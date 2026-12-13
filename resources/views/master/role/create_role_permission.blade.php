@@ -88,7 +88,7 @@
                                 <div class="col-lg-4 col-md-6 col-12 permission-card-col">
                                     <div class="card shadow-sm border rounded-4 overflow-hidden bg-white h-100">
                                         <div class="card-header bg-primary text-white py-3 px-4 d-flex align-items-center justify-content-between gap-2">
-                                            <span class="fw-bold fs-6 text-truncate">{{ $groupName }}</span>
+                                            <span class="fw-bold fs-6" style="word-break: break-word; overflow-wrap: anywhere; line-height: 1.35;">{{ $groupName }}</span>
                                             <div class="d-flex align-items-center gap-2 flex-shrink-0">
                                                 <div class="form-check form-switch mb-0">
                                                     <input

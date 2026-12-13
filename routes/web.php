@@ -63,6 +63,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/kanban-project', [KanbanProjectController::class, 'index'])->can('workspace.kanban-project.view')->name('workspace.kanban-project');
     // [FE - ASYNC]
     Route::get('/workspace/kanban-project/async', [KanbanProjectController::class, 'indexAsync'])->name('workspace.kanban-project.async');
+    Route::get('/workspace/kanban-project/dashboard-async', [KanbanProjectController::class, 'dashboardAsync'])->name('workspace.kanban-project.dashboard.async');
     //++++++ END OF WORKSPACE - KANBAN PROJECT
 
     // ++++++ WORKSPACE - KANBAN TASK
@@ -79,6 +80,9 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/kanban-task/timeline-async', [KanbanTaskController::class, 'timelineAsync'])
         ->middleware('project.can:calendar-timeline.view')
         ->name('workspace.kanban-task.timeline.async');
+    Route::get('/workspace/kanban-task/dashboard-async', [KanbanTaskController::class, 'dashboardAsync'])
+        ->middleware('project.can:portofolio-dashboard.view')
+        ->name('workspace.kanban-task.dashboard.async');
     Route::get('/workspace/kanban-task/sprint-analytics', [KanbanTaskController::class, 'sprintAnalyticsAsync'])
         ->middleware('project.can:sprint-analytics.view')
         ->name('workspace.kanban-task.sprint-analytics');
@@ -91,6 +95,12 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/kanban-task/boards-async', [KanbanTaskController::class, 'boardsAsync'])
         ->middleware('project.can:board-whiteboard.view')
         ->name('workspace.kanban-task.boards.async');
+    Route::get('/workspace/kanban-task/teams-hub-async', [KanbanTaskController::class, 'teamsHubAsync'])
+        ->middleware('project.can:teams.view')
+        ->name('workspace.kanban-task.teams-hub.async');
+    Route::get('/workspace/kanban-task/whiteboard-hub-async', [KanbanTaskController::class, 'whiteboardHubAsync'])
+        ->middleware('project.can:board-whiteboard.view')
+        ->name('workspace.kanban-task.whiteboard-hub.async');
     Route::get('/workspace/kanban-task/setting-async', [KanbanTaskController::class, 'settingAsync'])
         ->middleware('project.can:setting.view')
         ->name('workspace.kanban-task.setting.async');

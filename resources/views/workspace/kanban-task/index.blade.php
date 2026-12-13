@@ -456,62 +456,10 @@ $currentModule = 'workspace';
 
     <!-- View Async Teams -->
     <div id="viewTeams" class="view-content">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
-            <div>
-                <h5 class="fw-bold text-dark mb-0"><i class="fa-solid fa-users text-primary me-2"></i>Project Team Members</h5>
-                <span class="text-muted fs-8">Daftar kolaborator dan assignee aktif pada proyek {{ $selectedProject->title }}.</span>
-            </div>
-            <div class="d-flex flex-wrap align-items-center gap-2">
-                @canPermissionInProject('teams.manage', $selectedProject?->id)
-                <button type="button" class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 fs-7 shadow-sm" data-bs-toggle="modal" data-bs-target="#addKanbanTeamModal">
-                    <i class="fa-solid fa-user-plus"></i> Add Team Member
-                </button>
-                @endcanPermissionInProject
-                <a href="{{ route('workspace.teams') }}" class="btn btn-outline-secondary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 fs-7">
-                    <i class="fa-solid fa-users"></i> Full Teams Hub
-                </a>
-            </div>
-        </div>
-
-        <div class="card shadow-sm border rounded-4 p-3 bg-white mb-4">
-            <form id="kanbanTeamsFilterForm" class="row g-2 align-items-center">
-                <div class="col-12 col-md-4">
-                    <div class="input-group input-group-sm">
-                        <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-magnifying-glass"></i></span>
-                        <input type="text" class="form-control border-start-0 fs-7" id="kanbanTeamsSearch" placeholder="Cari nama, email, atau peran...">
-                    </div>
-                </div>
-                <div class="col-6 col-md-3">
-                    <select class="form-select form-select-sm fs-7" id="kanbanTeamsRole">
-                        <option value="">All Roles</option>
-                        @foreach ($projectRoles as $pRole)
-                        <option value="{{ $pRole->name }}">{{ $pRole->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="col-6 col-md-2">
-                    <select class="form-select form-select-sm fs-7" id="kanbanTeamsStatus">
-                        <option value="">All Statuses</option>
-                        <option value="online">Online</option>
-                        <option value="busy">Busy</option>
-                        <option value="offline">Offline</option>
-                    </select>
-                </div>
-                <div class="col-12 col-md-3 d-flex justify-content-end gap-1.5">
-                    <button type="submit" class="btn btn-outline-primary btn-sm fs-7 fw-semibold px-3">
-                        <i class="fa-solid fa-magnifying-glass me-1"></i> Cari
-                    </button>
-                    <button type="button" class="btn btn-light border btn-sm fs-7" id="btnResetKanbanTeamsFilter" title="Reset Filter">
-                        <i class="fa-solid fa-rotate-left"></i>
-                    </button>
-                </div>
-            </form>
-        </div>
-
-        <div id="asyncKanbanTeamsContainer">
+        <div id="teamsHubAsyncContainer">
             <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
                 <div class="spinner-border spinner-border-sm text-primary mx-auto mb-2" role="status"></div>
-                <div class="fs-7">Memuat daftar anggota tim proyek...</div>
+                <div class="fs-7">Memuat tim proyek...</div>
             </div>
         </div>
     </div>
@@ -520,141 +468,10 @@ $currentModule = 'workspace';
 
     <!-- View Async Whiteboard -->
     <div id="viewWhiteboard" class="view-content">
-        <div class="board-container embedded-mode mb-4" id="projWhiteboardContainer">
-            <div class="board-header-bar">
-                <div class="board-header-info">
-                    <div class="board-header-icon">
-                        <i class="fa-solid fa-chalkboard"></i>
-                    </div>
-                    <span class="fw-bold text-dark fs-7 text-truncate" id="activeBoardTitle">{{ $selectedProject->title }} — Whiteboard</span>
-                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-2 py-1 fs-9 fw-semibold rounded-pill d-none d-xl-inline-flex align-items-center gap-1" id="activeBoardCodeBadge">
-                        <i class="fa-solid fa-diagram-project"></i> New Board
-                    </span>
-                </div>
-
-                <div class="board-header-controls">
-                    <div class="board-theme-toggle-group shadow-2xs" role="group" aria-label="Warna Board">
-                        <button type="button" class="btn-board-quick-theme active" data-pattern="bg-grid-dots" title="Papan Putih">
-                            <i class="fa-regular fa-sun text-warning"></i>
-                            <span class="d-none d-lg-inline">Putih</span>
-                        </button>
-                        <button type="button" class="btn-board-quick-theme" data-pattern="bg-darkboard" title="Papan Hitam">
-                            <i class="fa-solid fa-moon text-dark"></i>
-                            <span class="d-none d-lg-inline">Hitam</span>
-                        </button>
-                    </div>
-
-                    @canPermissionInProject('board-whiteboard.manage', $selectedProject?->id)
-                    <button type="button" id="btnNewTaskWhiteboard" class="btn btn-outline-primary btn-sm rounded-3 fs-8 fw-semibold d-inline-flex align-items-center gap-1 px-2.5"
-                        title="Kanvas Board Baru">
-                        <i class="fa-solid fa-plus"></i>
-                        <span class="d-none d-xl-inline">Baru</span>
-                    </button>
-
-                    <button type="button" id="btnSaveTaskWhiteboard" class="btn btn-primary btn-sm rounded-3 fs-8 fw-semibold d-inline-flex align-items-center gap-1.5 px-3 shadow-sm" title="Simpan Whiteboard">
-                        <i class="fa-solid fa-floppy-disk"></i>
-                        <span>Simpan</span>
-                    </button>
-                    @endcanPermissionInProject
-
-                    <a href="{{ route('workspace.board') }}" class="btn btn-outline-secondary btn-sm rounded-3 fs-8 fw-semibold d-inline-flex align-items-center gap-1.5 px-2.5" title="Buka Full Whiteboard Studio">
-                        <i class="fa-solid fa-up-right-from-square"></i>
-                        <span class="d-none d-xl-inline">Studio</span>
-                    </a>
-                </div>
-            </div>
-
-            <div class="board-canvas-wrapper bg-grid-dots" id="projBoardCanvasWrapper" style="min-height: 460px;">
-                <canvas id="projTaskWhiteboardCanvas" style="width: 100%; height: 460px; display: block; cursor: crosshair;"></canvas>
-
-                <div class="board-floating-toolbar">
-                    <button type="button" class="board-tool-btn active" data-tool="pen" title="Freehand Pen">
-                        <i class="fa-solid fa-pen"></i>
-                    </button>
-                    <button type="button" class="board-tool-btn" data-tool="eraser" title="Penghapus">
-                        <i class="fa-solid fa-eraser"></i>
-                    </button>
-                    <div class="board-tool-divider"></div>
-                    <button type="button" class="color-swatch-btn active" data-color="#4f46e5" style="background-color: #4f46e5;" title="Indigo"></button>
-                    <button type="button" class="color-swatch-btn" data-color="#0284c7" style="background-color: #0284c7;" title="Sky Blue"></button>
-                    <button type="button" class="color-swatch-btn" data-color="#059669" style="background-color: #059669;" title="Emerald Green"></button>
-                    <button type="button" class="color-swatch-btn" data-color="#dc2626" style="background-color: #dc2626;" title="Rose Red"></button>
-                    <button type="button" class="color-swatch-btn" data-color="#ffffff" style="background-color: #ffffff; border: 1px solid #cbd5e1;" title="White"></button>
-                    <div class="board-tool-divider"></div>
-                    <button type="button" class="board-tool-btn text-danger" id="btnClearTaskWhiteboard" title="Clear Canvas">
-                        <i class="fa-regular fa-trash-can"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-
-        <!-- Project Linked Whiteboards List -->
-        <div class="card shadow-sm border rounded-4 bg-white p-4 mb-4">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3 pb-3 border-bottom">
-                <div>
-                    <h5 class="fw-bold text-dark mb-1">
-                        <i class="fa-solid fa-chalkboard-user text-primary me-2"></i>Daftar Board — {{ $selectedProject->title }}
-                    </h5>
-                    <p class="text-muted fs-8 mb-0">Whiteboard kolaboratif yang terhubung dengan proyek ini</p>
-                </div>
-
-                <div class="d-flex flex-wrap align-items-center gap-2">
-                    <form id="projBoardFilterForm" class="d-flex align-items-center gap-2">
-                        <div class="input-group input-group-sm" style="width: 240px;">
-                            <input type="text" id="projBoardSearchInput" class="form-control fs-8" placeholder="Cari kode atau nama board...">
-                            <button type="submit" class="btn btn-primary fs-8 fw-semibold px-3">
-                                <i class="fa-solid fa-magnifying-glass"></i>
-                            </button>
-                        </div>
-                    </form>
-
-                    <a href="{{ route('workspace.board') }}" class="btn btn-outline-secondary btn-sm rounded-3 fs-8 fw-semibold px-3">
-                        <i class="fa-solid fa-up-right-from-square me-1"></i> Full Studio
-                    </a>
-                </div>
-            </div>
-
-            <div id="asyncProjectBoardsContainer">
-                <div class="text-center py-4 text-muted fs-8">
-                    <span class="spinner-border spinner-border-sm me-2"></span> Memuat daftar board proyek...
-                </div>
-            </div>
-        </div>
-
-        <!-- Modal New Project Board -->
-        <div class="modal fade" id="modalNewProjectBoard" tabindex="-1" aria-hidden="true">
-            <div class="modal-dialog modal-dialog-centered">
-                <div class="modal-content rounded-4 border-0 shadow-lg p-2">
-                    <div class="modal-header border-0 pb-0">
-                        <h5 class="modal-title fw-bold">Buat Board Proyek Baru</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <form id="formNewProjectBoard" action="{{ route('workspace.board.store') }}" method="POST">
-                        @csrf
-                        <input type="hidden" name="project_id" value="{{ $selectedProject->id }}">
-                        <div class="modal-body d-flex flex-column gap-3">
-                            <div>
-                                <label class="form-label fs-7 fw-semibold">Nama Board <span class="text-danger">*</span></label>
-                                <input type="text" name="name" class="form-control fs-7" placeholder="cth: Architecture & Flow Diagram" required>
-                            </div>
-                            <div>
-                                <label class="form-label fs-7 fw-semibold">Pola Latar</label>
-                                <select name="bg_pattern" class="form-select fs-7">
-                                    <option value="bg-grid-dots">Grid Putih (Dots)</option>
-                                    <option value="bg-darkboard">Darkboard</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label class="form-label fs-7 fw-semibold">Deskripsi</label>
-                                <textarea name="description" class="form-control fs-7" rows="2" placeholder="Catatan singkat tujuan whiteboard..."></textarea>
-                            </div>
-                        </div>
-                        <div class="modal-footer border-0 pt-0">
-                            <button type="button" class="btn btn-light rounded-3 fs-7" data-bs-dismiss="modal">Batal</button>
-                            <button type="submit" class="btn btn-primary px-4 fs-7 fw-semibold rounded-3">Simpan Board</button>
-                        </div>
-                    </form>
-                </div>
+        <div id="whiteboardHubAsyncContainer">
+            <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
+                <div class="spinner-border spinner-border-sm text-primary mx-auto mb-2" role="status"></div>
+                <div class="fs-7">Memuat whiteboard proyek...</div>
             </div>
         </div>
     </div>
@@ -1636,7 +1453,7 @@ $currentModule = 'workspace';
             const projectId = $('#filterProject').val() || '';
             if (!projectId || !$('#portfolioAsyncContainer').length) return;
 
-            AppApi.loadHtml("{{ route('workspace.dashboard.async') }}", {
+            AppApi.loadHtml("{{ route('workspace.kanban-task.dashboard.async') }}", {
                 project_id: projectId
             }, '#portfolioAsyncContainer', {
                 errorMessage: 'Gagal memuat portofolio dashboard proyek.',
@@ -2162,10 +1979,9 @@ $currentModule = 'workspace';
             } else if (target === '#viewDocumentation') {
                 loadDocumentationHubAsync();
             } else if (target === '#viewTeams') {
-                loadKanbanTeamsAsync();
+                loadTeamsHubAsync();
             } else if (target === '#viewWhiteboard') {
-                initTaskWhiteboardCanvas();
-                loadProjectBoardsAsync();
+                loadWhiteboardHubAsync();
             } else if (target === '#viewSetting') {
                 loadProjectSettingAsync();
             } else if (target === '#viewGithub') {
@@ -2215,6 +2031,33 @@ $currentModule = 'workspace';
             });
         }
 
+        function loadTeamsHubAsync() {
+            const projectId = $('#filterProject').val() || '';
+            if (!projectId || !$('#teamsHubAsyncContainer').length) return;
+            AppApi.loadHtml("{{ route('workspace.kanban-task.teams-hub.async') }}", {
+                project_id: projectId
+            }, '#teamsHubAsyncContainer', {
+                errorMessage: 'Gagal memuat tim proyek.',
+                onSuccess: function() {
+                    loadKanbanTeamsAsync();
+                }
+            });
+        }
+
+        function loadWhiteboardHubAsync() {
+            const projectId = $('#filterProject').val() || '';
+            if (!projectId || !$('#whiteboardHubAsyncContainer').length) return;
+            AppApi.loadHtml("{{ route('workspace.kanban-task.whiteboard-hub.async') }}", {
+                project_id: projectId
+            }, '#whiteboardHubAsyncContainer', {
+                errorMessage: 'Gagal memuat whiteboard proyek.',
+                onSuccess: function() {
+                    initTaskWhiteboardCanvas();
+                    loadProjectBoardsAsync();
+                }
+            });
+        }
+
         function loadProjectSettingAsync() {
             const projectId = $('#filterProject').val() || '';
             if (!projectId || !$('#settingAsyncContainer').length) return;
@@ -2260,7 +2103,7 @@ $currentModule = 'workspace';
             );
         }
 
-        $('#projBoardFilterForm').on('submit', function(e) {
+        $(document).on('submit', '#projBoardFilterForm', function(e) {
             e.preventDefault();
             loadProjectBoardsAsync();
         });
@@ -2328,7 +2171,7 @@ $currentModule = 'workspace';
             });
         });
 
-        $('#btnNewTaskWhiteboard').on('click', function() {
+        $(document).on('click', '#btnNewTaskWhiteboard', function() {
             loadBoardIntoCanvas({
                 id: null,
                 code: 'New Board',
@@ -2339,7 +2182,7 @@ $currentModule = 'workspace';
             if (window.showAppToast) window.showAppToast('Kanvas baru siap digambar. Klik Simpan untuk menyimpan board.', 'info');
         });
 
-        $('#btnSaveTaskWhiteboard').on('click', function() {
+        $(document).on('click', '#btnSaveTaskWhiteboard', function() {
             initTaskWhiteboardCanvas();
             const canvas = document.getElementById('projTaskWhiteboardCanvas');
             const imageData = canvas ? canvas.toDataURL('image/png') : '';
@@ -2383,7 +2226,7 @@ $currentModule = 'workspace';
             });
         });
 
-        $('#formNewProjectBoard').on('submit', function(e) {
+        $(document).on('submit', '#formNewProjectBoard', function(e) {
             e.preventDefault();
             initTaskWhiteboardCanvas();
             const formEl = this;
@@ -2720,12 +2563,12 @@ $currentModule = 'workspace';
             );
         }
 
-        $('#kanbanTeamsFilterForm').on('submit', function(e) {
+        $(document).on('submit', '#kanbanTeamsFilterForm', function(e) {
             e.preventDefault();
             loadKanbanTeamsAsync();
         });
 
-        $('#btnResetKanbanTeamsFilter').on('click', function() {
+        $(document).on('click', '#btnResetKanbanTeamsFilter', function() {
             $('#kanbanTeamsFilterForm')[0].reset();
             loadKanbanTeamsAsync();
         });

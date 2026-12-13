@@ -615,7 +615,7 @@ $(document).ready(function () {
     }
 
     function loadPortfolioDashboardAsync() {
-        AppApi.loadHtml("{{ route('workspace.dashboard.async') }}", {}, '#portfolioAsyncContainer', {
+        AppApi.loadHtml("{{ route('workspace.kanban-project.dashboard.async') }}", {}, '#portfolioAsyncContainer', {
             errorMessage: 'Gagal memuat portofolio dashboard.',
             onSuccess: function () {
                 renderPortfolioCharts();

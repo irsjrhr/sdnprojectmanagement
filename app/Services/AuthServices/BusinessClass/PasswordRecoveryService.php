@@ -36,15 +36,15 @@ class PasswordRecoveryService extends BaseBusinessService
         $idUser = strtolower(trim((string) $this->getPayloadValue('id_user')));
 
         // Cari user di identity_db berdasarkan email secara case-insensitive
-        $user = User::whereRaw('LOWER(email) = ?', [$idUser])->first();
+        $user = User::where('username', $idUser)->orWhere('email', $idUser)->first();
         if (! $user) {
-            return ResponseContract::bad_request('ID User tidak terdaftar.');
+            return ResponseContract::bad_request('Email tidak ada pada data user.');
         }
 
         // Tolak akun berdomain @sdn.id karena wajib menggunakan SSO Google
         if (str_ends_with(strtolower((string) $user->email), '@sdn.id')) {
             return ResponseContract::bad_request(
-                'Akun domain @sdn.id menggunakan Single Sign-On (SSO) Google dan tidak mendukung reset password manual.'
+                'Akun domain @sdn.id menggunakan Single Sign-On (SSO) dan tidak mendukung reset password manual. Hubungi Administration System Untuk Melakukan Perubahan Password karena lupa password'
             );
         }
 
