@@ -71,6 +71,33 @@ class KanbanProjectController extends Controller
         ]);
     }
 
+    /**
+     * Memuat partial HTML tab Board & List View pada Kanban Project secara asynchronous.
+     * @route GET /workspace/kanban-project/board-list-async (workspace.kanban-project.board-list.async)
+     */
+    public function boardListAsync(): View
+    {
+        return view('workspace.kanban-project.board_list_async');
+    }
+
+    /**
+     * Memuat partial HTML tab Calendar & Timeline pada Kanban Project secara asynchronous.
+     * @route GET /workspace/kanban-project/timeline-async (workspace.kanban-project.timeline.async)
+     */
+    public function timelineAsync(): View
+    {
+        return view('workspace.kanban-project.timeline_async');
+    }
+
+    /**
+     * Memuat partial HTML shell tab Role & Permission Project pada Kanban Project secara asynchronous.
+     * @route GET /workspace/kanban-project/role-permissions-async (workspace.kanban-project.role-permissions.async)
+     */
+    public function rolePermissionsHubAsync(): View
+    {
+        return view('workspace.kanban-project.role_permissions_hub_async');
+    }
+
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     // SECTION: SERVICE / SERVER BE (Mutasi Data via 3-Tier Services Pipeline)
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++

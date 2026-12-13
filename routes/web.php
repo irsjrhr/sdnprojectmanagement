@@ -55,6 +55,7 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/workspace/dashboard', [WorkspaceDashboardController::class, 'index'])->can('workspace.dashboard.view')->name('workspace.dashboard');
     // [FE - ASYNC]
+    // Memuat partial KPI & grafik Chart.js Dashboard Workspace secara async (lintas proyek)
     Route::get('/workspace/dashboard/async', [WorkspaceDashboardController::class, 'indexAsync'])->name('workspace.dashboard.async');
     //++++++ END OF WORKSPACE - DASHBOARD WORKSPACE
 
@@ -62,8 +63,26 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/workspace/kanban-project', [KanbanProjectController::class, 'index'])->can('workspace.kanban-project.view')->name('workspace.kanban-project');
     // [FE - ASYNC]
-    Route::get('/workspace/kanban-project/async', [KanbanProjectController::class, 'indexAsync'])->name('workspace.kanban-project.async');
-    Route::get('/workspace/kanban-project/dashboard-async', [KanbanProjectController::class, 'dashboardAsync'])->name('workspace.kanban-project.dashboard.async');
+    // Memuat partial papan Kanban proyek beserta payload daftar proyek (filter search, status, priority)
+    Route::get('/workspace/kanban-project/async', [KanbanProjectController::class, 'indexAsync'])
+        ->can('workspace.kanban-project.view')
+        ->name('workspace.kanban-project.async');
+    // Memuat partial tab Board & List View (Grid Board & Table List proyek)
+    Route::get('/workspace/kanban-project/board-list-async', [KanbanProjectController::class, 'boardListAsync'])
+        ->can('workspace.kanban-project.board-list.view')
+        ->name('workspace.kanban-project.board-list.async');
+    // Memuat partial tab Portofolio Dashboard pada halaman Kanban Project
+    Route::get('/workspace/kanban-project/dashboard-async', [KanbanProjectController::class, 'dashboardAsync'])
+        ->can('workspace.kanban-project.dashboard.view')
+        ->name('workspace.kanban-project.dashboard.async');
+    // Memuat partial tab Calendar & Timeline (Calendar Grid & Gantt Timeline proyek)
+    Route::get('/workspace/kanban-project/timeline-async', [KanbanProjectController::class, 'timelineAsync'])
+        ->can('workspace.kanban-project.timeline.view')
+        ->name('workspace.kanban-project.timeline.async');
+    // Memuat partial shell tab Role & Permission Project pada Kanban Project
+    Route::get('/workspace/kanban-project/role-permissions-async', [KanbanProjectController::class, 'rolePermissionsHubAsync'])
+        ->can('workspace.kanban-project.role-permission.view')
+        ->name('workspace.kanban-project.role-permissions.async');
     //++++++ END OF WORKSPACE - KANBAN PROJECT
 
     // ++++++ WORKSPACE - KANBAN TASK
@@ -71,42 +90,55 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/kanban-task', [KanbanTaskController::class, 'index'])->can('workspace.kanban-task.view')->name('workspace.kanban-task');
     Route::get('/workspace/kanban-task/documents/{document}/download', [KanbanTaskController::class, 'downloadDocument'])->can('workspace.kanban-task.view')->name('workspace.kanban-task.documents.download');
     // [FE - ASYNC]
+    // Memuat partial papan Kanban Task (kolom status + payload JSON task proyek)
     Route::get('/workspace/kanban-task/async', [KanbanTaskController::class, 'indexAsync'])
         ->middleware('project.can:kanban-board.view|board-list-view.view')
         ->name('workspace.kanban-task.async');
+    // Memuat partial tab Board & List View (Grid Board & Table List task proyek)
     Route::get('/workspace/kanban-task/board-list-async', [KanbanTaskController::class, 'boardListAsync'])
         ->middleware('project.can:board-list-view.view')
         ->name('workspace.kanban-task.board-list.async');
+    // Memuat partial tab Calendar & Timeline (Calendar Grid & Gantt Timeline proyek)
     Route::get('/workspace/kanban-task/timeline-async', [KanbanTaskController::class, 'timelineAsync'])
         ->middleware('project.can:calendar-timeline.view')
         ->name('workspace.kanban-task.timeline.async');
+    // Memuat partial tab Portofolio Dashboard khusus proyek aktif
     Route::get('/workspace/kanban-task/dashboard-async', [KanbanTaskController::class, 'dashboardAsync'])
         ->middleware('project.can:portofolio-dashboard.view')
         ->name('workspace.kanban-task.dashboard.async');
+    // Memuat partial tab Sprint Analytics (metrik velocity, estimasi jam & beban assignee)
     Route::get('/workspace/kanban-task/sprint-analytics', [KanbanTaskController::class, 'sprintAnalyticsAsync'])
         ->middleware('project.can:sprint-analytics.view')
         ->name('workspace.kanban-task.sprint-analytics');
+    // Memuat partial daftar dokumen per kategori (BRD, FSD, PRD, ERD, Blueprint, Assets, Other) dengan search & paginasi
     Route::get('/workspace/kanban-task/documents-async', [KanbanTaskController::class, 'documentsAsync'])
         ->middleware('project.can:documentation.view')
         ->name('workspace.kanban-task.documents.async');
+    // Memuat partial shell tab Documentation Hub (header, dropzone upload & 7 box kategori)
     Route::get('/workspace/kanban-task/documentation-hub-async', [KanbanTaskController::class, 'documentationHubAsync'])
         ->middleware('project.can:documentation.view')
         ->name('workspace.kanban-task.documentation-hub.async');
+    // Memuat partial daftar whiteboard yang terhubung dengan proyek aktif
     Route::get('/workspace/kanban-task/boards-async', [KanbanTaskController::class, 'boardsAsync'])
         ->middleware('project.can:board-whiteboard.view')
         ->name('workspace.kanban-task.boards.async');
+    // Memuat partial shell tab Teams Hub (header, tombol Add Member & filter anggota proyek)
     Route::get('/workspace/kanban-task/teams-hub-async', [KanbanTaskController::class, 'teamsHubAsync'])
         ->middleware('project.can:teams.view')
         ->name('workspace.kanban-task.teams-hub.async');
+    // Memuat partial shell tab Board Whiteboard (kanvas gambar, toolbar & daftar board)
     Route::get('/workspace/kanban-task/whiteboard-hub-async', [KanbanTaskController::class, 'whiteboardHubAsync'])
         ->middleware('project.can:board-whiteboard.view')
         ->name('workspace.kanban-task.whiteboard-hub.async');
+    // Memuat partial tab Setting proyek (preferences, domain & tautan governance)
     Route::get('/workspace/kanban-task/setting-async', [KanbanTaskController::class, 'settingAsync'])
         ->middleware('project.can:setting.view')
         ->name('workspace.kanban-task.setting.async');
+    // Memuat partial tab GitHub Stream (riwayat commit, push event, compare & statistik kontributor)
     Route::get('/workspace/kanban-task/github-async', [KanbanTaskController::class, 'githubAsync'])
         ->middleware('project.can:github-stream.view')
         ->name('workspace.kanban-task.github.async');
+    // Memuat partial tab Overview (ringkasan kode, kategori, status & progres proyek)
     Route::get('/workspace/kanban-task/overview-async', [KanbanTaskController::class, 'overviewAsync'])
         ->middleware('project.can:overview.view')
         ->name('workspace.kanban-task.overview.async');
@@ -122,6 +154,7 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/workspace/category-status', [CategoryStatusController::class, 'index'])->can('workspace.category-status.view')->name('workspace.category-status');
     // [FE - ASYNC]
+    // Memuat partial tabel daftar task lintas proyek berdasarkan filter status, project & priority
     Route::get('/workspace/category-status/async', [CategoryStatusController::class, 'indexAsync'])->name('workspace.category-status.async');
     //++++++ END OF WORKSPACE - CATEGORY STATUS
 
@@ -129,9 +162,11 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/workspace/teams', [TeamsController::class, 'index'])->can('workspace.teams.view')->name('workspace.teams');
     // [FE - ASYNC]
+    // Memuat partial daftar anggota tim proyek (mode tabel di Teams atau mode cards di Kanban Task)
     Route::get('/workspace/teams/async', [TeamsController::class, 'indexAsync'])
         ->middleware('project.can:teams.view')
         ->name('workspace.teams.async');
+    // Memuat partial matriks pengaturan Role & Permission Project (checklist, DOM search & filter)
     Route::get('/workspace/teams/role-permissions-async', [TeamsController::class, 'rolePermissionsAsync'])->name('workspace.teams.role-permissions.async');
     //++++++ END OF WORKSPACE - TEAMS
 
@@ -139,6 +174,7 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/workspace/sla', [SlaController::class, 'index'])->can('workspace.sla.view')->name('workspace.sla');
     // [FE - ASYNC]
+    // Memuat partial kebijakan SLA Tracker & pemantauan tenggat waktu task
     Route::get('/workspace/sla/async', [SlaController::class, 'indexAsync'])->name('workspace.sla.async');
     //++++++ END OF WORKSPACE - SLA TRACKER
 
@@ -146,6 +182,7 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/workspace/board', [BoardController::class, 'index'])->can('workspace.board.view')->name('workspace.board');
     // [FE - ASYNC]
+    // Memuat partial daftar papan whiteboard pada halaman Whiteboard Studio
     Route::get('/workspace/board/async', [BoardController::class, 'indexAsync'])
         ->middleware('project.can:board-whiteboard.view')
         ->name('workspace.board.async');
@@ -155,6 +192,7 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/workspace/messages', [MessagesController::class, 'index'])->can('workspace.messages.view')->name('workspace.messages');
     // [FE - ASYNC]
+    // Memuat partial daftar percakapan & riwayat pesan antar user workspace
     Route::get('/workspace/messages/async', [MessagesController::class, 'indexAsync'])->name('workspace.messages.async');
     //++++++ END OF WORKSPACE - MESSAGES
 
@@ -171,6 +209,7 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/workspace/documentation/brd', [BrdController::class, 'index'])->can('workspace.documentation.brd.view')->name('workspace.documentation.brd');
     // [FE - ASYNC]
+    // Memuat partial daftar dokumen BRD (Business Requirement Document) per proyek
     Route::get('/workspace/documentation/brd/async', [BrdController::class, 'indexAsync'])
         ->middleware('project.can:documentation.view')
         ->name('workspace.documentation.brd.async');
@@ -180,6 +219,7 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/workspace/documentation/fsd', [FsdController::class, 'index'])->can('workspace.documentation.fsd.view')->name('workspace.documentation.fsd');
     // [FE - ASYNC]
+    // Memuat partial daftar dokumen FSD (Functional Specification Document) per proyek
     Route::get('/workspace/documentation/fsd/async', [FsdController::class, 'indexAsync'])
         ->middleware('project.can:documentation.view')
         ->name('workspace.documentation.fsd.async');
@@ -189,6 +229,7 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/workspace/documentation/prd', [PrdController::class, 'index'])->can('workspace.documentation.prd.view')->name('workspace.documentation.prd');
     // [FE - ASYNC]
+    // Memuat partial daftar dokumen PRD (Product Requirement Document) per proyek
     Route::get('/workspace/documentation/prd/async', [PrdController::class, 'indexAsync'])
         ->middleware('project.can:documentation.view')
         ->name('workspace.documentation.prd.async');
@@ -198,6 +239,7 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/workspace/documentation/erd', [ErdController::class, 'index'])->can('workspace.documentation.erd.view')->name('workspace.documentation.erd');
     // [FE - ASYNC]
+    // Memuat partial daftar dokumen ERD (Entity Relationship Diagram) per proyek
     Route::get('/workspace/documentation/erd/async', [ErdController::class, 'indexAsync'])
         ->middleware('project.can:documentation.view')
         ->name('workspace.documentation.erd.async');
@@ -207,6 +249,7 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/workspace/documentation/blueprints', [BlueprintsController::class, 'index'])->can('workspace.documentation.blueprints.view')->name('workspace.documentation.blueprints');
     // [FE - ASYNC]
+    // Memuat partial daftar dokumen Architecture & System Blueprints per proyek
     Route::get('/workspace/documentation/blueprints/async', [BlueprintsController::class, 'indexAsync'])
         ->middleware('project.can:documentation.view')
         ->name('workspace.documentation.blueprints.async');
@@ -216,6 +259,7 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/workspace/documentation/tracking-version', [TrackingVersionController::class, 'index'])->can('workspace.documentation.tracking-version.view')->name('workspace.documentation.tracking-version');
     // [FE - ASYNC]
+    // Memuat partial matriks & pohon riwayat versi dokumen proyek (KPI & semantic version)
     Route::get('/workspace/documentation/tracking-version/async', [TrackingVersionController::class, 'indexAsync'])
         ->middleware('project.can:documentation.view')
         ->name('workspace.documentation.tracking-version.async');
@@ -244,6 +288,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/master', fn() => redirect()->route('master.dashboard'))->can('master.dashboard.view')->name('master.index');
     Route::get('/master/dashboard', [MasterDashboardController::class, 'index'])->can('master.dashboard.view')->name('master.dashboard');
     // [FE - ASYNC]
+    // Memuat partial KPI cards & 5 grafik Chart.js statistik Master Data (App, Module, Permission, Role, Users)
     Route::get('/master/dashboard/async', [MasterDashboardController::class, 'indexAsync'])->name('master.dashboard.async');
     //++++++ END OF MASTER - DASHBOARD MASTER
 
@@ -252,6 +297,7 @@ Route::middleware('auth')->group(function () {
     Route::get('/master/role', [RoleController::class, 'index'])->can('master.role.view')->name('master.role');
     Route::get('/master/role/{id}/createrolepermission', [RoleController::class, 'createRolePermission'])->can('master.role.permission')->name('master.role.createrolepermission');
     // [FE - ASYNC]
+    // Memuat partial tabel daftar Role global beserta jumlah user & permission
     Route::get('/master/role/async', [RoleController::class, 'indexAsync'])->name('master.role.async');
     //++++++ END OF MASTER - ROLE & ROLE PERMISSION
 
@@ -259,6 +305,7 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/master/app', [AppController::class, 'index'])->can('master.app.view')->name('master.app');
     // [FE - ASYNC]
+    // Memuat partial tabel daftar App pada hierarki RBAC beserta jumlah module
     Route::get('/master/app/async', [AppController::class, 'indexAsync'])->name('master.app.async');
     //++++++ END OF MASTER - APP
 
@@ -266,6 +313,7 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/master/permission', [PermissionController::class, 'index'])->can('master.permission.view')->name('master.permission');
     // [FE - ASYNC]
+    // Memuat partial tabel daftar Permission global (<app>.<module>.<fiture>) dengan filter module & pencarian
     Route::get('/master/permission/async', [PermissionController::class, 'indexAsync'])->name('master.permission.async');
     //++++++ END OF MASTER - PERMISSION
 
@@ -273,6 +321,7 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/master/module', [ModuleController::class, 'index'])->can('master.module.view')->name('master.module');
     // [FE - ASYNC]
+    // Memuat partial tabel daftar Module per App beserta jumlah permission
     Route::get('/master/module/async', [ModuleController::class, 'indexAsync'])->name('master.module.async');
     //++++++ END OF MASTER - MODULE
 
@@ -280,6 +329,7 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/master/users', [UsersController::class, 'index'])->can('master.users.view')->name('master.users');
     // [FE - ASYNC]
+    // Memuat partial tabel daftar Users beserta role tunggal yang dimiliki
     Route::get('/master/users/async', [UsersController::class, 'indexAsync'])->name('master.users.async');
     //++++++ END OF MASTER - USERS
 
@@ -287,6 +337,7 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/master/active-authorization', [ActiveAuthorizationController::class, 'index'])->can('master.active-authorization.view')->name('master.active-authorization');
     // [FE - ASYNC]
+    // Memuat partial 3 summary distinct (App, Role, Permission aktif), 3 grafik Chart.js & tabel matriks detail user
     Route::get('/master/active-authorization/async', [ActiveAuthorizationController::class, 'indexAsync'])->name('master.active-authorization.async');
     //++++++ END OF MASTER - ACTIVE AUTHORIZATION MATRIX
 

@@ -120,7 +120,7 @@ Request User (Web / AJAX)
    │
    ▼
 [1] Route [FE - PAGE] Guard (auth + ->can('<app>.<module>.<action>')) -> Cek akses Level Aplikasi
-   │   └─ Gagal -> 403 "[Autorisasi Aplikasi] Anda tidak memiliki hak akses untuk tindakan ini."
+   │   └─ Gagal -> 403 "[Autorisasi Aplikasi] Anda tidak memiliki hak akses '<permission>' untuk tindakan ini."
    ▼
 [2] Visibility Filter di Service & Sidebar
    │   └─ ProjectAuthorizationService::getAccessibleProjectIds($user)
@@ -196,6 +196,6 @@ Route::post('/workspace/api-data/kanban-task', [KanbanTaskController::class, 'st
 ### D. Pengaturan di UI Aplikasi & Tampilan Guard
 - Buka **Workspace → Kanban Project → tab Role & Permission Project** (dijaga `@can('workspace.kanban-project.role-permission.view')` dan tombol simpan `@can('workspace.kanban-project.role-permission.manage')` / `workspace.teams.manage`; tombol proyek dijaga `@can('workspace.kanban-project.{create|update|delete}')`) atau **Workspace → Teams → tombol Project Role Permissions** untuk mengatur checklist izin setiap `workspace_project_roles`, lengkap dengan fitur **Live Search** dan **Multi-Select Checkbox Filter** (Role & Permission) berbasis DOM.
 - Header `/workspace/kanban-task` menampilkan **labeling box `Role Anda`** (`ProjectAuthorizationService::getUserProjectRoleInfo()`) dan seluruh 11 section tab (`Kanban Board`, `Board & List View`, `Portofolio Dashboard` via `kanban-task/dashboard-async`, `Sprint Analytics`, `Calendar & Timeline`, `Documentation`, `Teams` via `teams-hub-async`, `Board Whiteboard` via `whiteboard-hub-async`, `Setting`, `GitHub Stream`, `Overview`) dimuat penuh secara asynchronous melalui route `[FE - ASYNC]` yang dilindungi `project.can:...`.
-- Sementara itu, `Portofolio Dashboard` pada **Kanban Project** memakai route & view terpisah (`GET /workspace/kanban-project/dashboard-async` -> `kanban-project/dashboard_async.blade.php`) tanpa `project.can:...`.
+- Sementara itu, seluruh 5 section tab pada **Kanban Project** (`/workspace/kanban-project`) juga dimuat secara asynchronous melalui route `[FE - ASYNC]` dengan autorisasi level aplikasi (`->can('workspace.kanban-project.*')`): `async` (`index_async.blade.php`), `board-list-async` (`board_list_async.blade.php`), `dashboard-async` (`kanban-project/dashboard_async.blade.php`), `timeline-async` (`timeline_async.blade.php`), dan `role-permissions-async` (`role_permissions_hub_async.blade.php`).
 - Penolakan akses halaman (`403`) menggunakan tampilan terstruktur beranimasi pada `resources/views/errors/403.blade.php` yang membedakan badge/keterangan `[Autorisasi Aplikasi]` dan `[Autorisasi Project]`.
 - Navigasi sidebar (`resources/views/layouts/partials/sidebar.blade.php`) membungkus menu Workspace dengan `@can` level aplikasi, dan dropdown **Kanban Task** hanya menampilkan proyek yang dapat diakses oleh user.

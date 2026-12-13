@@ -74,3 +74,9 @@ Fitur pemulihan kata sandi di [ForgotPasswordController.php](file:///c:/xampp/ht
   - Route `[FE - PAGE]` Master di `routes/web.php` dijaga dengan `->can('master.<module>.{view|permission}')`.
   - Menu sidebar Master di `resources/views/layouts/partials/sidebar.blade.php` memakai `'permission' => 'master.<module>.view'`.
   - Tombol aksi **Add**, **Edit**, **Delete**, dan **Permissions** di `resources/views/master/{role,permission,module,app,users}/{index,index_async}.blade.php` dibungkus `@can('master.<module>.{create|update|delete|permission}')`.
+
+## 8. Penanganan Error 403 (`[Autorisasi Aplikasi]`)
+- `bootstrap/app.php` mengekstrak permission/role yang dibutuhkan dari `UnauthorizedException` (Spatie) atau middleware route (`can:`, `Authorize:`, `permission:`, `role:`, `role_or_permission:`) dan menyusun pesan:
+  `[Autorisasi Aplikasi] Anda tidak memiliki hak akses '<permission>' untuk tindakan ini.`
+- Untuk request AJAX/JSON, response 403 menyertakan `auth_scope: 'application'` dan `required_permissions`.
+- Untuk request halaman HTML, `resources/views/errors/403.blade.php` menampilkan pesan error serta badge `Izin yang dibutuhkan:` di dalam kotak **Informasi Hak Akses**.

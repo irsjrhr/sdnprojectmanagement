@@ -124,44 +124,10 @@
     </div>
 
     <div id="viewList" class="view-content" style="max-width: 100%; overflow-x: auto;">
-        <div class="card shadow-sm border rounded-4 p-4 bg-white">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-3 border-bottom">
-                <div>
-                    <h2 class="h5 fw-bold text-dark mb-0">Board &amp; List Projects View</h2>
-                    <span class="text-muted fs-8">Switch between interactive 4-column grid cards and structured tabular project data.</span>
-                </div>
-                <div class="btn-group btn-group-sm bg-light p-1 rounded-3 border">
-                    <button type="button" class="btn btn-light active rounded-2 px-3 fw-semibold fs-8" id="btnSubGridBoard">
-                        <i class="fa-solid fa-table-cells-large me-1 text-primary"></i> Grid Board
-                    </button>
-                    <button type="button" class="btn btn-light rounded-2 px-3 fw-semibold fs-8" id="btnSubTableList">
-                        <i class="fa-solid fa-table-list me-1 text-secondary"></i> Table List
-                    </button>
-                </div>
-            </div>
-
-            <div id="subviewGridBoard" style="overflow-x: auto;">
-                <div class="blt-grid-projects pb-2" id="projectGridCardsContainer"></div>
-            </div>
-
-            <div id="subviewTableList" class="d-none">
-                <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0 fs-7">
-                        <thead class="table-light fs-8 text-uppercase text-muted fw-bold">
-                            <tr>
-                                <th>Code</th>
-                                <th>Project Title</th>
-                                <th>Category &amp; Domain</th>
-                                <th>Lead</th>
-                                <th>Status</th>
-                                <th>Priority</th>
-                                <th>Progress</th>
-                                <th>Due Date</th>
-                            </tr>
-                        </thead>
-                        <tbody id="projectTableListBody"></tbody>
-                    </table>
-                </div>
+        <div id="boardListAsyncContainer">
+            <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
+                <div class="spinner-border text-primary mx-auto mb-2" role="status"></div>
+                <div class="fs-7">Memuat Board &amp; List View proyek...</div>
             </div>
         </div>
     </div>
@@ -176,96 +142,20 @@
     </div>
 
     <div id="viewTimeline" class="view-content">
-        <div class="card shadow-sm border rounded-4 p-4 bg-white">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-3">
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" class="btn btn-sm btn-light border" id="calPrevMonth" title="Bulan Sebelumnya">
-                        <i class="fa-solid fa-chevron-left"></i>
-                    </button>
-                    <h5 class="fw-extrabold mb-0 px-2" id="calMonthLabel">-</h5>
-                    <button type="button" class="btn btn-sm btn-light border" id="calNextMonth" title="Bulan Berikutnya">
-                        <i class="fa-solid fa-chevron-right"></i>
-                    </button>
-                    <button type="button" class="btn btn-sm btn-outline-secondary ms-1 fs-8" id="calTodayBtn">Today</button>
-                </div>
-
-                <div class="d-flex flex-wrap align-items-center gap-3">
-                    <div class="d-flex align-items-center gap-2 fs-8">
-                        <span class="badge bg-danger-subtle text-danger border border-danger-subtle">To Do</span>
-                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle">In Progress</span>
-                        <span class="badge bg-warning-subtle text-warning border border-warning-subtle">Review</span>
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">Completed</span>
-                    </div>
-                    <ul class="nav nav-pills bg-light p-1 rounded-3 calendar-subtabs fs-8 fw-semibold" role="tablist">
-                        <li class="nav-item">
-                            <button type="button" class="nav-link active px-3 py-1.5" id="btnModeCalendar">
-                                <i class="fa-regular fa-calendar me-1"></i> Calendar Grid
-                            </button>
-                        </li>
-                        <li class="nav-item">
-                            <button type="button" class="nav-link px-3 py-1.5" id="btnModeGantt">
-                                <i class="fa-solid fa-bars-staggered me-1"></i> Gantt Timeline
-                            </button>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-
-            <div class="text-muted fs-8 mb-3">
-                <i class="fa-solid fa-circle-info text-primary me-1"></i>
-                <strong>Schedule Manager</strong> &mdash; Klik pada proyek mana pun untuk membuka papan task atau lihat jadwal <em>start</em> &amp; <em>due date</em>-nya.
-            </div>
-
-            <div id="calGridWrapper">
-                <div class="mb-2 text-center fw-bold fs-8 text-uppercase text-muted" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px;">
-                    <div>Sun</div><div>Mon</div><div>Tue</div><div>Wed</div><div>Thu</div><div>Fri</div><div>Sat</div>
-                </div>
-                <div id="calGridDays" style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px;"></div>
-            </div>
-
-            <div id="ganttTimelineWrapper" class="d-none">
-                <div class="border rounded-4 overflow-hidden bg-white">
-                    <div class="gantt-grid-header">
-                        <div>Project &amp; Lead</div>
-                        <div class="text-center">W1 (1-7)</div>
-                        <div class="text-center">W2 (8-14)</div>
-                        <div class="text-center">W3 (15-21)</div>
-                        <div class="text-center">W4 (22-31)</div>
-                        <div class="text-end">Status &amp; Due</div>
-                    </div>
-                    <div id="ganttTimelineRows"></div>
-                </div>
+        <div id="timelineAsyncContainer">
+            <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
+                <div class="spinner-border text-primary mx-auto mb-2" role="status"></div>
+                <div class="fs-7">Memuat Calendar &amp; Timeline proyek...</div>
             </div>
         </div>
     </div>
 
     @can('workspace.kanban-project.role-permission.view')
     <div id="viewRolePermissions" class="view-content">
-        <div class="card shadow-sm border rounded-4 p-4 bg-white">
-            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4 pb-3 border-bottom">
-                <div class="d-flex align-items-center gap-3">
-                    <div class="rounded-3 bg-primary-subtle text-primary d-flex align-items-center justify-content-center" style="width: 44px; height: 44px;">
-                        <i class="fa-solid fa-shield-halved fs-5"></i>
-                    </div>
-                    <div>
-                        <h2 class="h5 fw-bold mb-0 text-dark">Role &amp; Permission Project Workspace</h2>
-                        <span class="text-muted fs-7">Atur hak akses aksi di dalam proyek untuk setiap Project Role (terpisah dari RBAC level aplikasi)</span>
-                    </div>
-                </div>
-                <div class="d-flex align-items-center gap-2">
-                    <button type="button" id="btnRefreshProjectRolePerms" class="btn btn-outline-primary btn-sm rounded-3 fs-8 fw-semibold px-3">
-                        <i class="fa-solid fa-arrows-rotate me-1"></i> Muat Ulang
-                    </button>
-                    <a href="{{ route('workspace.teams') }}" class="btn btn-outline-secondary btn-sm rounded-3 fs-8 fw-semibold px-3">
-                        <i class="fa-solid fa-users me-1"></i> Kelola Anggota Tim
-                    </a>
-                </div>
-            </div>
-
-            <div id="kanbanProjectRolePermissionsContainer">
-                <div class="text-center py-5 text-muted fs-8">
-                    <span class="spinner-border spinner-border-sm me-2"></span> Memuat daftar role &amp; permission project...
-                </div>
+        <div id="rolePermissionsHubAsyncContainer">
+            <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
+                <div class="spinner-border text-primary mx-auto mb-2" role="status"></div>
+                <div class="fs-7">Memuat Role &amp; Permission Project...</div>
             </div>
         </div>
     </div>
@@ -813,15 +703,43 @@ $(document).ready(function () {
         $(target).addClass('active');
 
         if (target === '#viewList') {
-            renderBoardListView();
+            loadBoardListViewAsync();
         } else if (target === '#viewPortfolio') {
             loadPortfolioDashboardAsync();
         } else if (target === '#viewTimeline') {
-            renderCalendarAndGantt();
+            loadTimelineViewAsync();
         } else if (target === '#viewRolePermissions') {
-            loadKanbanProjectRolePermissionsAsync();
+            loadRolePermissionsHubAsync();
         }
     });
+
+    function loadBoardListViewAsync() {
+        AppApi.loadHtml("{{ route('workspace.kanban-project.board-list.async') }}", {}, '#boardListAsyncContainer', {
+            errorMessage: 'Gagal memuat Board & List View proyek.',
+            onSuccess: function () {
+                renderBoardListView();
+            }
+        });
+    }
+
+    function loadTimelineViewAsync() {
+        AppApi.loadHtml("{{ route('workspace.kanban-project.timeline.async') }}", {}, '#timelineAsyncContainer', {
+            errorMessage: 'Gagal memuat Calendar & Timeline proyek.',
+            onSuccess: function () {
+                renderCalendarAndGantt();
+            }
+        });
+    }
+
+    function loadRolePermissionsHubAsync() {
+        if (!$('#rolePermissionsHubAsyncContainer').length) return;
+        AppApi.loadHtml("{{ route('workspace.kanban-project.role-permissions.async') }}", {}, '#rolePermissionsHubAsyncContainer', {
+            errorMessage: 'Gagal memuat Role & Permission Project.',
+            onSuccess: function () {
+                loadKanbanProjectRolePermissionsAsync();
+            }
+        });
+    }
 
     function loadKanbanProjectRolePermissionsAsync() {
         AppApi.loadHtml(
@@ -831,7 +749,7 @@ $(document).ready(function () {
         );
     }
 
-    $('#btnRefreshProjectRolePerms').on('click', function () {
+    $(document).on('click', '#btnRefreshProjectRolePerms', function () {
         loadKanbanProjectRolePermissionsAsync();
     });
 

@@ -233,6 +233,14 @@ $cleanMessage = trim(str_replace(['[Autorisasi Aplikasi]', '[Autorisasi Project]
                 Hak akses ini diatur per proyek pada <strong>Role &amp; Permission Project</strong>. Hubungi <em>Project Lead</em> atau admin proyek Anda.
                 @else
                 Hak akses ini diatur secara global oleh <strong>Autorisasi Aplikasi (RBAC)</strong>. Hubungi Administrator sistem jika Anda memerlukan izin ke halaman ini.
+                @if (! empty($requiredPermissions))
+                <div class="mt-2 pt-2 border-top d-flex flex-wrap align-items-center gap-1">
+                    <span class="fw-semibold text-dark me-1">Izin yang dibutuhkan:</span>
+                    @foreach ($requiredPermissions as $perm)
+                    <code class="px-2 py-1 rounded bg-white border text-danger fw-semibold">{{ $perm }}</code>
+                    @endforeach
+                </div>
+                @endif
                 @endif
             </div>
         </div>

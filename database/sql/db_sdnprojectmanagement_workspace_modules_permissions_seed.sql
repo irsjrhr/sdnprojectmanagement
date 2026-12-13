@@ -62,6 +62,9 @@ FROM (VALUES
     (N'kanban-project',    N'create'),
     (N'kanban-project',    N'update'),
     (N'kanban-project',    N'delete'),
+    (N'kanban-project',    N'board-list.view'),
+    (N'kanban-project',    N'dashboard.view'),
+    (N'kanban-project',    N'timeline.view'),
     (N'kanban-project',    N'role-permission.view'),
     (N'kanban-project',    N'role-permission.manage'),
 
