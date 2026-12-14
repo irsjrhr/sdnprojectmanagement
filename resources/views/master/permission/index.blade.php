@@ -110,13 +110,49 @@
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold fs-7">Permission Name <span class="text-muted fw-normal fs-8">(format: app.module.fiture)</span></label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light text-primary fw-semibold fs-7 d-none" id="addPermissionPrefix"></span>
-                        <input type="text" id="addPermissionFeature" class="form-control" placeholder="fiture.action (e.g. kanban-project.manage)" required>
+                    <label class="form-label fw-semibold fs-7 d-block">Pola Format Permission</label>
+                    <div class="btn-group w-100" role="group">
+                        <input type="radio" class="btn-check perm-pattern-radio" name="add_perm_pattern" id="addPatternModule" value="module" checked data-scope="add">
+                        <label class="btn btn-outline-primary fs-8 fw-semibold" for="addPatternModule">
+                            Module Action <span class="opacity-75 fw-normal">(app.module.{action})</span>
+                        </label>
+                        <input type="radio" class="btn-check perm-pattern-radio" name="add_perm_pattern" id="addPatternFeature" value="feature" data-scope="add">
+                        <label class="btn btn-outline-primary fs-8 fw-semibold" for="addPatternFeature">
+                            Feature Action <span class="opacity-75 fw-normal">(app.module.{feature}.{action})</span>
+                        </label>
                     </div>
+                </div>
+                <div class="mb-3 d-none" id="addFeatureGroup">
+                    <label class="form-label fw-semibold fs-7">Feature <span class="text-muted fw-normal fs-8">(slug fitur, mis. kanban-board, brd)</span></label>
+                    <input type="text" id="addPermissionFeature" class="form-control" placeholder="contoh: kanban-board">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold fs-7">Action <span class="text-muted fw-normal fs-8">(pilih preset atau ketik bebas)</span></label>
+                    <div class="row g-2">
+                        <div class="col-5">
+                            <select id="addPermissionActionPreset" class="form-select perm-action-preset" data-scope="add">
+                                <option value="view">view</option>
+                                <option value="create">create</option>
+                                <option value="update">update</option>
+                                <option value="delete">delete</option>
+                                <option value="manage">manage</option>
+                                <option value="permission">permission</option>
+                                <option value="send">send</option>
+                                <option value="__custom__">Custom...</option>
+                            </select>
+                        </div>
+                        <div class="col-7">
+                            <input type="text" id="addPermissionAction" class="form-control perm-action-input" value="view" placeholder="action (mis. view / export / sync)" required data-scope="add">
+                        </div>
+                    </div>
+                </div>
+                <div class="p-2.5 rounded-3 bg-light border">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-1">
+                        <span class="text-muted fs-8 fw-semibold">Preview Permission:</span>
+                        <span class="badge bg-primary-subtle text-primary fs-8 d-none" id="addPermissionPrefix"></span>
+                    </div>
+                    <code class="d-block mt-1 fs-7 fw-bold text-dark" id="addPermissionPreview">-</code>
                     <input type="hidden" name="name" id="addPermissionFullName">
-                    <small class="text-muted fs-8 mt-1 d-block">Preview: <code id="addPermissionPreview">-</code></small>
                 </div>
             </div>
             <div class="modal-footer">
@@ -155,13 +191,49 @@
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label fw-semibold fs-7">Permission Name <span class="text-muted fw-normal fs-8">(format: app.module.fiture)</span></label>
-                    <div class="input-group">
-                        <span class="input-group-text bg-light text-primary fw-semibold fs-7 d-none" id="editPermissionPrefix"></span>
-                        <input type="text" id="editPermissionFeature" class="form-control" placeholder="fiture.action" required>
+                    <label class="form-label fw-semibold fs-7 d-block">Pola Format Permission</label>
+                    <div class="btn-group w-100" role="group">
+                        <input type="radio" class="btn-check perm-pattern-radio" name="edit_perm_pattern" id="editPatternModule" value="module" checked data-scope="edit">
+                        <label class="btn btn-outline-primary fs-8 fw-semibold" for="editPatternModule">
+                            Module Action <span class="opacity-75 fw-normal">(app.module.{action})</span>
+                        </label>
+                        <input type="radio" class="btn-check perm-pattern-radio" name="edit_perm_pattern" id="editPatternFeature" value="feature" data-scope="edit">
+                        <label class="btn btn-outline-primary fs-8 fw-semibold" for="editPatternFeature">
+                            Feature Action <span class="opacity-75 fw-normal">(app.module.{feature}.{action})</span>
+                        </label>
                     </div>
+                </div>
+                <div class="mb-3 d-none" id="editFeatureGroup">
+                    <label class="form-label fw-semibold fs-7">Feature <span class="text-muted fw-normal fs-8">(slug fitur, mis. kanban-board, brd)</span></label>
+                    <input type="text" id="editPermissionFeature" class="form-control" placeholder="contoh: kanban-board">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold fs-7">Action <span class="text-muted fw-normal fs-8">(pilih preset atau ketik bebas)</span></label>
+                    <div class="row g-2">
+                        <div class="col-5">
+                            <select id="editPermissionActionPreset" class="form-select perm-action-preset" data-scope="edit">
+                                <option value="view">view</option>
+                                <option value="create">create</option>
+                                <option value="update">update</option>
+                                <option value="delete">delete</option>
+                                <option value="manage">manage</option>
+                                <option value="permission">permission</option>
+                                <option value="send">send</option>
+                                <option value="__custom__">Custom...</option>
+                            </select>
+                        </div>
+                        <div class="col-7">
+                            <input type="text" id="editPermissionAction" class="form-control perm-action-input" value="view" placeholder="action (mis. view / export / sync)" required data-scope="edit">
+                        </div>
+                    </div>
+                </div>
+                <div class="p-2.5 rounded-3 bg-light border">
+                    <div class="d-flex align-items-center justify-content-between flex-wrap gap-1">
+                        <span class="text-muted fs-8 fw-semibold">Preview Permission:</span>
+                        <span class="badge bg-primary-subtle text-primary fs-8 d-none" id="editPermissionPrefix"></span>
+                    </div>
+                    <code class="d-block mt-1 fs-7 fw-bold text-dark" id="editPermissionPreview">-</code>
                     <input type="hidden" name="name" id="editPermissionFullName">
-                    <small class="text-muted fs-8 mt-1 d-block">Preview: <code id="editPermissionPreview">-</code></small>
                 </div>
             </div>
             <div class="modal-footer">
@@ -206,43 +278,114 @@ $(document).ready(function () {
         if (href) loadPermissionsAsync(href);
     });
 
-    function syncPermissionPrefix(selectSel, prefixSel, featureSel, hiddenSel, previewSel) {
+    const presetActions = ['view', 'create', 'update', 'delete', 'manage', 'permission', 'send'];
+
+    function normalizeSlugSegment(val) {
+        return String(val || '')
+            .trim()
+            .toLowerCase()
+            .replace(/\s+/g, '-')
+            .replace(/^\.+|\.+$/g, '');
+    }
+
+    function syncPermissionBuilder(scope) {
+        const selectSel = '#' + scope + 'PermissionModuleId';
+        const prefixSel = '#' + scope + 'PermissionPrefix';
+        const featureGroupSel = '#' + scope + 'FeatureGroup';
+        const featureSel = '#' + scope + 'PermissionFeature';
+        const presetSel = '#' + scope + 'PermissionActionPreset';
+        const actionSel = '#' + scope + 'PermissionAction';
+        const hiddenSel = '#' + scope + 'PermissionFullName';
+        const previewSel = '#' + scope + 'PermissionPreview';
+        const pattern = $('input[name="' + scope + '_perm_pattern"]:checked').val() || 'module';
+
         const prefix = $(selectSel).find('option:selected').data('prefix') || '';
-        let feature = ($(featureSel).val() || '').trim();
-
-        if (prefix && feature.toLowerCase().startsWith(prefix.toLowerCase())) {
-            feature = feature.slice(prefix.length);
-            $(featureSel).val(feature);
-        }
-
         if (prefix) {
-            $(prefixSel).text(prefix).removeClass('d-none');
+            $(prefixSel).text('Prefix: ' + prefix).removeClass('d-none');
         } else {
             $(prefixSel).text('').addClass('d-none');
         }
 
-        const fullName = prefix + feature;
+        if (pattern === 'feature') {
+            $(featureGroupSel).removeClass('d-none');
+            $(featureSel).prop('required', true);
+        } else {
+            $(featureGroupSel).addClass('d-none');
+            $(featureSel).prop('required', false);
+        }
+
+        const featurePart = pattern === 'feature' ? normalizeSlugSegment($(featureSel).val()) : '';
+        const actionPart = normalizeSlugSegment($(actionSel).val());
+
+        if (presetActions.includes(actionPart)) {
+            $(presetSel).val(actionPart);
+        } else {
+            $(presetSel).val('__custom__');
+        }
+
+        const parts = [];
+        if (featurePart) parts.push(featurePart);
+        if (actionPart) parts.push(actionPart);
+
+        const fullName = prefix + parts.join('.');
         $(hiddenSel).val(fullName);
         $(previewSel).text(fullName || '-');
     }
 
-    $('#addPermissionModuleId, #addPermissionFeature').on('change input', function () {
-        syncPermissionPrefix('#addPermissionModuleId', '#addPermissionPrefix', '#addPermissionFeature', '#addPermissionFullName', '#addPermissionPreview');
+    function hydratePermissionBuilder(scope, fullName) {
+        const selectSel = '#' + scope + 'PermissionModuleId';
+        const featureSel = '#' + scope + 'PermissionFeature';
+        const actionSel = '#' + scope + 'PermissionAction';
+        const prefix = $(selectSel).find('option:selected').data('prefix') || '';
+
+        let remainder = String(fullName || '').trim();
+        if (prefix && remainder.toLowerCase().startsWith(prefix.toLowerCase())) {
+            remainder = remainder.slice(prefix.length);
+        }
+
+        const segments = remainder.split('.').filter(Boolean);
+        if (segments.length >= 2) {
+            $('#' + scope + 'PatternFeature').prop('checked', true);
+            const action = segments.pop();
+            $(featureSel).val(segments.join('.'));
+            $(actionSel).val(action);
+        } else {
+            $('#' + scope + 'PatternModule').prop('checked', true);
+            $(featureSel).val('');
+            $(actionSel).val(segments[0] || '');
+        }
+
+        syncPermissionBuilder(scope);
+    }
+
+    $(document).on('change', '.perm-action-preset', function () {
+        const scope = $(this).data('scope');
+        const val = $(this).val();
+        const $actionInput = $('#' + scope + 'PermissionAction');
+        if (val !== '__custom__') {
+            $actionInput.val(val);
+        } else {
+            $actionInput.focus();
+        }
+        syncPermissionBuilder(scope);
     });
 
-    $('#editPermissionModuleId, #editPermissionFeature').on('change input', function () {
-        syncPermissionPrefix('#editPermissionModuleId', '#editPermissionPrefix', '#editPermissionFeature', '#editPermissionFullName', '#editPermissionPreview');
+    $(document).on('change input', '#addPermissionModuleId, #addPermissionFeature, #addPermissionAction, input[name="add_perm_pattern"]', function () {
+        syncPermissionBuilder('add');
+    });
+
+    $(document).on('change input', '#editPermissionModuleId, #editPermissionFeature, #editPermissionAction, input[name="edit_perm_pattern"]', function () {
+        syncPermissionBuilder('edit');
     });
 
     $('#addPermissionModal').on('shown.bs.modal', function () {
-        syncPermissionPrefix('#addPermissionModuleId', '#addPermissionPrefix', '#addPermissionFeature', '#addPermissionFullName', '#addPermissionPreview');
+        syncPermissionBuilder('add');
     });
 
     $(document).on('click', '.btn-edit-perm', function () {
         $('#editPermissionForm').attr('action', "{{ url('master/api-data/permission') }}/" + $(this).data('id'));
         $('#editPermissionModuleId').val($(this).data('module-id') || '');
-        $('#editPermissionFeature').val($(this).data('name') || '');
-        syncPermissionPrefix('#editPermissionModuleId', '#editPermissionPrefix', '#editPermissionFeature', '#editPermissionFullName', '#editPermissionPreview');
+        hydratePermissionBuilder('edit', $(this).data('name') || '');
     });
 
     $(document).on('click', '.btn-view-roles', function () {

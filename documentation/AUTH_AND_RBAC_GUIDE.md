@@ -42,12 +42,18 @@ Fitur pemulihan kata sandi di [ForgotPasswordController.php](file:///c:/xampp/ht
    - Hanya dapat diakses jika `password_reset_email` dan `password_reset_verified` valid di sesi.
    - Memperbarui password user (min. 8 karakter + konfirmasi) di `db_sdnprojectmanagement.users`, lalu menghapus sesi reset dan mengarahkan kembali ke halaman login.
 
-## 5. Penggunaan Autorisasi di Route & Blade
-- **Route Middleware**:
+## 5. Penggunaan & Standar Format Autorisasi Aplikasi
+- **Route Middleware (`->can('PERMISSION_APPLICATION')`)**:
+  Berlaku untuk seluruh App, Module, dan Fitur (lookup ke `users`, `roles`, `permissions`, `model_has_roles`, `role_has_permissions`, `module`, `app`):
   ```php
-  Route::middleware(['auth', 'role:super admin|admin'])->group(function () { ... });
-  Route::middleware(['auth', 'permission:master.users.view'])->group(function () { ... });
+  Route::get('/master/users', [UsersController::class, 'index'])
+      ->can('master.users.view')
+      ->name('master.users');
   ```
+- **Jenis-Jenis Format Autorisasi Aplikasi**:
+  - **Module Action (`<app>.<module>.{action}`)**: `view`, `create`, `update`, `delete`, `manage`, `permission`, `send` (contoh: `workspace.kanban-project.view`, `workspace.kanban-project.create`, `master.users.update`).
+  - **Module Feature Action (`<app>.<module>.<feature>.{action}`)**: contoh `workspace.kanban-project.kanban-board.view`, `workspace.kanban-project.calendar-timeline.view`, `workspace.kanban-project.role-permission.manage`, `workspace.documentation.brd.view`.
+  - Pada halaman **Master → Permissions** (`resources/views/master/permission/index.blade.php`), modal Add/Edit menyediakan **Permission Format Builder** (toggle mode *Module Action* vs *Feature Action*, dropdown preset action + input custom bebas, normalisasi slug, *live preview*, dan auto-parse saat Edit).
 - **Blade Directive**:
   ```blade
   @role('super admin')
@@ -80,3 +86,29 @@ Fitur pemulihan kata sandi di [ForgotPasswordController.php](file:///c:/xampp/ht
   `[Autorisasi Aplikasi] Anda tidak memiliki hak akses '<permission>' untuk tindakan ini.`
 - Untuk request AJAX/JSON, response 403 menyertakan `auth_scope: 'application'` dan `required_permissions`.
 - Untuk request halaman HTML, `resources/views/errors/403.blade.php` menampilkan pesan error serta badge `Izin yang dibutuhkan:` di dalam kotak **Informasi Hak Akses**.
+
+## 9. Contoh Kasus Penggunaan Autorisasi Aplikasi (Global RBAC)
+1. **Proteksi Halaman & Section Async di `routes/web.php` (Contoh: Kanban Project)**:
+   ```php
+   // [FE - PAGE]
+   Route::get('/workspace/kanban-project', [KanbanProjectController::class, 'index'])
+       ->can('workspace.kanban-project.view')
+       ->name('workspace.kanban-project');
+
+   // [FE - ASYNC]
+   Route::get('/workspace/kanban-project/kanban-board-async', [KanbanProjectController::class, 'kanbanBoardAsync'])
+       ->can('workspace.kanban-project.kanban-board.view')
+       ->name('workspace.kanban-project.kanban-board.async');
+
+   Route::get('/workspace/kanban-project/timeline-async', [KanbanProjectController::class, 'timelineAsync'])
+       ->can('workspace.kanban-project.calendar-timeline.view')
+       ->name('workspace.kanban-project.timeline.async');
+   ```
+   - **Skenario**: User memiliki role dengan izin `workspace.kanban-project.view` dan `workspace.kanban-project.kanban-board.view`, tetapi **tidak** memiliki `workspace.kanban-project.calendar-timeline.view`.
+   - **Hasil**: User tetap dapat membuka `/workspace/kanban-project` dan melihat tab **Kanban Board**, tetapi saat membuka tab **Calendar & Timeline** server mengembalikan status `403` dengan pesan `[Autorisasi Aplikasi] Anda tidak memiliki hak akses 'workspace.kanban-project.calendar-timeline.view' untuk tindakan ini.`.
+2. **Proteksi Tombol Aksi di Blade**:
+   ```blade
+   @can('workspace.kanban-project.create')
+       <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addProjectModal">Add Project</button>
+   @endcan
+   ```

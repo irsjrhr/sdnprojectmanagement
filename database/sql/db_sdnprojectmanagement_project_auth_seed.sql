@@ -42,8 +42,8 @@ FROM (VALUES
     (N'kanban-board',         N'kanban-board.update',       N'Ubah Detail Task',               N'Mengubah informasi, prioritas, assignee, dan checklist task.'),
     (N'kanban-board',         N'kanban-board.move_status',  N'Pindah Status Task',             N'Memindahkan status task (Drag & Drop / Dropdown status).'),
     (N'kanban-board',         N'kanban-board.delete',       N'Hapus Task',                     N'Menghapus task dari proyek.'),
-    (N'board-list-view',      N'board-list-view.view',      N'Lihat Board & List View',        N'Mengakses tab Board & List View pada proyek.'),
-    (N'portofolio-dashboard', N'portofolio-dashboard.view', N'Lihat Portofolio Dashboard',     N'Mengakses tab Portofolio Dashboard proyek.'),
+    (N'board-list-view',      N'board-list.view',           N'Lihat Board & List View',        N'Mengakses tab Board & List View pada proyek.'),
+    (N'portofolio-dashboard', N'dashboard.view',            N'Lihat Portofolio Dashboard',     N'Mengakses tab Portofolio Dashboard proyek.'),
     (N'sprint-analytics',     N'sprint-analytics.view',     N'Lihat Sprint Analytics',         N'Mengakses tab Sprint Analytics proyek.'),
     (N'calendar-timeline',    N'calendar-timeline.view',    N'Lihat Calendar & Timeline',      N'Mengakses tab Calendar & Timeline proyek.'),
     (N'calendar-timeline',    N'calendar-timeline.schedule',N'Ubah Jadwal / Timeline Task',    N'Mengubah tanggal mulai, tenggat, atau prioritas di Timeline.'),
@@ -88,7 +88,7 @@ FROM dbo.workspace_project_roles r
 INNER JOIN dbo.workspace_project_permissions p
     ON p.slug IN (
         N'kanban-board.view', N'kanban-board.create', N'kanban-board.update', N'kanban-board.move_status',
-        N'board-list-view.view', N'portofolio-dashboard.view', N'sprint-analytics.view',
+        N'board-list.view', N'dashboard.view', N'sprint-analytics.view',
         N'calendar-timeline.view', N'calendar-timeline.schedule',
         N'documentation.view', N'documentation.upload',
         N'teams.view',
@@ -113,7 +113,7 @@ FROM dbo.workspace_project_roles r
 INNER JOIN dbo.workspace_project_permissions p
     ON p.slug IN (
         N'kanban-board.view', N'kanban-board.create', N'kanban-board.update', N'kanban-board.move_status',
-        N'board-list-view.view', N'portofolio-dashboard.view', N'sprint-analytics.view',
+        N'board-list.view', N'dashboard.view', N'sprint-analytics.view',
         N'calendar-timeline.view',
         N'documentation.view', N'documentation.upload',
         N'teams.view', N'board-whiteboard.view', N'setting.view', N'github-stream.view', N'overview.view'

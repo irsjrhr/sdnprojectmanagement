@@ -71,7 +71,7 @@ SELECT N'workspace.' + p.module_slug + N'.' + p.fiture,
        @now
 FROM   (VALUES -- Dashboard
        (N'dashboard', N'view'), -- Kanban Project
-       (N'kanban-project', N'view'), (N'kanban-project', N'create'), (N'kanban-project', N'update'), (N'kanban-project', N'delete'), (N'kanban-project', N'board-list.view'), (N'kanban-project', N'dashboard.view'), (N'kanban-project', N'timeline.view'), (N'kanban-project', N'role-permission.view'), (N'kanban-project', N'role-permission.manage'), -- Kanban Task
+       (N'kanban-project', N'view'), (N'kanban-project', N'create'), (N'kanban-project', N'update'), (N'kanban-project', N'delete'), (N'kanban-project', N'kanban-board.view'), (N'kanban-project', N'board-list.view'), (N'kanban-project', N'dashboard.view'), (N'kanban-project', N'calendar-timeline.view'), (N'kanban-project', N'role-permission.view'), (N'kanban-project', N'role-permission.manage'), -- Kanban Task
        (N'kanban-task', N'view'), (N'kanban-task', N'create'), (N'kanban-task', N'update'), (N'kanban-task', N'delete'), -- Calendar & Timeline
        (N'calendar-timeline', N'view'), (N'calendar-timeline', N'manage'), -- Teams
        (N'teams', N'view'), (N'teams', N'manage'), -- SLA

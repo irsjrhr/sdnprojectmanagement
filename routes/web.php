@@ -63,10 +63,10 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/workspace/kanban-project', [KanbanProjectController::class, 'index'])->can('workspace.kanban-project.view')->name('workspace.kanban-project');
     // [FE - ASYNC]
-    // Memuat partial papan Kanban proyek beserta payload daftar proyek (filter search, status, priority)
-    Route::get('/workspace/kanban-project/async', [KanbanProjectController::class, 'indexAsync'])
-        ->can('workspace.kanban-project.view')
-        ->name('workspace.kanban-project.async');
+    // Memuat partial papan Kanban Board proyek secara asynchronous beserta payload daftar proyek (filter search, status, priority)
+    Route::get('/workspace/kanban-project/kanban-board-async', [KanbanProjectController::class, 'kanbanBoardAsync'])
+        ->can('workspace.kanban-project.kanban-board.view')
+        ->name('workspace.kanban-project.kanban-board.async');
     // Memuat partial tab Board & List View (Grid Board & Table List proyek)
     Route::get('/workspace/kanban-project/board-list-async', [KanbanProjectController::class, 'boardListAsync'])
         ->can('workspace.kanban-project.board-list.view')
@@ -77,7 +77,7 @@ Route::middleware('auth')->group(function () {
         ->name('workspace.kanban-project.dashboard.async');
     // Memuat partial tab Calendar & Timeline (Calendar Grid & Gantt Timeline proyek)
     Route::get('/workspace/kanban-project/timeline-async', [KanbanProjectController::class, 'timelineAsync'])
-        ->can('workspace.kanban-project.timeline.view')
+        ->can('workspace.kanban-project.calendar-timeline.view')
         ->name('workspace.kanban-project.timeline.async');
     // Memuat partial shell tab Role & Permission Project pada Kanban Project
     Route::get('/workspace/kanban-project/role-permissions-async', [KanbanProjectController::class, 'rolePermissionsHubAsync'])
@@ -96,7 +96,7 @@ Route::middleware('auth')->group(function () {
         ->name('workspace.kanban-task.kanban-board.async');
     // Memuat partial tab Board & List View (Grid Board & Table List task proyek)
     Route::get('/workspace/kanban-task/board-list-async', [KanbanTaskController::class, 'boardListAsync'])
-        ->middleware('project.can:board-list-view.view')
+        ->middleware('project.can:board-list.view')
         ->name('workspace.kanban-task.board-list.async');
     // Memuat partial tab Calendar & Timeline (Calendar Grid & Gantt Timeline proyek)
     Route::get('/workspace/kanban-task/timeline-async', [KanbanTaskController::class, 'timelineAsync'])
@@ -104,7 +104,7 @@ Route::middleware('auth')->group(function () {
         ->name('workspace.kanban-task.timeline.async');
     // Memuat partial tab Portofolio Dashboard khusus proyek aktif
     Route::get('/workspace/kanban-task/dashboard-async', [KanbanTaskController::class, 'dashboardAsync'])
-        ->middleware('project.can:portofolio-dashboard.view')
+        ->middleware('project.can:dashboard.view')
         ->name('workspace.kanban-task.dashboard.async');
     // Memuat partial tab Sprint Analytics (metrik velocity, estimasi jam & beban assignee)
     Route::get('/workspace/kanban-task/sprint-analytics', [KanbanTaskController::class, 'sprintAnalyticsAsync'])

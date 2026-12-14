@@ -340,7 +340,7 @@ $currentModule = 'workspace';
         }
 
         function loadProjectsAsync() {
-            return AppApi.loadHtml("{{ route('workspace.kanban-project.async') }}", {
+            return AppApi.loadHtml("{{ route('workspace.kanban-project.kanban-board.async') }}", {
                 search: $('#filterSearch').val() || '',
                 priority: $('#filterPriority').val() || ''
             }, '#asyncTableContainer', {
