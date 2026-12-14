@@ -192,7 +192,7 @@ erDiagram
    - **BE**: `POST/PUT/DELETE /workspace/api-data/kanban-project` (`create`, `update`, `delete`), plus drag-and-drop status column (`PATCH /workspace/api-data/kanban-project/{project}/status`).
    - Progress proyek dihitung otomatis dari persentase `workspace_tasks` berstatus `completed`.
 2. **Kanban Task** (`Workspace\KanbanTaskController`, `TaskFacade` -> `TaskService`)
-   - **FE**: `GET /workspace/kanban-task` (`workspace.kanban-task.view`) dengan filter `?project={id}` & `GET /workspace/kanban-task/async`.
+   - **FE**: `GET /workspace/kanban-task` (`workspace.kanban-task.view`) dengan filter `?project={id}` & `GET /workspace/kanban-task/kanban-board-async`.
    - **BE**: `POST/PUT/DELETE /workspace/api-data/kanban-task` + perpindahan kolom status (`todo` -> `in-progress` -> `review` -> `completed`).
 3. **Category Status** (`Workspace\CategoryStatusController`)
    - Menampilkan seluruh task lintas proyek dengan tab filter status (`all`, `todo`, `in-progress`, `review`, `completed`), filter project, filter priority, dan search secara async (`get_data`).

@@ -44,14 +44,14 @@ class KanbanTaskController extends Controller
     }
 
     /**
-     * Memuat partial HTML papan Kanban tugas secara asynchronous dengan filter pencarian, proyek, status, dan prioritas.
-     * @route GET /workspace/kanban-task/async (workspace.kanban-task.async)
+     * Memuat partial HTML papan Kanban Board tugas proyek secara asynchronous dengan filter pencarian, proyek, status, dan prioritas.
+     * @route GET /workspace/kanban-task/kanban-board-async (workspace.kanban-task.kanban-board.async)
      */
-    public function indexAsync(Request $request): View
+    public function kanbanBoardAsync(Request $request): View
     {
         $res = TaskFacade::execute('get_data', $request->only(['search', 'project_id', 'status', 'priority']), recordLog: true);
 
-        return view('workspace.kanban-task.index_async', [
+        return view('workspace.kanban-task.kanban_board_async', [
             'tasks' => $res['data']['tasks'] ?? collect(),
             'grouped' => $res['data']['grouped'] ?? [],
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data task.'),

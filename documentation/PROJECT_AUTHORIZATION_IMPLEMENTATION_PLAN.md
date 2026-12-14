@@ -118,7 +118,7 @@ Method utama:
 1. **Kelola Izin Role Proyek (`ProjectRoleController` / `TeamsController`)**:
    - Menambahkan endpoint & modal/halaman checklist **Project Role Permissions** (`workspace.teams.update` / `super admin`) untuk mengatur `workspace_project_role_has_permissions` per role proyek (disimpan lewat `sync()` dan dicatat ke `log_models`).
 2. **Penyesuaian UI `kanban-task` & `kanban-project`**:
-   - `KanbanTaskController::index()` & `indexAsync()` mengirim `$projectPermissions` ke view.
+   - `KanbanTaskController::index()` & `kanbanBoardAsync()` mengirim `$projectPermissions` ke view.
    - Tombol `+ New Task`, Edit/Delete Task, Drag & Drop status (`updateStatus`), Upload/Delete Dokumen, `+ Baru` / `Simpan` / Hapus Board, Kelola Anggota Tim (`#viewTeams`), dan simpan Setting (`#viewSetting`) hanya ditampilkan/diaktifkan sesuai `$projectPermissions`.
 
 ---

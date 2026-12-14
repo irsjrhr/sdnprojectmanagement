@@ -90,10 +90,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/kanban-task', [KanbanTaskController::class, 'index'])->can('workspace.kanban-task.view')->name('workspace.kanban-task');
     Route::get('/workspace/kanban-task/documents/{document}/download', [KanbanTaskController::class, 'downloadDocument'])->can('workspace.kanban-task.view')->name('workspace.kanban-task.documents.download');
     // [FE - ASYNC]
-    // Memuat partial papan Kanban Task (kolom status + payload JSON task proyek)
-    Route::get('/workspace/kanban-task/async', [KanbanTaskController::class, 'indexAsync'])
-        ->middleware('project.can:kanban-board.view|board-list-view.view')
-        ->name('workspace.kanban-task.async');
+    // Memuat partial papan Kanban Board tugas proyek secara asynchronous (kolom status + kartu task)
+    Route::get('/workspace/kanban-task/kanban-board-async', [KanbanTaskController::class, 'kanbanBoardAsync'])
+        ->middleware('project.can:kanban-board.view')
+        ->name('workspace.kanban-task.kanban-board.async');
     // Memuat partial tab Board & List View (Grid Board & Table List task proyek)
     Route::get('/workspace/kanban-task/board-list-async', [KanbanTaskController::class, 'boardListAsync'])
         ->middleware('project.can:board-list-view.view')

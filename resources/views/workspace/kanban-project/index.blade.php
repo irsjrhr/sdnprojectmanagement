@@ -1,44 +1,49 @@
 @extends('layouts.app')
 
 @php
-    $pageTitle = 'Kanban Project - Workspace - Syncboard';
-    $currentPage = 'kanban-project';
-    $currentModule = 'workspace';
+$pageTitle = 'Kanban Project - Workspace - Syncboard';
+$currentPage = 'kanban-project';
+$currentModule = 'workspace';
 @endphp
 
 @push('styles')
-    <link rel="stylesheet" href="{{ asset('assets/css/calendar.css') }}">
-    <style>
-        .kanban-top-nav-scroll {
-            max-width: 100%;
-            overflow-x: auto;
-            overflow-y: hidden;
-            -webkit-overflow-scrolling: touch;
-            scrollbar-width: thin;
-        }
-        .kanban-top-nav-scroll::-webkit-scrollbar {
-            height: 5px;
-        }
-        .kanban-top-nav-scroll::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 999px;
-        }
-        #kanbanProjectMainTabs {
-            flex-wrap: nowrap;
-            white-space: nowrap;
-            width: max-content;
-            min-width: 100%;
-        }
-        #kanbanProjectMainTabs .nav-link {
-            white-space: nowrap;
-        }
-        .blt-grid-projects {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(260px, 1fr));
-            gap: 1rem;
-            min-width: 1080px;
-        }
-    </style>
+<link rel="stylesheet" href="{{ asset('assets/css/calendar.css') }}">
+<style>
+    .kanban-top-nav-scroll {
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: thin;
+    }
+
+    .kanban-top-nav-scroll::-webkit-scrollbar {
+        height: 5px;
+    }
+
+    .kanban-top-nav-scroll::-webkit-scrollbar-thumb {
+        background: #cbd5e1;
+        border-radius: 999px;
+    }
+
+    #kanbanProjectMainTabs {
+        flex-wrap: nowrap;
+        white-space: nowrap;
+        width: max-content;
+        min-width: 100%;
+    }
+
+    #kanbanProjectMainTabs .nav-link {
+        white-space: nowrap;
+    }
+
+    .blt-grid-projects {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(260px, 1fr));
+        gap: 1rem;
+        min-width: 1080px;
+    }
+</style>
 @endpush
 
 @section('content')
@@ -212,7 +217,7 @@
                         <select name="lead_user_id" class="form-select">
                             <option value="">-- Pilih Lead --</option>
                             @foreach ($users as $u)
-                                <option value="{{ $u->id }}">{{ $u->name }}</option>
+                            <option value="{{ $u->id }}">{{ $u->name }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -289,7 +294,7 @@
                         <select name="lead_user_id" id="editProjectLeadId" class="form-select">
                             <option value="">-- Pilih Lead --</option>
                             @foreach ($users as $u)
-                                <option value="{{ $u->id }}">{{ $u->name }}</option>
+                            <option value="{{ $u->id }}">{{ $u->name }}</option>
                             @endforeach
                         </select>
                     </div>
@@ -318,59 +323,59 @@
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
-$(document).ready(function () {
-    let projectsData = [];
-    let calendarMonthDate = new Date();
-    const activeTabStorageKey = 'sdn_kanban_project_active_tab';
+    $(document).ready(function() {
+        let projectsData = [];
+        let calendarMonthDate = new Date();
+        const activeTabStorageKey = 'sdn_kanban_project_active_tab';
 
-    function parseProjectsPayload() {
-        const el = document.getElementById('projectsPayloadJson');
-        if (!el) return [];
-        try {
-            const parsed = JSON.parse(el.textContent || '[]');
-            return Array.isArray(parsed) ? parsed : [];
-        } catch (e) {
-            return [];
-        }
-    }
-
-    function loadProjectsAsync() {
-        return AppApi.loadHtml("{{ route('workspace.kanban-project.async') }}", {
-            search: $('#filterSearch').val() || '',
-            priority: $('#filterPriority').val() || ''
-        }, '#asyncTableContainer', {
-            button: $('#filterForm button[type="submit"]'),
-            errorMessage: 'Gagal memuat data proyek.',
-            onSuccess: function () {
-                projectsData = parseProjectsPayload();
-                if ($('#viewList').hasClass('active')) renderBoardListView();
-                if ($('#viewTimeline').hasClass('active')) renderCalendarAndGantt();
+        function parseProjectsPayload() {
+            const el = document.getElementById('projectsPayloadJson');
+            if (!el) return [];
+            try {
+                const parsed = JSON.parse(el.textContent || '[]');
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (e) {
+                return [];
             }
-        });
-    }
-
-    function renderBoardListView() {
-        const $grid = $('#projectGridCardsContainer');
-        const $tbody = $('#projectTableListBody');
-        if (!$grid.length || !$tbody.length) return;
-
-        if (!projectsData.length) {
-            $grid.html('<div class="text-muted fs-7 p-4">Belum ada proyek sesuai filter.</div>');
-            $tbody.html('<tr><td colspan="8" class="text-center py-4 text-muted">Belum ada proyek sesuai filter.</td></tr>');
-            return;
         }
 
-        const prioBadge = {
-            Urgent: 'bg-danger-subtle text-danger',
-            High: 'bg-warning-subtle text-warning-emphasis',
-            Medium: 'bg-info-subtle text-info',
-            Normal: 'bg-secondary-subtle text-secondary'
-        };
+        function loadProjectsAsync() {
+            return AppApi.loadHtml("{{ route('workspace.kanban-project.async') }}", {
+                search: $('#filterSearch').val() || '',
+                priority: $('#filterPriority').val() || ''
+            }, '#asyncTableContainer', {
+                button: $('#filterForm button[type="submit"]'),
+                errorMessage: 'Gagal memuat data proyek.',
+                onSuccess: function() {
+                    projectsData = parseProjectsPayload();
+                    if ($('#viewList').hasClass('active')) renderBoardListView();
+                    if ($('#viewTimeline').hasClass('active')) renderCalendarAndGantt();
+                }
+            });
+        }
 
-        $grid.html(projectsData.map(function (p) {
-            const barColor = p.progress >= 75 ? 'bg-success' : (p.progress >= 40 ? 'bg-primary' : 'bg-warning');
-            const pb = prioBadge[p.priority] || prioBadge.Normal;
-            return `
+        function renderBoardListView() {
+            const $grid = $('#projectGridCardsContainer');
+            const $tbody = $('#projectTableListBody');
+            if (!$grid.length || !$tbody.length) return;
+
+            if (!projectsData.length) {
+                $grid.html('<div class="text-muted fs-7 p-4">Belum ada proyek sesuai filter.</div>');
+                $tbody.html('<tr><td colspan="8" class="text-center py-4 text-muted">Belum ada proyek sesuai filter.</td></tr>');
+                return;
+            }
+
+            const prioBadge = {
+                Urgent: 'bg-danger-subtle text-danger',
+                High: 'bg-warning-subtle text-warning-emphasis',
+                Medium: 'bg-info-subtle text-info',
+                Normal: 'bg-secondary-subtle text-secondary'
+            };
+
+            $grid.html(projectsData.map(function(p) {
+                const barColor = p.progress >= 75 ? 'bg-success' : (p.progress >= 40 ? 'bg-primary' : 'bg-warning');
+                const pb = prioBadge[p.priority] || prioBadge.Normal;
+                return `
                 <div class="card border rounded-4 p-3 shadow-xs bg-white d-flex flex-column justify-content-between">
                     <div>
                         <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
@@ -395,11 +400,11 @@ $(document).ready(function () {
                     </div>
                 </div>
             `;
-        }).join(''));
+            }).join(''));
 
-        $tbody.html(projectsData.map(function (p) {
-            const pb = prioBadge[p.priority] || prioBadge.Normal;
-            return `
+            $tbody.html(projectsData.map(function(p) {
+                const pb = prioBadge[p.priority] || prioBadge.Normal;
+                return `
                 <tr>
                     <td class="font-monospace fs-8">${p.code}</td>
                     <td><a href="${p.url}" class="fw-bold text-dark text-decoration-none">${p.title}</a></td>
@@ -411,218 +416,257 @@ $(document).ready(function () {
                     <td>${p.due_date || '-'}</td>
                 </tr>
             `;
-        }).join(''));
-    }
-
-    const portfolioChartInstances = {};
-
-    function renderPortfolioCharts() {
-        const el = document.getElementById('workspaceDashboardChartData');
-        if (!el || typeof Chart === 'undefined') return;
-
-        let payload = {};
-        try {
-            payload = JSON.parse(el.textContent || '{}');
-        } catch (e) {
-            return;
+            }).join(''));
         }
 
-        Object.keys(portfolioChartInstances).forEach(function (k) {
-            if (portfolioChartInstances[k]) {
-                portfolioChartInstances[k].destroy();
-                delete portfolioChartInstances[k];
-            }
-        });
+        const portfolioChartInstances = {};
 
-        const statusCtx = document.getElementById('chartTasksByStatus');
-        if (statusCtx && payload.tasksByStatus) {
-            portfolioChartInstances.tasksByStatus = new Chart(statusCtx, {
-                type: 'doughnut',
-                data: {
-                    labels: payload.tasksByStatus.labels || [],
-                    datasets: [{
-                        data: payload.tasksByStatus.counts || [],
-                        backgroundColor: ['#64748b', '#3b82f6', '#f59e0b', '#10b981'],
-                        borderWidth: 2,
-                        borderColor: '#ffffff'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '64%',
-                    plugins: { legend: { position: 'bottom', labels: { boxWidth: 12, padding: 14 } } }
+        function renderPortfolioCharts() {
+            const el = document.getElementById('workspaceDashboardChartData');
+            if (!el || typeof Chart === 'undefined') return;
+
+            let payload = {};
+            try {
+                payload = JSON.parse(el.textContent || '{}');
+            } catch (e) {
+                return;
+            }
+
+            Object.keys(portfolioChartInstances).forEach(function(k) {
+                if (portfolioChartInstances[k]) {
+                    portfolioChartInstances[k].destroy();
+                    delete portfolioChartInstances[k];
                 }
             });
-        }
 
-        const prioCtx = document.getElementById('chartTasksByPriority');
-        if (prioCtx && payload.tasksByPriority) {
-            portfolioChartInstances.tasksByPriority = new Chart(prioCtx, {
-                type: 'bar',
-                data: {
-                    labels: payload.tasksByPriority.labels || [],
-                    datasets: [{
-                        label: 'Jumlah Task',
-                        data: payload.tasksByPriority.counts || [],
-                        backgroundColor: ['#ef4444', '#f97316', '#f59e0b', '#0ea5e9'],
-                        borderRadius: 8,
-                        maxBarThickness: 42
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
-                }
-            });
-        }
-
-        const progCtx = document.getElementById('chartProjectProgress');
-        if (progCtx && payload.projectProgress) {
-            portfolioChartInstances.projectProgress = new Chart(progCtx, {
-                type: 'bar',
-                data: {
-                    labels: payload.projectProgress.labels || [],
-                    datasets: [{
-                        label: 'Progress (%)',
-                        data: payload.projectProgress.progress || [],
-                        backgroundColor: 'rgba(79, 70, 229, 0.85)',
-                        borderRadius: 6,
-                        maxBarThickness: 28
-                    }]
-                },
-                options: {
-                    indexAxis: 'y',
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: { legend: { display: false } },
-                    scales: { x: { beginAtZero: true, max: 100 } }
-                }
-            });
-        }
-    }
-
-    function loadPortfolioDashboardAsync() {
-        AppApi.loadHtml("{{ route('workspace.kanban-project.dashboard.async') }}", {}, '#portfolioAsyncContainer', {
-            errorMessage: 'Gagal memuat portofolio dashboard.',
-            onSuccess: function () {
-                renderPortfolioCharts();
-            }
-        });
-    }
-
-    let calendarInitialized = false;
-
-    function getStatusPillClass(status) {
-        if (status === 'completed') return 'pill-done';
-        if (status === 'review') return 'pill-review';
-        if (status === 'in-progress') return 'pill-progress';
-        return 'pill-todo';
-    }
-
-    function getTimelineBarClass(status) {
-        if (status === 'completed') return 'bg-success';
-        if (status === 'review') return 'bg-warning';
-        if (status === 'in-progress') return 'bg-primary';
-        return 'bg-danger';
-    }
-
-    function renderCalendarAndGantt() {
-        const $grid = $('#calGridDays');
-        if (!$grid.length) return;
-
-        if (!calendarInitialized) {
-            const firstDated = projectsData.find(p => p.due_date || p.start_date);
-            if (firstDated) {
-                const refDate = firstDated.due_date || firstDated.start_date;
-                const parts = refDate.split('-');
-                calendarMonthDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, 1);
-            } else {
-                calendarMonthDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
-            }
-            calendarInitialized = true;
-        }
-
-        const year = calendarMonthDate.getFullYear();
-        const month = calendarMonthDate.getMonth();
-        const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
-        $('#calMonthLabel').text(`${monthNames[month]} ${year}`);
-
-        const firstDayOfWeek = new Date(year, month, 1).getDay();
-        const daysInMonth = new Date(year, month + 1, 0).getDate();
-        const prevMonthDays = new Date(year, month, 0).getDate();
-
-        const cells = [];
-        for (let i = firstDayOfWeek - 1; i >= 0; i--) {
-            cells.push({ day: prevMonthDays - i, inMonth: false, dateStr: null });
-        }
-        for (let d = 1; d <= daysInMonth; d++) {
-            const mStr = String(month + 1).padStart(2, '0');
-            const dStr = String(d).padStart(2, '0');
-            cells.push({ day: d, inMonth: true, dateStr: `${year}-${mStr}-${dStr}` });
-        }
-        while (cells.length % 7 !== 0) {
-            cells.push({ day: cells.length - (firstDayOfWeek + daysInMonth) + 1, inMonth: false, dateStr: null });
-        }
-
-        $grid.empty();
-        cells.forEach(function (cell) {
-            const dayProjects = cell.dateStr
-                ? projectsData.filter(function (p) {
-                    if (!p.due_date && !p.start_date) return false;
-                    const start = p.start_date || p.due_date;
-                    const end = p.due_date || p.start_date;
-                    return start <= cell.dateStr && cell.dateStr <= end;
-                })
-                : [];
-
-            const $cell = $('<div>').addClass('cal-cell' + (cell.inMonth ? '' : ' bg-light-subtle opacity-75'));
-            const $header = $('<div>').addClass('cal-cell-header');
-            $header.append($('<span>').addClass('cal-date-num').text(cell.day));
-            if (cell.inMonth && cell.dateStr) {
-                const $addBtn = $('<button type="button" class="btn btn-sm btn-link text-decoration-none cal-cell-add-btn text-muted" title="Tambah Project pada tanggal ini"><i class="fa-solid fa-plus"></i></button>');
-                $addBtn.on('click', function (e) {
-                    e.stopPropagation();
-                    $('#addProjectModal input[name="due_date"]').val(cell.dateStr);
-                    bootstrap.Modal.getOrCreateInstance(document.getElementById('addProjectModal')).show();
+            const statusCtx = document.getElementById('chartTasksByStatus');
+            if (statusCtx && payload.tasksByStatus) {
+                portfolioChartInstances.tasksByStatus = new Chart(statusCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: payload.tasksByStatus.labels || [],
+                        datasets: [{
+                            data: payload.tasksByStatus.counts || [],
+                            backgroundColor: ['#64748b', '#3b82f6', '#f59e0b', '#10b981'],
+                            borderWidth: 2,
+                            borderColor: '#ffffff'
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        cutout: '64%',
+                        plugins: {
+                            legend: {
+                                position: 'bottom',
+                                labels: {
+                                    boxWidth: 12,
+                                    padding: 14
+                                }
+                            }
+                        }
+                    }
                 });
-                $header.append($addBtn);
             }
-            $cell.append($header);
 
-            dayProjects.slice(0, 3).forEach(function (p) {
-                const $pill = $('<a>')
-                    .attr('href', p.url)
-                    .addClass('cal-task-pill ' + getStatusPillClass(p.status) + ' text-truncate d-flex align-items-center gap-1 shadow-2xs text-decoration-none')
-                    .attr('title', `${p.code}: ${p.title} (${p.start_date || '-'} s/d ${p.due_date || '-'})`)
-                    .html(`<i class="fa-solid fa-folder-open fs-9"></i> <span class="fw-semibold">${p.title}</span>`);
-                $cell.append($pill);
+            const prioCtx = document.getElementById('chartTasksByPriority');
+            if (prioCtx && payload.tasksByPriority) {
+                portfolioChartInstances.tasksByPriority = new Chart(prioCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: payload.tasksByPriority.labels || [],
+                        datasets: [{
+                            label: 'Jumlah Task',
+                            data: payload.tasksByPriority.counts || [],
+                            backgroundColor: ['#ef4444', '#f97316', '#f59e0b', '#0ea5e9'],
+                            borderRadius: 8,
+                            maxBarThickness: 42
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                ticks: {
+                                    precision: 0
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+
+            const progCtx = document.getElementById('chartProjectProgress');
+            if (progCtx && payload.projectProgress) {
+                portfolioChartInstances.projectProgress = new Chart(progCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: payload.projectProgress.labels || [],
+                        datasets: [{
+                            label: 'Progress (%)',
+                            data: payload.projectProgress.progress || [],
+                            backgroundColor: 'rgba(79, 70, 229, 0.85)',
+                            borderRadius: 6,
+                            maxBarThickness: 28
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            x: {
+                                beginAtZero: true,
+                                max: 100
+                            }
+                        }
+                    }
+                });
+            }
+        }
+
+        function loadPortfolioDashboardAsync() {
+            AppApi.loadHtml("{{ route('workspace.kanban-project.dashboard.async') }}", {}, '#portfolioAsyncContainer', {
+                errorMessage: 'Gagal memuat portofolio dashboard.',
+                onSuccess: function() {
+                    renderPortfolioCharts();
+                }
+            });
+        }
+
+        let calendarInitialized = false;
+
+        function getStatusPillClass(status) {
+            if (status === 'completed') return 'pill-done';
+            if (status === 'review') return 'pill-review';
+            if (status === 'in-progress') return 'pill-progress';
+            return 'pill-todo';
+        }
+
+        function getTimelineBarClass(status) {
+            if (status === 'completed') return 'bg-success';
+            if (status === 'review') return 'bg-warning';
+            if (status === 'in-progress') return 'bg-primary';
+            return 'bg-danger';
+        }
+
+        function renderCalendarAndGantt() {
+            const $grid = $('#calGridDays');
+            if (!$grid.length) return;
+
+            if (!calendarInitialized) {
+                const firstDated = projectsData.find(p => p.due_date || p.start_date);
+                if (firstDated) {
+                    const refDate = firstDated.due_date || firstDated.start_date;
+                    const parts = refDate.split('-');
+                    calendarMonthDate = new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, 1);
+                } else {
+                    calendarMonthDate = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+                }
+                calendarInitialized = true;
+            }
+
+            const year = calendarMonthDate.getFullYear();
+            const month = calendarMonthDate.getMonth();
+            const monthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+            $('#calMonthLabel').text(`${monthNames[month]} ${year}`);
+
+            const firstDayOfWeek = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const prevMonthDays = new Date(year, month, 0).getDate();
+
+            const cells = [];
+            for (let i = firstDayOfWeek - 1; i >= 0; i--) {
+                cells.push({
+                    day: prevMonthDays - i,
+                    inMonth: false,
+                    dateStr: null
+                });
+            }
+            for (let d = 1; d <= daysInMonth; d++) {
+                const mStr = String(month + 1).padStart(2, '0');
+                const dStr = String(d).padStart(2, '0');
+                cells.push({
+                    day: d,
+                    inMonth: true,
+                    dateStr: `${year}-${mStr}-${dStr}`
+                });
+            }
+            while (cells.length % 7 !== 0) {
+                cells.push({
+                    day: cells.length - (firstDayOfWeek + daysInMonth) + 1,
+                    inMonth: false,
+                    dateStr: null
+                });
+            }
+
+            $grid.empty();
+            cells.forEach(function(cell) {
+                const dayProjects = cell.dateStr ?
+                    projectsData.filter(function(p) {
+                        if (!p.due_date && !p.start_date) return false;
+                        const start = p.start_date || p.due_date;
+                        const end = p.due_date || p.start_date;
+                        return start <= cell.dateStr && cell.dateStr <= end;
+                    }) : [];
+
+                const $cell = $('<div>').addClass('cal-cell' + (cell.inMonth ? '' : ' bg-light-subtle opacity-75'));
+                const $header = $('<div>').addClass('cal-cell-header');
+                $header.append($('<span>').addClass('cal-date-num').text(cell.day));
+                if (cell.inMonth && cell.dateStr) {
+                    const $addBtn = $('<button type="button" class="btn btn-sm btn-link text-decoration-none cal-cell-add-btn text-muted" title="Tambah Project pada tanggal ini"><i class="fa-solid fa-plus"></i></button>');
+                    $addBtn.on('click', function(e) {
+                        e.stopPropagation();
+                        $('#addProjectModal input[name="due_date"]').val(cell.dateStr);
+                        bootstrap.Modal.getOrCreateInstance(document.getElementById('addProjectModal')).show();
+                    });
+                    $header.append($addBtn);
+                }
+                $cell.append($header);
+
+                dayProjects.slice(0, 3).forEach(function(p) {
+                    const $pill = $('<a>')
+                        .attr('href', p.url)
+                        .addClass('cal-task-pill ' + getStatusPillClass(p.status) + ' text-truncate d-flex align-items-center gap-1 shadow-2xs text-decoration-none')
+                        .attr('title', `${p.code}: ${p.title} (${p.start_date || '-'} s/d ${p.due_date || '-'})`)
+                        .html(`<i class="fa-solid fa-folder-open fs-9"></i> <span class="fw-semibold">${p.title}</span>`);
+                    $cell.append($pill);
+                });
+
+                if (dayProjects.length > 3) {
+                    $cell.append($('<div>').addClass('fs-8 text-primary fw-bold px-1').text(`+${dayProjects.length - 3} more`));
+                }
+
+                $grid.append($cell);
             });
 
-            if (dayProjects.length > 3) {
-                $cell.append($('<div>').addClass('fs-8 text-primary fw-bold px-1').text(`+${dayProjects.length - 3} more`));
-            }
+            const $ganttRows = $('#ganttTimelineRows');
+            $ganttRows.empty();
+            const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
+            const monthProjects = projectsData.filter(p => (p.due_date && p.due_date.startsWith(monthPrefix)) || (p.start_date && p.start_date.startsWith(monthPrefix)));
 
-            $grid.append($cell);
-        });
+            if (!monthProjects.length) {
+                $ganttRows.html(`<div class="text-center text-muted fs-7 py-4">Tidak ada proyek terjadwal pada ${monthNames[month]} ${year}.</div>`);
+            } else {
+                monthProjects.forEach(function(p) {
+                    const refDate = (p.due_date && p.due_date.startsWith(monthPrefix)) ? p.due_date : p.start_date;
+                    const dueDay = parseInt(refDate.split('-')[2], 10);
+                    const startPct = Math.max(0, Math.min(85, Math.round(((dueDay - 3) / daysInMonth) * 100)));
+                    const widthPct = Math.max(14, Math.min(100 - startPct, Math.round((5 / daysInMonth) * 100)));
 
-        const $ganttRows = $('#ganttTimelineRows');
-        $ganttRows.empty();
-        const monthPrefix = `${year}-${String(month + 1).padStart(2, '0')}-`;
-        const monthProjects = projectsData.filter(p => (p.due_date && p.due_date.startsWith(monthPrefix)) || (p.start_date && p.start_date.startsWith(monthPrefix)));
-
-        if (!monthProjects.length) {
-            $ganttRows.html(`<div class="text-center text-muted fs-7 py-4">Tidak ada proyek terjadwal pada ${monthNames[month]} ${year}.</div>`);
-        } else {
-            monthProjects.forEach(function (p) {
-                const refDate = (p.due_date && p.due_date.startsWith(monthPrefix)) ? p.due_date : p.start_date;
-                const dueDay = parseInt(refDate.split('-')[2], 10);
-                const startPct = Math.max(0, Math.min(85, Math.round(((dueDay - 3) / daysInMonth) * 100)));
-                const widthPct = Math.max(14, Math.min(100 - startPct, Math.round((5 / daysInMonth) * 100)));
-
-                const $row = $(`
+                    const $row = $(`
                     <a href="${p.url}" class="gantt-grid-row gantt-task-child-row gap-3 text-decoration-none">
                         <div>
                             <div class="fw-bold text-dark fs-7 text-truncate">${p.title}</div>
@@ -637,221 +681,226 @@ $(document).ready(function () {
                         </div>
                     </a>
                 `);
-                $ganttRows.append($row);
+                    $ganttRows.append($row);
+                });
+            }
+        }
+
+        $(document).on('click', '#btnSubGridBoard', function() {
+            $(this).addClass('active');
+            $('#btnSubTableList').removeClass('active');
+            $('#subviewGridBoard').removeClass('d-none');
+            $('#subviewTableList').addClass('d-none');
+        });
+
+        $(document).on('click', '#btnSubTableList', function() {
+            $(this).addClass('active');
+            $('#btnSubGridBoard').removeClass('active');
+            $('#subviewTableList').removeClass('d-none');
+            $('#subviewGridBoard').addClass('d-none');
+        });
+
+        $(document).on('click', '#btnModeCalendar', function() {
+            $(this).addClass('active');
+            $('#btnModeGantt').removeClass('active');
+            $('#calGridWrapper').removeClass('d-none');
+            $('#ganttTimelineWrapper').addClass('d-none');
+        });
+
+        $(document).on('click', '#btnModeGantt', function() {
+            $(this).addClass('active');
+            $('#btnModeCalendar').removeClass('active');
+            $('#ganttTimelineWrapper').removeClass('d-none');
+            $('#calGridWrapper').addClass('d-none');
+        });
+
+        $(document).on('click', '#calPrevMonth', function() {
+            calendarMonthDate = new Date(calendarMonthDate.getFullYear(), calendarMonthDate.getMonth() - 1, 1);
+            renderCalendarAndGantt();
+        });
+
+        $(document).on('click', '#calNextMonth', function() {
+            calendarMonthDate = new Date(calendarMonthDate.getFullYear(), calendarMonthDate.getMonth() + 1, 1);
+            renderCalendarAndGantt();
+        });
+
+        $(document).on('click', '#calTodayBtn', function() {
+            const now = new Date();
+            calendarMonthDate = new Date(now.getFullYear(), now.getMonth(), 1);
+            renderCalendarAndGantt();
+        });
+
+        $(document).on('click', '.view-tab-btn', function() {
+            const target = $(this).data('target');
+            try {
+                if (target) localStorage.setItem(activeTabStorageKey, target);
+            } catch (e) {}
+
+            $('.view-tab-btn')
+                .removeClass('active text-primary border-bottom border-2 border-primary')
+                .addClass('text-secondary border-0');
+            $(this)
+                .addClass('active text-primary border-bottom border-2 border-primary')
+                .removeClass('text-secondary border-0');
+
+            $('.view-content').removeClass('active');
+            $(target).addClass('active');
+
+            if (target === '#viewBoard') {
+                loadProjectsAsync();
+            } else if (target === '#viewList') {
+                loadBoardListViewAsync();
+            } else if (target === '#viewPortfolio') {
+                loadPortfolioDashboardAsync();
+            } else if (target === '#viewTimeline') {
+                loadTimelineViewAsync();
+            } else if (target === '#viewRolePermissions') {
+                loadRolePermissionsHubAsync();
+            }
+        });
+
+        function loadBoardListViewAsync() {
+            AppApi.loadHtml("{{ route('workspace.kanban-project.board-list.async') }}", {}, '#boardListAsyncContainer', {
+                errorMessage: 'Gagal memuat Board & List View proyek.',
+                onSuccess: function() {
+                    renderBoardListView();
+                }
             });
         }
-    }
 
-    $(document).on('click', '#btnSubGridBoard', function () {
-        $(this).addClass('active');
-        $('#btnSubTableList').removeClass('active');
-        $('#subviewGridBoard').removeClass('d-none');
-        $('#subviewTableList').addClass('d-none');
-    });
-
-    $(document).on('click', '#btnSubTableList', function () {
-        $(this).addClass('active');
-        $('#btnSubGridBoard').removeClass('active');
-        $('#subviewTableList').removeClass('d-none');
-        $('#subviewGridBoard').addClass('d-none');
-    });
-
-    $(document).on('click', '#btnModeCalendar', function () {
-        $(this).addClass('active');
-        $('#btnModeGantt').removeClass('active');
-        $('#calGridWrapper').removeClass('d-none');
-        $('#ganttTimelineWrapper').addClass('d-none');
-    });
-
-    $(document).on('click', '#btnModeGantt', function () {
-        $(this).addClass('active');
-        $('#btnModeCalendar').removeClass('active');
-        $('#ganttTimelineWrapper').removeClass('d-none');
-        $('#calGridWrapper').addClass('d-none');
-    });
-
-    $(document).on('click', '#calPrevMonth', function () {
-        calendarMonthDate = new Date(calendarMonthDate.getFullYear(), calendarMonthDate.getMonth() - 1, 1);
-        renderCalendarAndGantt();
-    });
-
-    $(document).on('click', '#calNextMonth', function () {
-        calendarMonthDate = new Date(calendarMonthDate.getFullYear(), calendarMonthDate.getMonth() + 1, 1);
-        renderCalendarAndGantt();
-    });
-
-    $(document).on('click', '#calTodayBtn', function () {
-        const now = new Date();
-        calendarMonthDate = new Date(now.getFullYear(), now.getMonth(), 1);
-        renderCalendarAndGantt();
-    });
-
-    $(document).on('click', '.view-tab-btn', function () {
-        const target = $(this).data('target');
-        try {
-            if (target) localStorage.setItem(activeTabStorageKey, target);
-        } catch (e) {}
-
-        $('.view-tab-btn')
-            .removeClass('active text-primary border-bottom border-2 border-primary')
-            .addClass('text-secondary border-0');
-        $(this)
-            .addClass('active text-primary border-bottom border-2 border-primary')
-            .removeClass('text-secondary border-0');
-
-        $('.view-content').removeClass('active');
-        $(target).addClass('active');
-
-        if (target === '#viewList') {
-            loadBoardListViewAsync();
-        } else if (target === '#viewPortfolio') {
-            loadPortfolioDashboardAsync();
-        } else if (target === '#viewTimeline') {
-            loadTimelineViewAsync();
-        } else if (target === '#viewRolePermissions') {
-            loadRolePermissionsHubAsync();
+        function loadTimelineViewAsync() {
+            AppApi.loadHtml("{{ route('workspace.kanban-project.timeline.async') }}", {}, '#timelineAsyncContainer', {
+                errorMessage: 'Gagal memuat Calendar & Timeline proyek.',
+                onSuccess: function() {
+                    renderCalendarAndGantt();
+                }
+            });
         }
-    });
 
-    function loadBoardListViewAsync() {
-        AppApi.loadHtml("{{ route('workspace.kanban-project.board-list.async') }}", {}, '#boardListAsyncContainer', {
-            errorMessage: 'Gagal memuat Board & List View proyek.',
-            onSuccess: function () {
-                renderBoardListView();
-            }
+        function loadRolePermissionsHubAsync() {
+            if (!$('#rolePermissionsHubAsyncContainer').length) return;
+            AppApi.loadHtml("{{ route('workspace.kanban-project.role-permissions.async') }}", {}, '#rolePermissionsHubAsyncContainer', {
+                errorMessage: 'Gagal memuat Role & Permission Project.',
+                onSuccess: function() {
+                    loadKanbanProjectRolePermissionsAsync();
+                }
+            });
+        }
+
+        function loadKanbanProjectRolePermissionsAsync() {
+            AppApi.loadHtml(
+                "{{ route('workspace.teams.role-permissions.async') }}", {},
+                '#kanbanProjectRolePermissionsContainer'
+            );
+        }
+
+        $(document).on('click', '#btnRefreshProjectRolePerms', function() {
+            loadKanbanProjectRolePermissionsAsync();
         });
-    }
 
-    function loadTimelineViewAsync() {
-        AppApi.loadHtml("{{ route('workspace.kanban-project.timeline.async') }}", {}, '#timelineAsyncContainer', {
-            errorMessage: 'Gagal memuat Calendar & Timeline proyek.',
-            onSuccess: function () {
-                renderCalendarAndGantt();
-            }
+        $(document).on('submit', '.form-sync-project-role-perm', function(e) {
+            e.preventDefault();
+            const formEl = this;
+            const $btn = $(formEl).find('button[type="submit"]').first();
+            const origHtml = $btn.html();
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
+
+            $.ajax({
+                url: $(formEl).attr('action'),
+                method: 'POST',
+                data: $(formEl).serialize(),
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function(res) {
+                    if (window.showAppToast) window.showAppToast(res.message || 'Permission role proyek berhasil diperbarui.', 'success');
+                },
+                error: function(xhr) {
+                    const msg = xhr.responseJSON?.message || 'Gagal memperbarui permission role proyek.';
+                    if (window.showAppToast) window.showAppToast(msg, 'error');
+                },
+                complete: function() {
+                    $btn.prop('disabled', false).html(origHtml);
+                }
+            });
         });
-    }
 
-    function loadRolePermissionsHubAsync() {
-        if (!$('#rolePermissionsHubAsyncContainer').length) return;
-        AppApi.loadHtml("{{ route('workspace.kanban-project.role-permissions.async') }}", {}, '#rolePermissionsHubAsyncContainer', {
-            errorMessage: 'Gagal memuat Role & Permission Project.',
-            onSuccess: function () {
-                loadKanbanProjectRolePermissionsAsync();
-            }
+        $(document).on('submit', '#filterForm', function(e) {
+            e.preventDefault();
+            loadProjectsAsync();
         });
-    }
 
-    function loadKanbanProjectRolePermissionsAsync() {
-        AppApi.loadHtml(
-            "{{ route('workspace.teams.role-permissions.async') }}",
-            {},
-            '#kanbanProjectRolePermissionsContainer'
-        );
-    }
-
-    $(document).on('click', '#btnRefreshProjectRolePerms', function () {
-        loadKanbanProjectRolePermissionsAsync();
-    });
-
-    $(document).on('submit', '.form-sync-project-role-perm', function (e) {
-        e.preventDefault();
-        const formEl = this;
-        const $btn = $(formEl).find('button[type="submit"]').first();
-        const origHtml = $btn.html();
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
-
-        $.ajax({
-            url: $(formEl).attr('action'),
-            method: 'POST',
-            data: $(formEl).serialize(),
-            headers: {
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            },
-            success: function (res) {
-                if (window.showAppToast) window.showAppToast(res.message || 'Permission role proyek berhasil diperbarui.', 'success');
-            },
-            error: function (xhr) {
-                const msg = xhr.responseJSON?.message || 'Gagal memperbarui permission role proyek.';
-                if (window.showAppToast) window.showAppToast(msg, 'error');
-            },
-            complete: function () {
-                $btn.prop('disabled', false).html(origHtml);
-            }
+        $(document).on('click', '#btnResetFilter', function() {
+            $('#filterSearch').val('');
+            $('#filterPriority').val('');
+            loadProjectsAsync();
         });
-    });
 
-    $(document).on('submit', '#filterForm', function (e) {
-        e.preventDefault();
-        loadProjectsAsync();
-    });
+        $(document).on('click', '.btn-edit-project', function() {
+            $('#editProjectForm').attr('action', "{{ url('workspace/api-data/kanban-project') }}/" + $(this).data('id'));
+            $('#editProjectTitle').val($(this).data('title'));
+            $('#editProjectProgress').val($(this).data('progress'));
+            $('#editProjectCategory').val($(this).data('category'));
+            $('#editProjectDomain').val($(this).data('domain'));
+            $('#editProjectStatus').val($(this).data('status'));
+            $('#editProjectPriority').val($(this).data('priority'));
+            $('#editProjectLeadId').val($(this).data('lead-id') || '');
+            $('#editProjectStartDate').val($(this).data('start-date') || '');
+            $('#editProjectDueDate').val($(this).data('due-date') || '');
+            $('#editProjectDescription').val($(this).data('description') || '');
+        });
 
-    $(document).on('click', '#btnResetFilter', function () {
-        $('#filterSearch').val('');
-        $('#filterPriority').val('');
-        loadProjectsAsync();
-    });
+        $(document).on('change', '.select-project-status', function() {
+            const projectId = $(this).data('id');
+            const newStatus = $(this).val();
+            AppApi.patch("{{ url('workspace/api-data/kanban-project') }}/" + projectId + "/status", {
+                status: newStatus
+            }, {
+                errorMessage: 'Gagal mengubah status proyek.',
+                onSuccess: function() {
+                    loadProjectsAsync();
+                }
+            });
+        });
 
-    $(document).on('click', '.btn-edit-project', function () {
-        $('#editProjectForm').attr('action', "{{ url('workspace/api-data/kanban-project') }}/" + $(this).data('id'));
-        $('#editProjectTitle').val($(this).data('title'));
-        $('#editProjectProgress').val($(this).data('progress'));
-        $('#editProjectCategory').val($(this).data('category'));
-        $('#editProjectDomain').val($(this).data('domain'));
-        $('#editProjectStatus').val($(this).data('status'));
-        $('#editProjectPriority').val($(this).data('priority'));
-        $('#editProjectLeadId').val($(this).data('lead-id') || '');
-        $('#editProjectStartDate').val($(this).data('start-date') || '');
-        $('#editProjectDueDate').val($(this).data('due-date') || '');
-        $('#editProjectDescription').val($(this).data('description') || '');
-    });
-
-    $(document).on('change', '.select-project-status', function () {
-        const projectId = $(this).data('id');
-        const newStatus = $(this).val();
-        AppApi.patch("{{ url('workspace/api-data/kanban-project') }}/" + projectId + "/status", {
-            status: newStatus
-        }, {
-            errorMessage: 'Gagal mengubah status proyek.',
-            onSuccess: function () {
+        AppApi.bindKanbanDragDrop({
+            statusUrlPrefix: "{{ url('workspace/api-data/kanban-project') }}",
+            errorMessage: 'Gagal memindahkan proyek.',
+            onReload: function() {
                 loadProjectsAsync();
             }
         });
-    });
 
-    AppApi.bindKanbanDragDrop({
-        statusUrlPrefix: "{{ url('workspace/api-data/kanban-project') }}",
-        errorMessage: 'Gagal memindahkan proyek.',
-        onReload: function () { loadProjectsAsync(); }
-    });
+        AppApi.bindCrud({
+            addForm: '#addProjectModal form',
+            editForm: '#editProjectForm',
+            onReload: function() {
+                loadProjectsAsync();
+            }
+        });
 
-    AppApi.bindCrud({
-        addForm: '#addProjectModal form',
-        editForm: '#editProjectForm',
-        onReload: function () { loadProjectsAsync(); }
-    });
+        function restoreLastActiveTab() {
+            let savedTab = null;
+            try {
+                savedTab = localStorage.getItem(activeTabStorageKey);
+            } catch (e) {}
 
-    function restoreLastActiveTab() {
-        let savedTab = null;
-        try {
-            savedTab = localStorage.getItem(activeTabStorageKey);
-        } catch (e) {}
+            if (!savedTab || savedTab === '#viewBoard') return;
 
-        if (!savedTab || savedTab === '#viewBoard') return;
-
-        const $tabBtn = $('.view-tab-btn[data-target="' + savedTab + '"]');
-        if ($tabBtn.length && $(savedTab).length) {
-            $tabBtn.trigger('click');
+            const $tabBtn = $('.view-tab-btn[data-target="' + savedTab + '"]');
+            if ($tabBtn.length && $(savedTab).length) {
+                $tabBtn.trigger('click');
+            }
         }
-    }
 
-    const initialReq = loadProjectsAsync();
-    if (initialReq && typeof initialReq.always === 'function') {
-        initialReq.always(restoreLastActiveTab);
-    } else {
-        restoreLastActiveTab();
-    }
-});
+        const initialReq = loadProjectsAsync();
+        if (initialReq && typeof initialReq.always === 'function') {
+            initialReq.always(restoreLastActiveTab);
+        } else {
+            restoreLastActiveTab();
+        }
+    });
 </script>
 @endpush
 @endsection
