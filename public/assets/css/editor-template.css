@@ -1,0 +1,201 @@
+.prd-template-document,
+.brd-template-document,
+.fsd-template-document,
+.blueprint-template-document {
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.6;
+    color: #1e293b;
+}
+
+.prd-template-document h1,
+.prd-template-document h2,
+.prd-template-document h3,
+.prd-template-document h4,
+.brd-template-document h1,
+.brd-template-document h2,
+.brd-template-document h3,
+.brd-template-document h4,
+.fsd-template-document h1,
+.fsd-template-document h2,
+.fsd-template-document h3,
+.fsd-template-document h4,
+.blueprint-template-document h1,
+.blueprint-template-document h2,
+.blueprint-template-document h3,
+.blueprint-template-document h4 {
+    color: #1e3a8a;
+    margin-top: 1.6em;
+    margin-bottom: 0.6em;
+    page-break-after: avoid;
+}
+
+.prd-template-document h1,
+.brd-template-document h1,
+.fsd-template-document h1,
+.blueprint-template-document h1 {
+    font-size: 22px;
+    border-bottom: 2px solid #1e3a8a;
+    padding-bottom: 8px;
+    text-transform: uppercase;
+}
+
+.prd-template-document h2,
+.brd-template-document h2,
+.fsd-template-document h2,
+.blueprint-template-document h2 {
+    font-size: 18px;
+    border-bottom: 1px solid #cbd5e1;
+    padding-bottom: 4px;
+}
+
+.prd-template-document h3,
+.brd-template-document h3,
+.fsd-template-document h3,
+.blueprint-template-document h3 {
+    font-size: 15px;
+    color: #0f172a;
+}
+
+.prd-template-document p,
+.brd-template-document p,
+.fsd-template-document p,
+.blueprint-template-document p {
+    margin: 0.6em 0;
+}
+
+.prd-template-document ul,
+.prd-template-document ol,
+.brd-template-document ul,
+.brd-template-document ol,
+.fsd-template-document ul,
+.fsd-template-document ol,
+.blueprint-template-document ul,
+.blueprint-template-document ol {
+    margin: 0.6em 0 1em 1.5em;
+    padding: 0;
+}
+
+.prd-template-document li,
+.brd-template-document li,
+.fsd-template-document li,
+.blueprint-template-document li {
+    margin-bottom: 0.3em;
+}
+
+.prd-template-document table,
+.brd-template-document table,
+.fsd-template-document table,
+.blueprint-template-document table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 16px 0 24px 0;
+    font-size: 14px;
+}
+
+.prd-template-document th,
+.prd-template-document td,
+.brd-template-document th,
+.brd-template-document td,
+.fsd-template-document th,
+.fsd-template-document td,
+.blueprint-template-document th,
+.blueprint-template-document td {
+    border: 1px solid #cbd5e1;
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.prd-template-document th,
+.brd-template-document th,
+.fsd-template-document th,
+.blueprint-template-document th {
+    background-color: #1e3a8a;
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.prd-template-document tr:nth-child(even) td,
+.brd-template-document tr:nth-child(even) td,
+.fsd-template-document tr:nth-child(even) td,
+.blueprint-template-document tr:nth-child(even) td {
+    background-color: #f8fafc;
+}
+
+.prd-template-document .diagram-placeholder,
+.brd-template-document .diagram-placeholder,
+.fsd-template-document .diagram-placeholder,
+.blueprint-template-document .diagram-placeholder {
+    border: 2px dashed #94a3b8;
+    background-color: #f1f5f9;
+    padding: 28px;
+    text-align: center;
+    color: #64748b;
+    margin: 20px 0;
+    border-radius: 6px;
+    font-style: italic;
+}
+
+.prd-template-document .ascii-diagram,
+.brd-template-document .ascii-diagram,
+.fsd-template-document .ascii-diagram,
+.blueprint-template-document .ascii-diagram {
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    padding: 16px;
+    font-family: 'Courier New', Courier, monospace;
+    font-size: 13px;
+    white-space: pre;
+    overflow-x: auto;
+    border-radius: 4px;
+    margin: 14px 0;
+}
+
+.prd-template-document .doc-header,
+.brd-template-document .doc-header,
+.fsd-template-document .doc-header,
+.blueprint-template-document .doc-header {
+    text-align: center;
+    padding: 28px 20px;
+    background-color: #f8fafc;
+    border: 1px solid #cbd5e1;
+    border-top: 5px solid #1e3a8a;
+    margin-bottom: 28px;
+    border-radius: 4px;
+}
+
+.prd-template-document .doc-header h1,
+.brd-template-document .doc-header h1,
+.fsd-template-document .doc-header h1,
+.blueprint-template-document .doc-header h1 {
+    border: none;
+    margin: 0 0 10px 0;
+    font-size: 26px;
+}
+
+.prd-template-document .doc-header p,
+.brd-template-document .doc-header p,
+.fsd-template-document .doc-header p,
+.blueprint-template-document .doc-header p {
+    color: #64748b;
+    margin: 4px 0;
+}
+
+@media print {
+    .prd-template-document th,
+    .brd-template-document th,
+    .fsd-template-document th,
+    .blueprint-template-document th {
+        background-color: #1e3a8a !important;
+        color: #ffffff !important;
+        -webkit-print-color-adjust: exact;
+    }
+
+    .prd-template-document tr:nth-child(even) td,
+    .brd-template-document tr:nth-child(even) td,
+    .fsd-template-document tr:nth-child(even) td,
+    .blueprint-template-document tr:nth-child(even) td {
+        background-color: #f8fafc !important;
+        -webkit-print-color-adjust: exact;
+    }
+}

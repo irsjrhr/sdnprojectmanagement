@@ -51,6 +51,7 @@
 @endphp
 
 @push('styles')
+<link rel="stylesheet" href="{{ asset('assets/css/editor-template.css') }}">
 <style>
     .cms-hero-banner {
         background: {{ $heroGradient }};
@@ -534,7 +535,10 @@ $(document).ready(function () {
             toolbar: 'undo redo | blocks | bold italic underline strikethrough | forecolor backcolor | alignleft aligncenter alignright | bullist numlist | table blockquote link image | code fullscreen',
             valid_elements: '*[*]',
             extended_valid_elements: '*[*]',
-            content_css: 'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
+            content_css: [
+                'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
+                "{{ asset('assets/css/editor-template.css') }}"
+            ],
             content_style: 'body { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 14px; padding: 18px; color: #1e293b; }',
             setup: function (editor) {
                 editor.on('change keyup', function () {

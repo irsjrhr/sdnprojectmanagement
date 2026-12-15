@@ -89,28 +89,28 @@ $currentModule = 'workspace';
 <nav class="bg-white border-bottom px-4 pt-2 kanban-top-nav-scroll">
     <ul class="nav nav-tabs border-bottom-0 gap-1 fs-7 fw-semibold" id="kanbanProjectMainTabs">
         <li class="nav-item">
-            <button type="button" class="nav-link active text-primary border-bottom border-2 border-primary bg-transparent px-3 py-2 view-tab-btn" data-target="#viewBoard">
+            <button type="button" class="nav-link active text-primary border-bottom border-2 border-primary bg-transparent px-3 py-2 view-tab-btn" data-target="#viewBoard" data-tab="kanban-board-async">
                 <i class="fa-solid fa-table-columns text-primary me-1"></i> Kanban Board
             </button>
         </li>
         <li class="nav-item">
-            <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewList">
+            <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewList" data-tab="board-list-async">
                 <i class="fa-solid fa-list-check text-info me-1"></i> Board &amp; List View
             </button>
         </li>
         <li class="nav-item">
-            <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewPortfolio">
+            <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewPortfolio" data-tab="dashboard-async">
                 <i class="fa-solid fa-chart-pie me-1" style="color: #6366f1;"></i> Portofolio Dashboard
             </button>
         </li>
         <li class="nav-item">
-            <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewTimeline">
+            <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewTimeline" data-tab="timeline-async">
                 <i class="fa-regular fa-calendar-days me-1" style="color: #0d9488;"></i> Calendar &amp; Timeline
             </button>
         </li>
         @can('workspace.kanban-project.role-permission.view')
         <li class="nav-item">
-            <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewRolePermissions">
+            <button type="button" class="nav-link text-secondary border-0 bg-transparent px-3 py-2 view-tab-btn" data-target="#viewRolePermissions" data-tab="role-permissions-async">
                 <i class="fa-solid fa-shield-halved me-1 text-primary"></i> Role &amp; Permission Project
             </button>
         </li>
@@ -730,11 +730,22 @@ $currentModule = 'workspace';
             renderCalendarAndGantt();
         });
 
+        function syncTabUrlParam(tabSlug) {
+            if (!tabSlug || typeof window.history?.replaceState !== 'function') return;
+            try {
+                const url = new URL(window.location.href);
+                url.searchParams.set('tab', tabSlug);
+                window.history.replaceState(null, '', url.toString());
+            } catch (e) {}
+        }
+
         $(document).on('click', '.view-tab-btn', function() {
             const target = $(this).data('target');
+            const tabSlug = $(this).data('tab');
             try {
                 if (target) localStorage.setItem(activeTabStorageKey, target);
             } catch (e) {}
+            syncTabUrlParam(tabSlug);
 
             $('.view-tab-btn')
                 .removeClass('active text-primary border-bottom border-2 border-primary')
@@ -881,16 +892,32 @@ $currentModule = 'workspace';
         });
 
         function restoreLastActiveTab() {
-            let savedTab = null;
+            let urlTab = null;
             try {
-                savedTab = localStorage.getItem(activeTabStorageKey);
+                urlTab = new URLSearchParams(window.location.search).get('tab');
             } catch (e) {}
 
-            if (!savedTab || savedTab === '#viewBoard') return;
+            let $tabBtn = urlTab ? $('.view-tab-btn[data-tab="' + urlTab + '"]') : $();
 
-            const $tabBtn = $('.view-tab-btn[data-target="' + savedTab + '"]');
-            if ($tabBtn.length && $(savedTab).length) {
-                $tabBtn.trigger('click');
+            if (!$tabBtn.length) {
+                let savedTab = null;
+                try {
+                    savedTab = localStorage.getItem(activeTabStorageKey);
+                } catch (e) {}
+                $tabBtn = savedTab ? $('.view-tab-btn[data-target="' + savedTab + '"]') : $();
+            }
+
+            if (!$tabBtn.length || !$($tabBtn.data('target')).length) {
+                $tabBtn = $('#kanbanProjectMainTabs .view-tab-btn').first();
+            }
+
+            if ($tabBtn.length) {
+                const target = $tabBtn.data('target');
+                const tabSlug = $tabBtn.data('tab');
+                syncTabUrlParam(tabSlug);
+                if (target !== '#viewBoard' || !$('#viewBoard').hasClass('active')) {
+                    $tabBtn.trigger('click');
+                }
             }
         }
 
