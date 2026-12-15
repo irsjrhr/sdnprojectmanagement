@@ -144,6 +144,12 @@
         <script src="{{ asset('assets/js/doc-tracker.js') }}"></script>
     @endif
 
+    @auth
+        {{-- Global Comments & Review Discussion Sidebar Drawer --}}
+        @include('workspace.documentation.partials.comments_drawer')
+        @include('workspace.documentation.partials.comments_scripts')
+    @endauth
+
     @stack('scripts')
 </body>
 

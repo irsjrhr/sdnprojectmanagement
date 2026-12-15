@@ -49,6 +49,7 @@ class DocumentTemplateService extends BaseBusinessService
         }
 
         $query = WorkspaceDocumentTemplate::with(['creator:id,name', 'updater:id,name'])
+            ->when(DocumentCommentService::hasCommentsTable(), fn ($q) => $q->withCount('comments'))
             ->when($docType !== '' && $docType !== 'all', fn ($q) => $q->where('doc_type', $docType))
             ->when($status === 'active', fn ($q) => $q->where('is_active', true))
             ->when($status === 'inactive', fn ($q) => $q->where('is_active', false))

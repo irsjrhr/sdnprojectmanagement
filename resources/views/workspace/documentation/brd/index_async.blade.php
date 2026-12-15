@@ -80,6 +80,17 @@
                                 <a href="{{ route('workspace.documentation.documents.show', $doc->id) }}" class="btn btn-sm btn-light border text-info d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px; padding: 0;" title="Buka & Kelola Dokumen (CMS / File)">
                                     <i class="fa-solid fa-book-open"></i>
                                 </a>
+                                <button type="button"
+                                    class="btn btn-sm btn-light border text-secondary position-relative btn-open-doc-comments d-inline-flex align-items-center justify-content-center"
+                                    style="width: 32px; height: 32px; padding: 0;"
+                                    title="Komentar & Diskusi"
+                                    data-target-type="document"
+                                    data-target-id="{{ $doc->id }}"
+                                    data-title="{{ $doc->doc_code }} — {{ $doc->title }}"
+                                    data-version="{{ $doc->latest_version }}">
+                                    <i class="fa-regular fa-comments"></i>
+                                    <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary doc-comment-count" style="font-size: 0.6rem;" data-comment-target="document:{{ $doc->id }}">{{ (int) ($doc->comments_count ?? 0) }}</span>
+                                </button>
                                 <a href="{{ route('workspace.kanban-task.documents.download', $doc->id) }}" class="btn btn-sm btn-light border text-primary d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px; padding: 0;" title="Unduh Berkas">
                                     <i class="fa-solid fa-download"></i>
                                 </a>

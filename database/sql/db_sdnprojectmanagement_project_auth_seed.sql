@@ -50,6 +50,9 @@ FROM (VALUES
     (N'documentation',        N'documentation.view',        N'Lihat Dokumen Proyek',           N'Mengakses tab Documentation dan mengunduh dokumen.'),
     (N'documentation',        N'documentation.upload',      N'Upload / Edit Dokumen',          N'Mengunggah dan memperbarui dokumen proyek (BRD, FSD, PRD, ERD, Blueprint).'),
     (N'documentation',        N'documentation.delete',      N'Hapus Dokumen',                  N'Menghapus dokumen dari repositori proyek.'),
+    (N'documentation',        N'documentation.comment.view',   N'Lihat Komentar Dokumen',        N'Melihat diskusi dan komentar pada dokumen proyek.'),
+    (N'documentation',        N'documentation.comment.create', N'Tambah Komentar Dokumen',       N'Menulis dan membalas komentar pada dokumen proyek.'),
+    (N'documentation',        N'documentation.comment.manage', N'Kelola Komentar Dokumen',       N'Menandai resolved/reopen atau memoderasi komentar dokumen.'),
     (N'teams',                N'teams.view',                N'Lihat Anggota Tim',              N'Mengakses tab Teams dan melihat daftar anggota proyek.'),
     (N'teams',                N'teams.manage',              N'Kelola Anggota Tim',             N'Menambah, mengubah role, atau menghapus anggota tim proyek.'),
     (N'board-whiteboard',     N'board-whiteboard.view',     N'Lihat Board Whiteboard',         N'Mengakses tab Board (Whiteboard) dan membuka board proyek.'),
@@ -90,7 +93,7 @@ INNER JOIN dbo.workspace_project_permissions p
         N'kanban-board.view', N'kanban-board.create', N'kanban-board.update', N'kanban-board.move_status',
         N'board-list.view', N'dashboard.view', N'sprint-analytics.view',
         N'calendar-timeline.view', N'calendar-timeline.schedule',
-        N'documentation.view', N'documentation.upload',
+        N'documentation.view', N'documentation.upload', N'documentation.comment.view', N'documentation.comment.create',
         N'teams.view',
         N'board-whiteboard.view', N'board-whiteboard.manage',
         N'setting.view',
@@ -115,7 +118,7 @@ INNER JOIN dbo.workspace_project_permissions p
         N'kanban-board.view', N'kanban-board.create', N'kanban-board.update', N'kanban-board.move_status',
         N'board-list.view', N'dashboard.view', N'sprint-analytics.view',
         N'calendar-timeline.view',
-        N'documentation.view', N'documentation.upload',
+        N'documentation.view', N'documentation.upload', N'documentation.comment.view', N'documentation.comment.create',
         N'teams.view', N'board-whiteboard.view', N'setting.view', N'github-stream.view', N'overview.view'
     )
 WHERE r.name = N'QA Engineer'

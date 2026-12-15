@@ -243,6 +243,15 @@
             <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Master {{ $docTypeUpper }}
         </a>
         <div class="d-flex flex-wrap align-items-center gap-2">
+            <button type="button"
+                class="btn btn-light border btn-sm px-3 py-2 rounded-3 fw-semibold btn-open-doc-comments"
+                data-target-type="document"
+                data-target-id="{{ $document->id }}"
+                data-title="{{ $document->doc_code }} — {{ $document->title }}"
+                data-version="{{ $document->latest_version }}">
+                <i class="fa-regular fa-comments text-primary me-1"></i> Komentar
+                <span class="badge bg-primary ms-1 doc-comment-count" data-comment-target="document:{{ $document->id }}">{{ (int) ($document->comments_count ?? 0) }}</span>
+            </button>
             <button type="button" onclick="window.print()" class="btn btn-light border btn-sm px-3 py-2 rounded-3 fw-semibold">
                 <i class="fa-solid fa-print me-1"></i> Cetak / PDF
             </button>

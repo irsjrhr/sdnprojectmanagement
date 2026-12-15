@@ -63,4 +63,10 @@ class WorkspaceDocument extends Model
     {
         return $this->hasMany(WorkspaceDocumentVersion::class, 'document_id')->orderByDesc('id');
     }
+
+    public function comments(): HasMany
+    {
+        return $this->hasMany(WorkspaceDocumentComment::class, 'target_id')
+            ->where('target_type', WorkspaceDocumentComment::TARGET_DOCUMENT);
+    }
 }

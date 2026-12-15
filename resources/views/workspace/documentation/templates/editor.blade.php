@@ -22,6 +22,14 @@
             <i class="fa-solid fa-arrow-left me-1"></i> Kembali ke Document Templates
         </a>
         <div class="d-flex align-items-center gap-2">
+            <button type="button"
+                class="btn btn-sm btn-light border rounded-3 px-3 py-1.5 fs-8 fw-semibold btn-open-doc-comments"
+                data-target-type="template"
+                data-target-id="{{ $template->id }}"
+                data-title="{{ $template->template_code }} — {{ $template->title }}">
+                <i class="fa-regular fa-comments text-primary me-1"></i> Komentar
+                <span class="badge bg-primary ms-1 doc-comment-count" data-comment-target="template:{{ $template->id }}">{{ (int) ($template->comments_count ?? 0) }}</span>
+            </button>
             <span class="badge bg-primary-subtle text-primary border border-primary-subtle fs-8">{{ $typeUpper }}</span>
             <span class="badge bg-light text-dark border font-monospace fs-8">{{ $template->template_code }}</span>
         </div>

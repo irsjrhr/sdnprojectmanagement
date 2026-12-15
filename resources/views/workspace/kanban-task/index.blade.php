@@ -2411,8 +2411,36 @@ $currentModule = 'workspace';
             if (window.showAppToast) window.showAppToast('success', 'Data GitHub Stream berhasil disinkronkan.');
         });
 
+        let taskDocRepoBound = false;
+
+        function initQuickTaskDocDropzone() {
+            const dropzone = document.getElementById('quickTaskDocDropzone');
+            if (!dropzone || dropzone.dataset.bound === '1') return;
+            dropzone.dataset.bound = '1';
+            dropzone.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                dropzone.classList.add('border-primary', 'bg-primary-subtle');
+            });
+            dropzone.addEventListener('dragleave', () => {
+                dropzone.classList.remove('border-primary', 'bg-primary-subtle');
+            });
+            dropzone.addEventListener('drop', (e) => {
+                e.preventDefault();
+                dropzone.classList.remove('border-primary', 'bg-primary-subtle');
+                const file = e.dataTransfer?.files?.[0];
+                if (file) {
+                    const dt = new DataTransfer();
+                    dt.items.add(file);
+                    document.getElementById('uploadTaskDocFileInput').files = dt.files;
+                    $('#uploadTaskDocTitle').val(file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' '));
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('uploadTaskDocModal')).show();
+                }
+            });
+        }
+
         function initTaskDocumentationRepo() {
-            if (!$('#docCategoryBoxesWrapper').length) return;
+            if (taskDocRepoBound) return;
+            taskDocRepoBound = true;
 
             $(document).on('submit', '.doc-cat-filter-form', function(e) {
                 e.preventDefault();
@@ -2439,30 +2467,6 @@ $currentModule = 'workspace';
                 }
             });
 
-            function initQuickTaskDocDropzone() {
-                const dropzone = document.getElementById('quickTaskDocDropzone');
-                if (!dropzone || dropzone.dataset.bound === '1') return;
-                dropzone.dataset.bound = '1';
-                dropzone.addEventListener('dragover', (e) => {
-                    e.preventDefault();
-                    dropzone.classList.add('border-primary', 'bg-primary-subtle');
-                });
-                dropzone.addEventListener('dragleave', () => {
-                    dropzone.classList.remove('border-primary', 'bg-primary-subtle');
-                });
-                dropzone.addEventListener('drop', (e) => {
-                    e.preventDefault();
-                    dropzone.classList.remove('border-primary', 'bg-primary-subtle');
-                    const file = e.dataTransfer?.files?.[0];
-                    if (file) {
-                        const dt = new DataTransfer();
-                        dt.items.add(file);
-                        document.getElementById('uploadTaskDocFileInput').files = dt.files;
-                        $('#uploadTaskDocTitle').val(file.name.replace(/\.[^/.]+$/, '').replace(/[_-]+/g, ' '));
-                        bootstrap.Modal.getOrCreateInstance(document.getElementById('uploadTaskDocModal')).show();
-                    }
-                });
-            }
             initQuickTaskDocDropzone();
 
             $('#formUploadTaskDoc').on('submit', function(e) {

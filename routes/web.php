@@ -25,6 +25,7 @@ use App\Http\Controllers\Workspace\CategoryStatusController;
 use App\Http\Controllers\Workspace\DashboardController as WorkspaceDashboardController;
 use App\Http\Controllers\Workspace\Documentation\BlueprintsController;
 use App\Http\Controllers\Workspace\Documentation\BrdController;
+use App\Http\Controllers\Workspace\Documentation\DocumentCommentController;
 use App\Http\Controllers\Workspace\Documentation\DocumentTemplateController;
 use App\Http\Controllers\Workspace\Documentation\ErdController;
 use App\Http\Controllers\Workspace\Documentation\FsdController;
@@ -283,6 +284,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/documentation/document-templates/{template}/editor', [DocumentTemplateController::class, 'editContent'])->can('workspace.documentation.templates.manage')->name('workspace.documentation.document-templates.editor');
     //++++++ END OF DOCUMENTATION - DOCUMENT TEMPLATES
 
+    // ++++++ DOCUMENTATION - COMMENTS
+    // [FE - ASYNC]
+    // Memuat partial HTML daftar komentar (root + threaded replies) secara asynchronous untuk dokumen maupun template
+    Route::get('/workspace/documentation/comments/async', [DocumentCommentController::class, 'indexAsync'])
+        ->name('workspace.documentation.comments.async');
+    // Memuat partial HTML satu box komentar utama + balasannya untuk refresh parsial ringan
+    Route::get('/workspace/documentation/comments/{comment}/async', [DocumentCommentController::class, 'itemAsync'])
+        ->name('workspace.documentation.comments.item-async');
+    //++++++ END OF DOCUMENTATION - COMMENTS
+
     // -------------------------------------------------------------------------
     // [App: Monitoring]
     // -------------------------------------------------------------------------
@@ -481,6 +492,13 @@ Route::middleware('auth')->group(function () {
     // ++++++ DOCUMENTATION - TRACKING VERSION (API-DATA)
     Route::post('/workspace/documentation/api-data/tracking-version/bump', [TrackingVersionController::class, 'bumpVersion'])->name('workspace.documentation.tracking-version.bump');
     //++++++ END OF DOCUMENTATION - TRACKING VERSION (API-DATA)
+
+    // ++++++ DOCUMENTATION - COMMENTS (API-DATA)
+    Route::post('/workspace/documentation/api-data/comments', [DocumentCommentController::class, 'store'])->name('workspace.documentation.comments.store');
+    Route::put('/workspace/documentation/api-data/comments/{comment}', [DocumentCommentController::class, 'update'])->name('workspace.documentation.comments.update');
+    Route::patch('/workspace/documentation/api-data/comments/{comment}/resolve', [DocumentCommentController::class, 'toggleResolve'])->name('workspace.documentation.comments.resolve');
+    Route::delete('/workspace/documentation/api-data/comments/{comment}', [DocumentCommentController::class, 'destroy'])->name('workspace.documentation.comments.destroy');
+    //++++++ END OF DOCUMENTATION - COMMENTS (API-DATA)
 
     // -------------------------------------------------------------------------
     // [App: Master Data & RBAC]

@@ -145,6 +145,18 @@ class DocumentService extends BaseBusinessService
             $doc->setAttribute('versions_count', (int) ($versionCounts->get($doc->id) ?? 1));
         });
 
+        if (DocumentCommentService::hasCommentsTable() && $allProjectDocs->isNotEmpty()) {
+            $commentCounts = \App\Models\WorkspaceDocumentComment::where('target_type', \App\Models\WorkspaceDocumentComment::TARGET_DOCUMENT)
+                ->whereIn('target_id', $allProjectDocs->pluck('id')->all())
+                ->selectRaw('target_id, COUNT(*) as total')
+                ->groupBy('target_id')
+                ->pluck('total', 'target_id');
+
+            $allProjectDocs->each(function (WorkspaceDocument $doc) use ($commentCounts) {
+                $doc->setAttribute('comments_count', (int) ($commentCounts->get($doc->id) ?? 0));
+            });
+        }
+
         $filteredDocs = $allProjectDocs->filter(function (WorkspaceDocument $doc) use ($docType, $search) {
             if ($docType !== '' && $docType !== 'all' && strtolower((string) $doc->doc_type) !== $docType) {
                 return false;
@@ -201,6 +213,7 @@ class DocumentService extends BaseBusinessService
 
         $query = WorkspaceDocument::with(['project:id,code,title', 'author:id,name,email'])
             ->withCount('versions')
+            ->when(DocumentCommentService::hasCommentsTable(), fn ($q) => $q->withCount('comments'))
             ->where('doc_type', $docType)
             ->when($accessibleIds !== null, fn ($q) => $q->where(function ($sub) use ($accessibleIds) {
                 $sub->whereIn('project_id', $accessibleIds ?: [0])->orWhereNull('project_id');
@@ -445,7 +458,9 @@ class DocumentService extends BaseBusinessService
             'project:id,code,title',
             'author:id,name,email',
             'versions.releaser:id,name',
-        ])->find($documentId);
+        ])
+            ->when(DocumentCommentService::hasCommentsTable(), fn ($q) => $q->withCount('comments'))
+            ->find($documentId);
 
         if (! $document) {
             return ResponseContract::not_found('Dokumen tidak ditemukan.');
@@ -518,7 +533,8 @@ class DocumentService extends BaseBusinessService
 
         if ($viewMode === 'tree') {
             $versions = WorkspaceDocumentVersion::with([
-                'document' => fn ($q) => $q->with('project:id,code,title'),
+                'document' => fn ($q) => $q->with('project:id,code,title')
+                    ->when(DocumentCommentService::hasCommentsTable(), fn ($cq) => $cq->withCount('comments')),
                 'releaser:id,name',
             ])
                 ->whereHas('document', $docScope)
@@ -529,7 +545,7 @@ class DocumentService extends BaseBusinessService
                 'project:id,code,title',
                 'author:id,name',
                 'versions' => fn ($vq) => $vq->with('releaser:id,name'),
-            ]);
+            ])->when(DocumentCommentService::hasCommentsTable(), fn ($cq) => $cq->withCount('comments'));
             $docScope($docQuery);
             $matrixDocs = $docQuery->orderByDesc('updated_at')->paginate($perPage);
         }

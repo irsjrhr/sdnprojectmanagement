@@ -49,6 +49,15 @@
                     <a href="{{ route('workspace.documentation.documents.show', $doc->id) }}" class="btn btn-light border text-info" title="Buka & Kelola Dokumen (CMS / File)">
                         <i class="fa-solid fa-book-open"></i>
                     </a>
+                    <button type="button"
+                        class="btn btn-light border text-secondary btn-open-doc-comments"
+                        title="Komentar & Diskusi"
+                        data-target-type="document"
+                        data-target-id="{{ $doc->id }}"
+                        data-title="{{ $doc->doc_code }} — {{ $doc->title }}"
+                        data-version="{{ $doc->latest_version }}">
+                        <i class="fa-regular fa-comments"></i>
+                    </button>
                     <a href="{{ route('workspace.kanban-task.documents.download', $doc->id) }}" class="btn btn-light border text-primary" title="Unduh Berkas">
                         <i class="fa-solid fa-download"></i>
                     </a>

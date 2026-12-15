@@ -55,6 +55,68 @@
         <div class="alert alert-danger fs-7 rounded-3 mb-3">{{ session('error') }}</div>
     @endif
 
+    {{-- Section Penjelasan Segregasi & Pattern Format Permission --}}
+    <div class="card border rounded-4 shadow-sm bg-white mb-4 overflow-hidden">
+        <div class="card-header bg-light-subtle px-4 py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="d-flex align-items-center gap-2">
+                <span class="rounded-3 bg-info-subtle text-info d-inline-flex align-items-center justify-content-center" style="width: 30px; height: 30px;">
+                    <i class="fa-solid fa-shield-halved fs-7"></i>
+                </span>
+                <div>
+                    <h2 class="h6 fw-bold mb-0 text-dark">Panduan Segregasi &amp; Pattern Format Permission</h2>
+                    <span class="fs-8 text-muted">Standar penamaan dan pemisahan hak akses Global Aplikasi vs Level Proyek</span>
+                </div>
+            </div>
+            <button class="btn btn-sm btn-light border fs-8 fw-semibold rounded-3" type="button" data-bs-toggle="collapse" data-bs-target="#permissionPatternGuide" aria-expanded="true" aria-controls="permissionPatternGuide">
+                <i class="fa-solid fa-chevron-down me-1"></i> Tampilkan / Sembunyikan
+            </button>
+        </div>
+        <div class="collapse show" id="permissionPatternGuide">
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-lg-6">
+                        <div class="border rounded-3 p-3 h-100 bg-light-subtle">
+                            <div class="fw-bold text-dark fs-7 mb-2">
+                                <i class="fa-solid fa-layer-group text-primary me-1.5"></i> Segregasi Autorisasi (Dual-Layer)
+                            </div>
+                            <ul class="mb-0 ps-3 fs-8 text-secondary d-flex flex-column gap-1.5">
+                                <li>
+                                    <strong class="text-dark">Autorisasi Aplikasi (Halaman Ini):</strong>
+                                    <code>-&gt;can('PERMISSION_APPLICATION')</code>
+                                    <span class="d-block text-muted">Mengatur akses seluruh aplikasi, module, dan fitur melalui <code>roles</code>, <code>permissions</code>, <code>model_has_roles</code>, dan <code>role_has_permissions</code>.</span>
+                                </li>
+                                <li>
+                                    <strong class="text-dark">Autorisasi Proyek (Khusus App Workspace):</strong>
+                                    <code>-&gt;middleware('project.can:{PERMISSION_PROJECT}')</code>
+                                    <span class="d-block text-muted">Mengatur akses per proyek melalui <code>workspace_project_members</code>, <code>workspace_project_roles</code>, dan <code>workspace_project_permissions</code>.</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-6">
+                        <div class="border rounded-3 p-3 h-100 bg-light-subtle">
+                            <div class="fw-bold text-dark fs-7 mb-2">
+                                <i class="fa-solid fa-sitemap text-success me-1.5"></i> Urutan Pattern Format di Setiap Card Module
+                            </div>
+                            <ol class="mb-0 ps-3 fs-8 text-secondary d-flex flex-column gap-1.5">
+                                <li>
+                                    <strong class="text-dark">Module Action:</strong>
+                                    <code>app.module.{action}</code>
+                                    <span class="d-block text-muted">Contoh: <code>app.module.view</code>, <code>app.module.manage</code>, <code>app.module.add</code>, <code>app.module.delete</code> (tampil paling atas).</span>
+                                </li>
+                                <li>
+                                    <strong class="text-dark">Module Feature Action:</strong>
+                                    <code>app.module.feature.{action}</code>
+                                    <span class="d-block text-muted">Contoh: <code>app.module.feature.view</code>, <code>app.module.feature.manage</code>, <code>app.module.feature.add</code>, <code>app.module.feature.delete</code> (mengikuti di bawahnya).</span>
+                                </li>
+                            </ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <form action="{{ route('master.role.storerolepermission', Crypt::encrypt($role->id)) }}" method="POST" id="updateRolePermForm">
         @csrf
         <div class="d-flex flex-column gap-4">
@@ -86,8 +148,8 @@
                                     $groupKey = Str::slug($appName . '-' . $groupName);
                                 @endphp
                                 <div class="col-lg-4 col-md-6 col-12 permission-card-col">
-                                    <div class="card shadow-sm border rounded-4 overflow-hidden bg-white h-100">
-                                        <div class="card-header bg-primary text-white py-3 px-4 d-flex align-items-center justify-content-between gap-2">
+                                    <div class="card shadow-sm border rounded-4 overflow-hidden bg-white d-flex flex-column h-100">
+                                        <div class="card-header bg-primary text-white py-3 px-4 d-flex align-items-center justify-content-between gap-2 flex-shrink-0" style="min-height: 64px;">
                                             <span class="fw-bold fs-6" style="word-break: break-word; overflow-wrap: anywhere; line-height: 1.35;">{{ $groupName }}</span>
                                             <div class="d-flex align-items-center gap-2 flex-shrink-0">
                                                 <div class="form-check form-switch mb-0">
@@ -111,12 +173,18 @@
                                                 </button>
                                             </div>
                                         </div>
-                                        <div class="card-body p-3" style="overflow-x: auto;">
+                                        <div class="px-3 py-2 bg-light border-bottom flex-shrink-0">
+                                            <div class="input-group input-group-sm">
+                                                <span class="input-group-text bg-white border-end-0"><i class="fa-solid fa-magnifying-glass text-muted fs-9"></i></span>
+                                                <input type="text" class="form-control border-start-0 fs-8 card-perm-search" data-group="{{ $groupKey }}" placeholder="Cari permission di modul ini...">
+                                            </div>
+                                        </div>
+                                        <div class="card-body p-3" style="height: 300px; overflow-y: auto; overflow-x: auto;">
                                             @foreach ($groupItems as $perm)
                                                 @php
                                                     $checked = in_array($perm->name, $rolePermissions, true);
                                                 @endphp
-                                                <div class="form-check form-switch d-flex justify-content-between align-items-center gap-2 ps-0 py-2 border-bottom border-light">
+                                                <div class="form-check form-switch d-flex justify-content-between align-items-center gap-2 ps-0 py-2 border-bottom border-light permission-item-row" data-perm-name="{{ strtolower($perm->name) }}">
                                                     <label class="form-check-label fs-7 text-dark text-break" style="min-width: 0;" for="perm_{{ $perm->id }}">
                                                         {{ $perm->name }}
                                                     </label>
@@ -132,6 +200,9 @@
                                                     >
                                                 </div>
                                             @endforeach
+                                            <div class="text-center text-muted fs-8 py-4 d-none card-perm-empty">
+                                                <i class="fa-regular fa-circle-xmark me-1"></i> Permission tidak ditemukan di modul ini.
+                                            </div>
                                         </div>
                                     </div>
                                 </div>
@@ -198,6 +269,24 @@ $(document).ready(function () {
 
     $('#searchPermission').on('input', filterPermissionsDom);
     $('#filterAppSection').on('change', filterPermissionsDom);
+
+    $(document).on('input', '.card-perm-search', function () {
+        const keyword = ($(this).val() || '').trim().toLowerCase();
+        const $card = $(this).closest('.card');
+        let visibleCount = 0;
+
+        $card.find('.permission-item-row').each(function () {
+            const permName = ($(this).data('perm-name') || '').toString();
+            const matches = keyword === '' || permName.includes(keyword);
+            this.classList.toggle('d-none', !matches);
+            if (matches) visibleCount++;
+        });
+
+        const emptyEl = $card.find('.card-perm-empty').get(0);
+        if (emptyEl) {
+            emptyEl.classList.toggle('d-none', visibleCount > 0);
+        }
+    });
 
     $('#btnUpdateAll').on('click', function () {
         const $form = $('#updateRolePermForm');

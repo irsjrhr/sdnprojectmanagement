@@ -82,6 +82,15 @@
                                         <i class="fa-regular fa-eye me-1 text-primary"></i> View Details
                                     </button>
                                     @if ($doc)
+                                        <button type="button"
+                                            class="btn btn-sm btn-light border text-secondary fs-8 rounded-3 btn-open-doc-comments"
+                                            data-target-type="document"
+                                            data-target-id="{{ $doc->id }}"
+                                            data-title="{{ $doc->doc_code }} — {{ $doc->title }}"
+                                            data-version="{{ $ver->version }}">
+                                            <i class="fa-regular fa-comments me-1"></i> Comments
+                                            <span class="badge bg-primary ms-1 doc-comment-count" data-comment-target="document:{{ $doc->id }}">{{ (int) ($doc->comments_count ?? 0) }}</span>
+                                        </button>
                                         <a href="{{ route('workspace.kanban-task.documents.download', $doc->id) }}"
                                            class="btn btn-sm btn-outline-primary fs-8 rounded-3">
                                             <i class="fa-solid fa-download me-1"></i> Download
@@ -174,6 +183,16 @@
                                         <i class="fa-solid fa-code-branch me-1"></i> Bump Version
                                     </button>
                                 @endif
+                                <button type="button"
+                                    class="btn btn-sm btn-light border text-secondary rounded-3 fs-8 fw-semibold btn-open-doc-comments"
+                                    data-target-type="document"
+                                    data-target-id="{{ $doc->id }}"
+                                    data-title="{{ $doc->doc_code }} — {{ $doc->title }}"
+                                    data-version="{{ $doc->latest_version }}"
+                                    title="Komentar & Diskusi">
+                                    <i class="fa-regular fa-comments me-1"></i> Comments
+                                    <span class="badge bg-primary ms-1 doc-comment-count" data-comment-target="document:{{ $doc->id }}">{{ (int) ($doc->comments_count ?? 0) }}</span>
+                                </button>
                                 <a href="{{ route('workspace.kanban-task.documents.download', $doc->id) }}"
                                    class="btn btn-sm btn-light border text-primary rounded-3 fs-8 fw-semibold"
                                    title="Unduh Dokumen">

@@ -59,6 +59,15 @@ class RoleService extends BaseBusinessService
         })->map(function ($appPerms) {
             return $appPerms->groupBy(function ($perm) {
                 return $perm->module?->name ?? ucfirst(explode('.', $perm->name)[1] ?? explode('.', $perm->name)[0] ?? 'General');
+            })->map(function ($modulePerms) {
+                // Urutkan: app.module.{action} (<= 3 segmen) terlebih dahulu, diikuti app.module.feature.{action} (>= 4 segmen)
+                return $modulePerms->sortBy(function ($perm) {
+                    $name = strtolower(trim((string) $perm->name));
+                    $segments = explode('.', $name);
+                    $tier = count($segments) <= 3 ? 0 : 1;
+
+                    return sprintf('%d-%02d-%s', $tier, count($segments), $name);
+                })->values();
             });
         });
 
