@@ -364,51 +364,41 @@
                             @endif
                         </div>
 
-                        <!-- TAB 2: Full-Width TinyMCE CMS Editor -->
+                        <!-- TAB 2: Embedded Unified CMS Editor (Iframe) -->
                         @if ($canEditDoc)
+                            @php
+                                $cmsStandaloneUrl = route('workspace.cms.editor', [
+                                    'doc_source' => 'documents',
+                                    'doc_type' => $docTypeLower,
+                                    'id' => $document->id,
+                                ]);
+                                $cmsEmbedUrl = route('workspace.cms.editor', [
+                                    'doc_source' => 'documents',
+                                    'doc_type' => $docTypeLower,
+                                    'id' => $document->id,
+                                    'embed' => 1,
+                                ]);
+                            @endphp
                             <div class="tab-pane fade cms-no-print" id="paneEditCms" role="tabpanel">
-                                <form id="studioCmsForm" action="{{ route('workspace.documentation.documents.update-content', $document->id) }}" method="POST">
-                                    @csrf
-                                    @method('PUT')
-
-                                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 p-3 rounded-3 bg-light border mb-3">
-                                        <div class="d-flex align-items-center gap-2 flex-grow-1" style="max-width: 520px;">
-                                            <span class="fs-8 fw-bold text-dark text-nowrap">
-                                                <i class="fa-solid fa-wand-magic-sparkles text-primary me-1"></i> Template {{ $docTypeUpper }}:
-                                            </span>
-                                            <select id="studioTemplateSelect" class="form-select form-select-sm fs-8">
-                                                <option value="">Memuat template...</option>
-                                            </select>
-                                            <button type="button" id="btnApplyStudioTemplate" class="btn btn-sm btn-outline-primary fs-8 fw-semibold text-nowrap">
-                                                Terapkan
-                                            </button>
-                                        </div>
-                                        <button type="submit" class="btn btn-primary btn-sm px-4 fw-semibold rounded-3">
-                                            <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Konten CMS
-                                        </button>
-                                    </div>
-
-                                    <div class="mb-3">
-                                        <textarea id="studioTinyMceEditor" class="form-control">{{ $cmsBody }}</textarea>
-                                        <input type="hidden" name="content_body" id="studioContentBodyInput" value="{{ $cmsBody }}">
-                                    </div>
-
-                                    <div class="row g-2 align-items-end">
-                                        <div class="col-md-3">
-                                            <label class="form-label fs-8 fw-semibold">Versi Dokumen</label>
-                                            <input type="text" name="latest_version" class="form-control form-control-sm font-monospace" value="{{ $document->latest_version }}">
-                                        </div>
-                                        <div class="col-md-6">
-                                            <label class="form-label fs-8 fw-semibold">Catatan Perubahan / Changelog</label>
-                                            <input type="text" name="notes" class="form-control form-control-sm" placeholder="Ringkasan pembaruan konten CMS...">
-                                        </div>
-                                        <div class="col-md-3 text-end">
-                                            <button type="submit" class="btn btn-primary btn-sm w-100 fw-semibold rounded-3">
-                                                <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Konten
-                                            </button>
-                                        </div>
-                                    </div>
-                                </form>
+                                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-2">
+                                    <span class="fs-8 text-muted">
+                                        <i class="fa-solid fa-layer-group text-primary me-1"></i>
+                                        Terhubung ke Unified CMS Editor (<code>/workspace/cms/documents/{{ $docTypeLower }}?id={{ $document->id }}</code>)
+                                    </span>
+                                    <a href="{{ $cmsStandaloneUrl }}" target="_blank" class="btn btn-sm btn-light border rounded-3 fs-8 fw-semibold">
+                                        <i class="fa-solid fa-up-right-from-square me-1"></i> Buka di Tab Penuh
+                                    </a>
+                                </div>
+                                <div id="cmsIframeLoading" class="text-center py-5 text-muted fs-7 border rounded-3 bg-light">
+                                    <div class="spinner-border spinner-border-sm text-primary me-1" role="status"></div>
+                                    Memuat Unified CMS Editor...
+                                </div>
+                                <iframe id="cmsEditorIframe"
+                                    data-src="{{ $cmsEmbedUrl }}"
+                                    src="about:blank"
+                                    title="Unified CMS Editor"
+                                    class="w-100 border rounded-3 bg-white d-none"
+                                    style="min-height: 760px;"></iframe>
                             </div>
                         @endif
                     </div>
@@ -483,16 +473,16 @@
 @endsection
 
 @push('scripts')
-@if ($canEditDoc)
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.3/tinymce.min.js" referrerpolicy="no-referrer"></script>
-@endif
 <script>
 $(document).ready(function () {
     // 1. Auto-generate Table of Contents
-    const $article = $('#cmsArticleBody');
-    const $tocCard = $('#cmsTocCard');
-    const $tocNav = $('#cmsTocNav');
-    if ($article.length && $tocNav.length) {
+    function rebuildCmsToc() {
+        const $article = $('#cmsArticleBody');
+        const $tocCard = $('#cmsTocCard');
+        const $tocNav = $('#cmsTocNav');
+        if (!$article.length || !$tocNav.length) return;
+
+        $tocNav.empty();
         const headings = $article.find('h1, h2, h3, h4');
         headings.each(function (idx) {
             const $h = $(this);
@@ -504,131 +494,46 @@ $(document).ready(function () {
 
             const tag = this.tagName.toLowerCase();
             const levelClass = tag === 'h2' ? 'toc-level-2' : ((tag === 'h3' || tag === 'h4') ? 'toc-level-3' : '');
-            $tocNav.append(`<a href="#${id}" class="cms-toc-link ${levelClass}">${text}</a>`);
+            $tocNav.append(`<a href="#${id}" class="cms-toc-link ${levelClass}">${$('<div>').text(text).html()}</a>`);
         });
 
-        if ($tocNav.children().length > 0) {
-            $tocCard.removeClass('d-none');
-        }
+        $tocCard.toggleClass('d-none', $tocNav.children().length === 0);
     }
+
+    rebuildCmsToc();
 
     @if ($canEditDoc)
-    // 2. TinyMCE Full-Width Studio Editor + Template Loader
-    const docType = @json($docTypeLower);
-    const templatesUrl = @json(route('workspace.documentation.templates'));
-    let studioTemplates = [];
-    let studioEditorReady = false;
-
-    function initStudioTinyMce() {
-        if (studioEditorReady || typeof tinymce === 'undefined' || !document.getElementById('studioTinyMceEditor')) {
-            return;
-        }
-        studioEditorReady = true;
-
-        tinymce.init({
-            selector: '#studioTinyMceEditor',
-            height: 520,
-            menubar: false,
-            branding: false,
-            promotion: false,
-            plugins: 'lists link image table code fullscreen preview wordcount',
-            toolbar: 'undo redo | blocks | bold italic underline strikethrough | forecolor backcolor | alignleft aligncenter alignright | bullist numlist | table blockquote link image | code fullscreen',
-            valid_elements: '*[*]',
-            extended_valid_elements: '*[*]',
-            content_css: [
-                'https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css',
-                "{{ asset('assets/css/editor-template.css') }}"
-            ],
-            content_style: 'body { font-family: "Plus Jakarta Sans", system-ui, sans-serif; font-size: 14px; padding: 18px; color: #1e293b; }',
-            setup: function (editor) {
-                editor.on('change keyup', function () {
-                    $('#studioContentBodyInput').val(editor.getContent());
-                });
-            }
-        });
-    }
-
-    function loadStudioTemplates() {
-        const $sel = $('#studioTemplateSelect');
-        if (!$sel.length) return;
-        $.get(templatesUrl, { doc_type: docType }, function (res) {
-            studioTemplates = Array.isArray(res?.data) ? res.data : [];
-            let html = '<option value="">-- Pilih Template ' + docType.toUpperCase() + ' --</option>';
-            studioTemplates.forEach(function (tpl, idx) {
-                const defTag = tpl.is_default ? ' (Default)' : '';
-                html += `<option value="${idx}">${tpl.template_code ? tpl.template_code + ' — ' : ''}${tpl.title}${defTag}</option>`;
-            });
-            $sel.html(html);
-        }).fail(function () {
-            $sel.html('<option value="">-- Template tidak tersedia --</option>');
-        });
-    }
+    // 2. Lazy-load Embedded Unified CMS Editor Iframe + Sync Saved Content
+    let cmsIframeLoaded = false;
 
     $('#tabEditCmsBtn').on('shown.bs.tab', function () {
-        initStudioTinyMce();
-        if (!studioTemplates.length) {
-            loadStudioTemplates();
-        }
+        const iframe = document.getElementById('cmsEditorIframe');
+        if (!iframe || cmsIframeLoaded) return;
+
+        const targetSrc = iframe.getAttribute('data-src');
+        if (!targetSrc) return;
+
+        cmsIframeLoaded = true;
+        iframe.addEventListener('load', function () {
+            $('#cmsIframeLoading').addClass('d-none');
+            $(iframe).removeClass('d-none');
+        }, { once: true });
+        iframe.src = targetSrc;
     });
 
-    function applyStudioTemplate() {
-        const idx = $('#studioTemplateSelect').val();
-        if (idx === '' || !studioTemplates[Number(idx)]) return;
-        const tpl = studioTemplates[Number(idx)];
-        const ed = typeof tinymce !== 'undefined' ? tinymce.get('studioTinyMceEditor') : null;
-        if (!ed) return;
+    window.addEventListener('message', function (event) {
+        if (event.origin !== window.location.origin) return;
+        const payload = event.data;
+        if (!payload || payload.type !== 'workspace-cms-saved') return;
+        if (payload.docSource !== 'documents' || Number(payload.id) !== {{ (int) $document->id }}) return;
 
-        if (ed.getContent({ format: 'text' }).trim() !== '' && !confirm('Ganti isi editor saat ini dengan "' + tpl.title + '"?')) {
-            return;
+        if (typeof payload.contentBody === 'string') {
+            $('#cmsArticleBody').html(payload.contentBody);
+            rebuildCmsToc();
         }
-        ed.setContent(tpl.content_body || '');
-        $('#studioContentBodyInput').val(ed.getContent());
-    }
-
-    $('#studioTemplateSelect').on('change', applyStudioTemplate);
-    $('#btnApplyStudioTemplate').on('click', function () {
-        if ($('#studioTemplateSelect').val() === '') {
-            if (window.showAppToast) window.showAppToast('warning', 'Pilih template terlebih dahulu.');
-            return;
+        if (window.showAppToast && payload.message) {
+            window.showAppToast(payload.message, 'success');
         }
-        applyStudioTemplate();
-    });
-
-    // 3. Submit CMS Content & Separate File Upload via AJAX
-    $('#studioCmsForm').on('submit', function (e) {
-        e.preventDefault();
-        const ed = typeof tinymce !== 'undefined' ? tinymce.get('studioTinyMceEditor') : null;
-        if (ed) {
-            $('#studioContentBodyInput').val(ed.getContent());
-        }
-
-        const formEl = this;
-        const $btn = $(formEl).find('button[type="submit"]').first();
-        const origHtml = $btn.html();
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
-
-        $.ajax({
-            url: $(formEl).attr('action'),
-            method: 'POST',
-            data: new FormData(formEl),
-            processData: false,
-            contentType: false,
-            headers: {
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            },
-            success: function (res) {
-                if (window.showAppToast) window.showAppToast('success', res.message || 'Konten CMS berhasil disimpan.');
-                setTimeout(function () { window.location.reload(); }, 600);
-            },
-            error: function (xhr) {
-                const msg = xhr.responseJSON?.message || 'Gagal menyimpan konten CMS.';
-                if (window.showAppToast) window.showAppToast('danger', msg);
-            },
-            complete: function () {
-                $btn.prop('disabled', false).html(origHtml);
-            }
-        });
     });
 
     $('#studioUploadFileForm').on('submit', function (e) {

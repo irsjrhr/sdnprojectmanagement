@@ -48,24 +48,6 @@ class DocumentTemplateController extends Controller
         ]);
     }
 
-    /**
-     * Menampilkan halaman penuh Editor Template CMS (TinyMCE Full-Width + Live Preview).
-     * @route GET /workspace/documentation/document-templates/{template}/editor (workspace.documentation.document-templates.editor)
-     */
-    public function editContent(int $template): View
-    {
-        $res = DocumentTemplateFacade::execute('get_detail', ['template_id' => $template], recordLog: false);
-        $item = $res['data']['template'] ?? null;
-
-        if (! $item) {
-            abort(404, 'Template dokumen tidak ditemukan.');
-        }
-
-        return view('workspace.documentation.templates.editor', [
-            'template' => $item,
-        ]);
-    }
-
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     // SECTION: SERVICE / SERVER BE (Mutasi Data via 3-Tier Services Pipeline)
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -138,43 +120,6 @@ class DocumentTemplateController extends Controller
             $res = DocumentTemplateFacade::execute('update', $validated);
 
             return $this->crudResponse($request, $res, 'workspace.documentation.document-templates', 'Gagal memperbarui template dokumen.');
-        } catch (ValidationException $e) {
-            if ($request->expectsJson() || $request->ajax()) {
-                return response()->json([
-                    'success' => false,
-                    'message' => $e->validator->errors()->first() ?: $e->getMessage(),
-                    'errors' => $e->errors(),
-                ], 422);
-            }
-
-            return redirect()->back()->withErrors($e->errors())->withInput();
-        } catch (\Throwable $e) {
-            if ($request->expectsJson() || $request->ajax()) {
-                return response()->json(['success' => false, 'message' => $e->getMessage()], 500);
-            }
-
-            return redirect()->back()->with('error', $e->getMessage());
-        }
-    }
-
-    /**
-     * Memperbarui konten HTML template CMS dari halaman full-width Editor.
-     * @route PUT /workspace/documentation/api-data/document-templates/{template}/content (workspace.documentation.document-templates.update-content)
-     */
-    public function updateContent(Request $request, WorkspaceDocumentTemplate $template): RedirectResponse|JsonResponse
-    {
-        try {
-            $validated = $request->validate([
-                'content_body' => 'required|string',
-            ]);
-
-            $res = DocumentTemplateFacade::execute('update', [
-                'template_id' => $template->id,
-                'content_body' => $validated['content_body'],
-                'user_id' => $request->user()?->id,
-            ]);
-
-            return $this->crudResponse($request, $res, 'workspace.documentation.document-templates.editor', 'Gagal menyimpan konten template.', ['template' => $template->id]);
         } catch (ValidationException $e) {
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([

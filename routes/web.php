@@ -22,6 +22,7 @@ use App\Http\Controllers\Setting\SecurityController;
 use App\Http\Controllers\Workspace\BoardController;
 use App\Http\Controllers\Workspace\CalendarTimelineController;
 use App\Http\Controllers\Workspace\CategoryStatusController;
+use App\Http\Controllers\Workspace\CmsController;
 use App\Http\Controllers\Workspace\DashboardController as WorkspaceDashboardController;
 use App\Http\Controllers\Workspace\Documentation\BlueprintsController;
 use App\Http\Controllers\Workspace\Documentation\BrdController;
@@ -280,9 +281,14 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/documentation/document-templates/async', [DocumentTemplateController::class, 'indexAsync'])
         ->can('workspace.documentation.templates.view')
         ->name('workspace.documentation.document-templates.async');
-    // [FE - PAGE]
-    Route::get('/workspace/documentation/document-templates/{template}/editor', [DocumentTemplateController::class, 'editContent'])->can('workspace.documentation.templates.manage')->name('workspace.documentation.document-templates.editor');
     //++++++ END OF DOCUMENTATION - DOCUMENT TEMPLATES
+
+    // -------------------------------------------------------------------------
+    // [App: Workspace -> Unified CMS Studio]
+    // -------------------------------------------------------------------------
+    // [FE - PAGE] Editor konten CMS terpadu untuk semua sumber tabel & tipe dokumen (?id={id_doc}&embed=1)
+    Route::get('/workspace/cms/{doc_source}/{doc_type}', [CmsController::class, 'editor'])
+        ->name('workspace.cms.editor');
 
     // ++++++ DOCUMENTATION - COMMENTS
     // [FE - ASYNC]
@@ -484,10 +490,13 @@ Route::middleware('auth')->group(function () {
     // ++++++ DOCUMENTATION - DOCUMENT TEMPLATES (API-DATA)
     Route::post('/workspace/documentation/api-data/document-templates', [DocumentTemplateController::class, 'store'])->name('workspace.documentation.document-templates.store');
     Route::put('/workspace/documentation/api-data/document-templates/{template}', [DocumentTemplateController::class, 'update'])->name('workspace.documentation.document-templates.update');
-    Route::put('/workspace/documentation/api-data/document-templates/{template}/content', [DocumentTemplateController::class, 'updateContent'])->name('workspace.documentation.document-templates.update-content');
     Route::post('/workspace/documentation/api-data/document-templates/{template}/clone', [DocumentTemplateController::class, 'clone'])->name('workspace.documentation.document-templates.clone');
     Route::delete('/workspace/documentation/api-data/document-templates/{template}', [DocumentTemplateController::class, 'destroy'])->name('workspace.documentation.document-templates.destroy');
     //++++++ END OF DOCUMENTATION - DOCUMENT TEMPLATES (API-DATA)
+
+    // ++++++ UNIFIED CMS STUDIO (API-DATA)
+    Route::put('/workspace/cms/api-data/{doc_source}/{doc_type}/content', [CmsController::class, 'updateContent'])->name('workspace.cms.update-content');
+    //++++++ END OF UNIFIED CMS STUDIO (API-DATA)
 
     // ++++++ DOCUMENTATION - TRACKING VERSION (API-DATA)
     Route::post('/workspace/documentation/api-data/tracking-version/bump', [TrackingVersionController::class, 'bumpVersion'])->name('workspace.documentation.tracking-version.bump');

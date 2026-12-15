@@ -73,7 +73,7 @@
                                     <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-primary doc-comment-count" style="font-size: 0.6rem;" data-comment-target="template:{{ $tpl->id }}">{{ (int) ($tpl->comments_count ?? 0) }}</span>
                                 </button>
                                 @can('workspace.documentation.templates.manage')
-                                    <a href="{{ route('workspace.documentation.document-templates.editor', $tpl->id) }}" class="btn btn-sm btn-light border text-primary d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px; padding: 0;" title="Editor Konten Template">
+                                    <a href="{{ route('workspace.cms.editor', ['doc_source' => 'templates', 'doc_type' => $tpl->doc_type, 'id' => $tpl->id]) }}" class="btn btn-sm btn-light border text-primary d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px; padding: 0;" title="Editor Konten CMS Template">
                                         <i class="fa-solid fa-file-pen"></i>
                                     </a>
                                     <form action="{{ route('workspace.documentation.document-templates.clone', $tpl->id) }}" method="POST" class="d-inline-flex m-0 form-tpl-action-async">
