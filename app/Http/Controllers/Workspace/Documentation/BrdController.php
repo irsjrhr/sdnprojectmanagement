@@ -12,6 +12,7 @@ use Illuminate\View\View;
 
 class BrdController extends Controller
 {
+    use HandlesDocumentUpload;
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     // SECTION: VIEW / CLIENT FE (Rendering Shell & Partial HTML Async)
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -56,34 +57,8 @@ class BrdController extends Controller
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
-        $validated = $request->validate([
-            'project_id' => 'nullable|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
-            'title' => 'required|string|max:200',
-            'latest_version' => 'nullable|string|max:30',
-            'notes' => 'nullable|string|max:1000',
-            'document_file' => 'required|file|max:102400',
-        ]);
-
-        $file = $request->file('document_file');
-        $storedPath = $file->store('workspace/documents', 'public');
-        $bytes = (int) $file->getSize();
-        $sizeLabel = $bytes >= 1048576
-            ? number_format($bytes / 1048576, 1) . ' MB'
-            : max(1, (int) round($bytes / 1024)) . ' KB';
-
-        $res = DocumentFacade::execute('store', [
-            'project_id' => $validated['project_id'] ?? null,
-            'doc_type' => 'brd',
-            'title' => $validated['title'],
-            'latest_version' => $validated['latest_version'] ?? 'v1.0.0',
-            'notes' => $validated['notes'] ?? '',
-            'filename' => $file->getClientOriginalName(),
-            'file_path' => $storedPath,
-            'size_bytes' => $bytes,
-            'size_label' => $sizeLabel,
-            'mime_type' => $file->getClientMimeType(),
-            'author_id' => $request->user()?->id,
-        ]);
+        $payload = $this->validateAndBuildDocumentPayload($request, 'brd');
+        $res = DocumentFacade::execute('store', $payload);
 
         return $this->crudResponse($request, $res, 'workspace.documentation.brd', 'Gagal mengunggah dokumen BRD.');
     }
@@ -94,37 +69,7 @@ class BrdController extends Controller
      */
     public function update(Request $request, WorkspaceDocument $document): RedirectResponse|JsonResponse
     {
-        $validated = $request->validate([
-            'project_id' => 'nullable|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
-            'title' => 'required|string|max:200',
-            'latest_version' => 'nullable|string|max:30',
-            'status' => 'nullable|in:Draft,Published,Archived',
-            'notes' => 'nullable|string|max:1000',
-            'document_file' => 'nullable|file|max:102400',
-        ]);
-
-        $payload = [
-            'document_id' => $document->id,
-            'project_id' => $validated['project_id'] ?? $document->project_id,
-            'title' => $validated['title'],
-            'latest_version' => $validated['latest_version'] ?? $document->latest_version,
-            'status' => $validated['status'] ?? $document->status,
-            'notes' => $validated['notes'] ?? null,
-            'author_id' => $request->user()?->id,
-        ];
-
-        if ($request->hasFile('document_file')) {
-            $file = $request->file('document_file');
-            $bytes = (int) $file->getSize();
-            $payload['filename'] = $file->getClientOriginalName();
-            $payload['file_path'] = $file->store('workspace/documents', 'public');
-            $payload['size_bytes'] = $bytes;
-            $payload['size_label'] = $bytes >= 1048576
-                ? number_format($bytes / 1048576, 1) . ' MB'
-                : max(1, (int) round($bytes / 1024)) . ' KB';
-            $payload['mime_type'] = $file->getClientMimeType();
-        }
-
+        $payload = $this->validateAndBuildDocumentPayload($request, 'brd', $document);
         $res = DocumentFacade::execute('update', $payload);
 
         return $this->crudResponse($request, $res, 'workspace.documentation.brd', 'Gagal memperbarui dokumen BRD.');

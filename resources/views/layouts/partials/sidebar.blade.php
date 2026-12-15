@@ -243,7 +243,7 @@ break;
 
 case 'workspace':
 default:
-$isDocActive = in_array($currentPage, ['brd', 'fsd', 'erd', 'prd', 'blueprints', 'documentation', 'tracking-version', 'version-tracking']);
+$isDocActive = in_array($currentPage, ['brd', 'fsd', 'erd', 'prd', 'blueprints', 'documentation', 'tracking-version', 'version-tracking', 'document-templates']);
 $isKanbanTaskActive = in_array($currentPage, ['kanban', 'kanban-task', 'project-company', 'project-middleware', 'project-landing']);
 $statusFilter = request()->query('status');
 
@@ -369,6 +369,13 @@ $sidebarMenu = [
 'icon' => 'fa-solid fa-code-compare fs-7 text-primary',
 'permission' => 'workspace.documentation.tracking-version.view',
 'active' => in_array($currentPage, ['tracking-version', 'version-tracking']),
+],
+[
+'title' => 'Document Templates',
+'url' => route('workspace.documentation.document-templates'),
+'icon' => 'fa-solid fa-wand-magic-sparkles fs-7 text-success',
+'permission' => 'workspace.documentation.templates.view',
+'active' => $currentPage === 'document-templates',
 ],
 ],
 ],

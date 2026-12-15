@@ -2500,18 +2500,6 @@ $currentModule = 'workspace';
                 });
             });
 
-            $(document).on('click', '.btn-preview-doc', function() {
-                const btn = $(this);
-                $('#previewDocTitle').text(btn.data('title'));
-                $('#previewDocSubtitle').text(btn.data('code') + ' • ' + btn.data('uploader'));
-                $('#previewDocFilename').text(btn.data('filename'));
-                $('#previewDocSize').text(btn.data('size'));
-                $('#previewDocCategory').text(btn.data('category'));
-                $('#previewDocVersion').text(btn.data('version'));
-                $('#previewDocDesc').text(btn.data('notes') || 'Tidak ada catatan tambahan.');
-                bootstrap.Modal.getOrCreateInstance(document.getElementById('previewDocFileModal')).show();
-            });
-
             $(document).on('submit', '.form-delete-doc-async', function(e) {
                 e.preventDefault();
                 const form = $(this);
@@ -2651,6 +2639,12 @@ $currentModule = 'workspace';
 </script>
 
 @endpush
+
+@include('workspace.documentation.partials.asset_modal_file', [
+    'projects' => $projects,
+    'selectedProjectId' => $selectedProjectId,
+    'defaultCategory' => '',
+])
 @endsection
 
 

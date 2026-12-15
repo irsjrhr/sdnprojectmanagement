@@ -44,6 +44,27 @@ $(function () {
         $('#editDocNotes').val(btn.data('notes') || '');
     });
 
+    function loadTemplateSelect($select) {
+        const docType = $select.data('doc-type') || '';
+        $.get("{{ route('workspace.documentation.templates') }}", { doc_type: docType }, function (res) {
+            const list = Array.isArray(res?.data) ? res.data : [];
+            let html = '<option value="">-- Kosong / Tanpa Template --</option>';
+            list.forEach(function (tpl) {
+                const defTag = tpl.is_default ? ' (Default)' : '';
+                html += `<option value="${tpl.id}">${tpl.template_code ? tpl.template_code + ' — ' : ''}${tpl.title}${defTag}</option>`;
+            });
+            $select.html(html);
+        });
+    }
+
+    $('#uploadDocModal').on('shown.bs.modal', function () {
+        const $sel = $(this).find('.doc-template-select');
+        if ($sel.length && !$sel.data('loaded')) {
+            $sel.data('loaded', true);
+            loadTemplateSelect($sel);
+        }
+    });
+
     function submitMultipartForm(formSelector, modalId, defaultMsg) {
         $(formSelector).on('submit', function (e) {
             e.preventDefault();

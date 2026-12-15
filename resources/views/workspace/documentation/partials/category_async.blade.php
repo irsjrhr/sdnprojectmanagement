@@ -48,21 +48,26 @@
                     @endphp
                     @php
                         $content = is_array($doc->content_json) ? $doc->content_json : [];
-                        $filename = $content['filename'] ?? ($doc->doc_code . '.pdf');
-                        $sizeLabel = $content['size_label'] ?? '-';
+                        $filename = $doc->filename ?: ($content['filename'] ?? ($doc->doc_code . '.pdf'));
+                        $sizeLabel = $doc->size_label ?: ($content['size_label'] ?? '-');
                         $notes = $content['notes'] ?? '';
                         $revisions = max(1, (int) ($doc->versions_count ?? 1));
+                        $docMode = $doc->resolveContentMode();
+                        $cmsB64 = base64_encode($doc->resolveContentBody());
                     @endphp
                     <tr>
                         <td class="ps-4 py-3">
                             <div class="d-flex align-items-center gap-2.5">
-                                <div class="p-2 {{ $iconClass }} rounded-3">
+                                <div class="d-inline-flex align-items-center justify-content-center flex-shrink-0 {{ $iconClass }} rounded-3" style="width: 36px; height: 36px;">
                                     <i class="fa-solid fa-file-lines"></i>
                                 </div>
                                 <div>
                                     <div class="fw-bold text-dark">
                                         {{ $doc->title }}
                                         <span class="badge bg-light text-muted border font-monospace ms-1 fs-9">{{ $doc->doc_code }}</span>
+                                        @if ($docMode !== 'file')
+                                            <span class="badge bg-info-subtle text-info border border-info-subtle ms-1 fs-9 text-uppercase">{{ $docMode }}</span>
+                                        @endif
                                     </div>
                                     <div class="fs-8 text-muted font-monospace">{{ $filename }}</div>
                                 </div>
@@ -81,16 +86,34 @@
                         <td class="fs-8 font-monospace text-muted">{{ $sizeLabel }}</td>
                         <td class="fs-8 text-muted">{{ $doc->updated_at ? $doc->updated_at->format('d M Y') : '-' }}</td>
                         <td class="pe-4 text-end">
-                            <div class="btn-group btn-group-sm">
-                                <a href="{{ route('workspace.kanban-task.documents.download', $doc->id) }}" class="btn btn-light border text-primary" title="Unduh Berkas">
+                            <div class="d-inline-flex align-items-center justify-content-end gap-1">
+                                <a href="{{ route('workspace.documentation.documents.show', $doc->id) }}" class="btn btn-sm btn-light border text-info d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px; padding: 0;" title="Buka & Kelola Dokumen (CMS / File)">
+                                    <i class="fa-solid fa-book-open"></i>
+                                </a>
+                                <a href="{{ route('workspace.kanban-task.documents.download', $doc->id) }}" class="btn btn-sm btn-light border text-primary d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px; padding: 0;" title="Unduh Berkas">
                                     <i class="fa-solid fa-download"></i>
                                 </a>
-                                <button type="button" class="btn btn-light border text-secondary" title="Lihat Dokumen">
+                                <button type="button"
+                                    class="btn btn-sm btn-light border text-secondary btn-preview-doc d-inline-flex align-items-center justify-content-center"
+                                    style="width: 32px; height: 32px; padding: 0;"
+                                    title="Lihat Dokumen"
+                                    data-code="{{ $doc->doc_code }}"
+                                    data-title="{{ $doc->title }}"
+                                    data-filename="{{ $filename }}"
+                                    data-ext="{{ strtolower((string) pathinfo($filename, PATHINFO_EXTENSION)) ?: 'file' }}"
+                                    data-size="{{ $sizeLabel }}"
+                                    data-category="{{ $upperType }}"
+                                    data-version="{{ $doc->latest_version }}"
+                                    data-uploader="{{ $doc->project->title ?? ($doc->author->name ?? 'Workspace') }}"
+                                    data-notes="{{ $notes }}"
+                                    data-preview-url="{{ route('workspace.kanban-task.documents.preview', $doc->id) }}"
+                                    data-download-url="{{ route('workspace.kanban-task.documents.download', $doc->id) }}">
                                     <i class="fa-regular fa-eye"></i>
                                 </button>
                                 @if ($canEditDoc)
                                     <button type="button"
-                                        class="btn btn-light border btn-edit-doc-item"
+                                        class="btn btn-sm btn-light border btn-edit-doc-item d-inline-flex align-items-center justify-content-center"
+                                        style="width: 32px; height: 32px; padding: 0;"
                                         title="Edit {{ $upperType }}"
                                         data-bs-toggle="modal"
                                         data-bs-target="#editDocModal"
@@ -99,15 +122,17 @@
                                         data-title="{{ $doc->title }}"
                                         data-version="{{ $doc->latest_version }}"
                                         data-status="{{ $doc->status }}"
-                                        data-notes="{{ $notes }}">
+                                        data-notes="{{ $notes }}"
+                                        data-content-mode="{{ $docMode }}"
+                                        data-cms-b64="{{ $cmsB64 }}">
                                         <i class="fa-solid fa-pen"></i>
                                     </button>
                                 @endif
                                 @if ($canDeleteDoc)
-                                    <form action="{{ route($routeName . '.destroy', $doc->id) }}" method="POST" class="d-inline form-delete-async" data-confirm="Hapus dokumen {{ $doc->doc_code }}?">
+                                    <form action="{{ route($routeName . '.destroy', $doc->id) }}" method="POST" class="d-inline-flex m-0 form-delete-async" data-confirm="Hapus dokumen {{ $doc->doc_code }}?">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="btn btn-light text-danger border" title="Hapus">
+                                        <button type="submit" class="btn btn-sm btn-light text-danger border d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px; padding: 0;" title="Hapus">
                                             <i class="fa-solid fa-trash"></i>
                                         </button>
                                     </form>

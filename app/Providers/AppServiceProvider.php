@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Models\WorkspaceBoard;
 use App\Models\WorkspaceBoardLink;
 use App\Models\WorkspaceDocument;
+use App\Models\WorkspaceDocumentTemplate;
 use App\Models\WorkspaceDocumentVersion;
 use App\Models\WorkspaceMessage;
 use App\Models\WorkspaceProject;
@@ -28,6 +29,7 @@ use App\Observers\UserObserver;
 use App\Observers\WorkspaceBoardLinkObserver;
 use App\Observers\WorkspaceBoardObserver;
 use App\Observers\WorkspaceDocumentObserver;
+use App\Observers\WorkspaceDocumentTemplateObserver;
 use App\Observers\WorkspaceDocumentVersionObserver;
 use App\Observers\WorkspaceMessageObserver;
 use App\Observers\WorkspaceProjectMemberObserver;
@@ -77,6 +79,7 @@ class AppServiceProvider extends ServiceProvider
         WorkspaceBoardLink::observe(WorkspaceBoardLinkObserver::class);
         WorkspaceMessage::observe(WorkspaceMessageObserver::class);
         WorkspaceDocument::observe(WorkspaceDocumentObserver::class);
+        WorkspaceDocumentTemplate::observe(WorkspaceDocumentTemplateObserver::class);
         WorkspaceDocumentVersion::observe(WorkspaceDocumentVersionObserver::class);
         WorkspaceSetting::observe(WorkspaceSettingObserver::class);
 

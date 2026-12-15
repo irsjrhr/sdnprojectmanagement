@@ -47,6 +47,18 @@ class ProjectAuthorizationService
     /** @var array<string, array<int, string>> */
     protected static array $permissionCache = [];
 
+    /** @var array<int, array<int, int>> */
+    protected static array $userLeadProjectsCache = [];
+
+    /** @var array<int, array<int, WorkspaceProjectMember>> */
+    protected static array $userMembersCache = [];
+
+    /** @var array<int, array<int, int>> */
+    protected static array $userModelRolesCache = [];
+
+    /** @var array<int, array<int, string>> */
+    protected static array $rolePermissionsCache = [];
+
     /**
      * Memeriksa apakah tabel autorisasi per-project sudah tersedia di db_sdnprojectmanagement.
      */
@@ -83,6 +95,40 @@ class ProjectAuthorizationService
     }
 
     /**
+     * Memuat konteks keanggotaan, lead, dan role proyek milik user dalam 1 batch query per request.
+     */
+    protected function ensureUserContextLoaded(User $user): void
+    {
+        $uid = (int) $user->id;
+        if (isset(self::$userLeadProjectsCache[$uid])) {
+            return;
+        }
+
+        self::$userLeadProjectsCache[$uid] = array_map('intval', WorkspaceProject::where('lead_user_id', $uid)
+            ->pluck('id')
+            ->all());
+
+        $members = [];
+        foreach (WorkspaceProjectMember::where('user_id', $uid)->get() as $member) {
+            $members[(int) $member->project_id] = $member;
+        }
+        self::$userMembersCache[$uid] = $members;
+
+        $modelRoles = [];
+        if (self::hasModelHasRoleTable()) {
+            $rows = DB::connection('db_sdnprojectmanagement')
+                ->table('workspace_model_has_role')
+                ->where('model_id', $uid)
+                ->where('model_type', User::class)
+                ->pluck('project_role_id', 'project_id');
+            foreach ($rows as $pid => $rid) {
+                $modelRoles[(int) $pid] = (int) $rid;
+            }
+        }
+        self::$userModelRolesCache[$uid] = $modelRoles;
+    }
+
+    /**
      * Mengembalikan daftar ID proyek yang dapat diakses oleh user, atau null jika akses penuh (super admin).
      *
      * @return array<int, int>|null
@@ -97,24 +143,14 @@ class ProjectAuthorizationService
             return null;
         }
 
-        $leadIds = WorkspaceProject::where('lead_user_id', $user->id)
-            ->pluck('id')
-            ->all();
+        $this->ensureUserContextLoaded($user);
+        $uid = (int) $user->id;
 
-        $memberIds = WorkspaceProjectMember::where('user_id', $user->id)
-            ->pluck('project_id')
-            ->all();
-
-        $modelRoleIds = self::hasModelHasRoleTable()
-            ? DB::connection('db_sdnprojectmanagement')
-                ->table('workspace_model_has_role')
-                ->where('model_id', $user->id)
-                ->where('model_type', User::class)
-                ->pluck('project_id')
-                ->all()
-            : [];
-
-        return array_values(array_unique(array_map('intval', array_merge($leadIds, $memberIds, $modelRoleIds))));
+        return array_values(array_unique(array_merge(
+            self::$userLeadProjectsCache[$uid],
+            array_keys(self::$userMembersCache[$uid]),
+            array_keys(self::$userModelRolesCache[$uid])
+        )));
     }
 
     /**
@@ -159,19 +195,16 @@ class ProjectAuthorizationService
             return self::$permissionCache[$cacheKey] = self::ALL_PERMISSIONS;
         }
 
-        $isLead = WorkspaceProject::where('id', $projectId)
-            ->where('lead_user_id', $user->id)
-            ->exists();
+        $this->ensureUserContextLoaded($user);
+        $uid = (int) $user->id;
 
-        if ($isLead) {
+        if (in_array($projectId, self::$userLeadProjectsCache[$uid], true)) {
             return self::$permissionCache[$cacheKey] = self::ALL_PERMISSIONS;
         }
 
-        $member = WorkspaceProjectMember::where('project_id', $projectId)
-            ->where('user_id', $user->id)
-            ->first();
-
-        $roleId = $this->resolveUserProjectRoleId($user, $projectId, $member);
+        $member = self::$userMembersCache[$uid][$projectId] ?? null;
+        $roleId = self::$userModelRolesCache[$uid][$projectId]
+            ?? ($member ? $this->resolveMemberRoleId($member) : null);
 
         if (! $roleId && ! $member) {
             return self::$permissionCache[$cacheKey] = [];
@@ -185,10 +218,14 @@ class ProjectAuthorizationService
             return self::$permissionCache[$cacheKey] = [];
         }
 
-        return self::$permissionCache[$cacheKey] = WorkspaceProjectPermission::whereHas(
-            'roles',
-            fn ($q) => $q->where('workspace_project_roles.id', $roleId)
-        )->pluck('slug')->all();
+        if (! isset(self::$rolePermissionsCache[$roleId])) {
+            self::$rolePermissionsCache[$roleId] = WorkspaceProjectPermission::whereHas(
+                'roles',
+                fn ($q) => $q->where('workspace_project_roles.id', $roleId)
+            )->pluck('slug')->all();
+        }
+
+        return self::$permissionCache[$cacheKey] = self::$rolePermissionsCache[$roleId];
     }
 
     /**

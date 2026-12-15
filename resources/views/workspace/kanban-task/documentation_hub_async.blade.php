@@ -17,6 +17,9 @@
                 </div>
             </div>
             <div class="d-flex flex-wrap align-items-center gap-2">
+                <button type="button" class="btn btn-sm btn-outline-secondary rounded-3 d-flex align-items-center gap-1.5 px-3 py-2 fw-semibold" data-bs-toggle="modal" data-bs-target="#modal_select_file">
+                    <i class="fa-solid fa-folder-tree text-primary"></i> Asset Modal File
+                </button>
                 @canPermissionInProject('documentation.upload', $selectedProject->id)
                 <button type="button" class="btn btn-sm btn-primary rounded-3 d-flex align-items-center gap-2 px-3 py-2 fw-semibold shadow-sm" data-bs-toggle="modal" data-bs-target="#uploadTaskDocModal">
                     <i class="fa-solid fa-cloud-arrow-up fs-6"></i>

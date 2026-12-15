@@ -5,15 +5,103 @@ declare(strict_types=1);
 namespace App\Services\WorkspaceServices\BusinessClass;
 
 use App\Models\WorkspaceDocument;
+use App\Models\WorkspaceDocumentTemplate;
 use App\Models\WorkspaceDocumentVersion;
 use App\Models\WorkspaceProject;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
 class DocumentService extends BaseBusinessService
 {
+    protected static ?bool $hasFileColumns = null;
+
+    protected static ?bool $hasCmsColumns = null;
+
+    protected static ?bool $hasTemplateTable = null;
+
+    /**
+     * Memeriksa apakah kolom file langsung (filename, file_path, size_bytes, size_label) tersedia pada workspace_documents.
+     */
+    public static function hasDocumentFileColumns(): bool
+    {
+        if (self::$hasFileColumns === null) {
+            self::$hasFileColumns = Schema::connection('db_sdnprojectmanagement')
+                ->hasColumns('workspace_documents', ['filename', 'file_path', 'size_bytes', 'size_label']);
+        }
+
+        return self::$hasFileColumns;
+    }
+
+    /**
+     * Memeriksa apakah kolom CMS (content_mode, content_body) tersedia pada workspace_documents.
+     */
+    public static function hasDocumentCmsColumns(): bool
+    {
+        if (self::$hasCmsColumns === null) {
+            self::$hasCmsColumns = Schema::connection('db_sdnprojectmanagement')
+                ->hasColumns('workspace_documents', ['content_mode', 'content_body']);
+        }
+
+        return self::$hasCmsColumns;
+    }
+
+    /**
+     * Memeriksa apakah tabel workspace_documents_template sudah tersedia di database.
+     */
+    public static function hasDocumentTemplateTable(): bool
+    {
+        if (self::$hasTemplateTable === null) {
+            self::$hasTemplateTable = Schema::connection('db_sdnprojectmanagement')
+                ->hasTable('workspace_documents_template');
+        }
+
+        return self::$hasTemplateTable;
+    }
+
+    /**
+     * Mengambil daftar template dokumen CMS aktif dari workspace_documents_template (dengan filter opsional doc_type).
+     */
+    public function get_templates(): array
+    {
+        if (! self::hasDocumentTemplateTable()) {
+            return ResponseContract::success_ok('Tabel template belum tersedia; menggunakan fallback bawaan.', [
+                'templates' => collect(),
+            ]);
+        }
+
+        $docType = strtolower(trim((string) $this->getPayloadValue('doc_type', '')));
+
+        $templates = WorkspaceDocumentTemplate::where('is_active', true)
+            ->when($docType !== '', fn ($q) => $q->where('doc_type', $docType))
+            ->orderBy('sort_order')
+            ->orderByDesc('is_default')
+            ->orderBy('id')
+            ->get(['id', 'doc_type', 'template_code', 'title', 'description', 'content_body', 'is_default', 'sort_order']);
+
+        return ResponseContract::success_ok('Template dokumen dimuat.', [
+            'templates' => $templates,
+        ]);
+    }
+
+    /**
+     * Membersihkan tag script dan atribut event berbahaya pada konten HTML CMS.
+     */
+    public static function sanitizeCmsHtml(?string $html): string
+    {
+        $raw = trim((string) $html);
+        if ($raw === '') {
+            return '';
+        }
+
+        $clean = preg_replace('/<script\b[^>]*>(.*?)<\/script>/is', '', $raw) ?? $raw;
+        $clean = preg_replace('/\son\w+\s*=\s*("[^"]*"|\'[^\']*\'|[^\s>]+)/i', '', $clean) ?? $clean;
+        $clean = preg_replace('/javascript\s*:/i', '', $clean) ?? $clean;
+
+        return trim($clean);
+    }
     /**
      * Mengambil daftar proyek untuk dropdown filter & form unggah dokumen.
      */
@@ -66,7 +154,7 @@ class DocumentService extends BaseBusinessService
                 $haystack = mb_strtolower(implode(' ', [
                     $doc->doc_code ?? '',
                     $doc->title ?? '',
-                    $content['filename'] ?? '',
+                    $doc->filename ?? ($content['filename'] ?? ''),
                     $doc->author->name ?? '',
                     $doc->project->title ?? '',
                 ]));
@@ -112,16 +200,25 @@ class DocumentService extends BaseBusinessService
         $accessibleIds = app(ProjectAuthorizationService::class)->getAccessibleProjectIds(auth()->user());
 
         $query = WorkspaceDocument::with(['project:id,code,title', 'author:id,name,email'])
-            ->whereRaw('LOWER(doc_type) = ?', [$docType])
+            ->withCount('versions')
+            ->where('doc_type', $docType)
             ->when($accessibleIds !== null, fn ($q) => $q->where(function ($sub) use ($accessibleIds) {
                 $sub->whereIn('project_id', $accessibleIds ?: [0])->orWhereNull('project_id');
             }))
             ->when($projectId !== '' && $projectId !== 'all', fn ($q) => $q->where('project_id', (int) $projectId))
             ->when($search !== '', function ($q) use ($search) {
-                $q->where(function ($sub) use ($search) {
+                $hasCols = self::hasDocumentFileColumns();
+                $hasCms = self::hasDocumentCmsColumns();
+                $q->where(function ($sub) use ($search, $hasCols, $hasCms) {
                     $sub->where('doc_code', 'like', "%{$search}%")
                         ->orWhere('title', 'like', "%{$search}%")
                         ->orWhere('content_json', 'like', "%{$search}%");
+                    if ($hasCols) {
+                        $sub->orWhere('filename', 'like', "%{$search}%");
+                    }
+                    if ($hasCms) {
+                        $sub->orWhere('content_body', 'like', "%{$search}%");
+                    }
                 });
             });
 
@@ -132,20 +229,6 @@ class DocumentService extends BaseBusinessService
         };
 
         $documents = $query->paginate($perPage);
-
-        $docIds = $documents->getCollection()->pluck('id')->filter()->values();
-        $versionCounts = $docIds->isNotEmpty()
-            ? WorkspaceDocumentVersion::whereIn('document_id', $docIds)
-                ->selectRaw('document_id, COUNT(*) as total')
-                ->groupBy('document_id')
-                ->pluck('total', 'document_id')
-            : collect();
-
-        $documents->getCollection()->transform(function (WorkspaceDocument $doc) use ($versionCounts) {
-            $doc->setAttribute('versions_count', (int) ($versionCounts->get($doc->id) ?? 1));
-
-            return $doc;
-        });
 
         return ResponseContract::success_ok('Data kategori dokumen dimuat.', [
             'docType' => $docType,
@@ -161,10 +244,10 @@ class DocumentService extends BaseBusinessService
         $docType = strtolower(trim((string) $this->getPayloadValue('doc_type', 'other')));
         $prefix = strtoupper(substr(preg_replace('/[^a-zA-Z]/', '', $docType) ?: 'DOC', 0, 3));
 
-        $nextNumber = WorkspaceDocument::withTrashed()->count() + 1;
+        $nextNumber = WorkspaceDocument::count() + 1;
         do {
             $docCode = 'DOC-' . $prefix . '-' . str_pad((string) $nextNumber, 3, '0', STR_PAD_LEFT);
-            $exists = WorkspaceDocument::withTrashed()->where('doc_code', $docCode)->exists();
+            $exists = WorkspaceDocument::where('doc_code', $docCode)->exists();
             $nextNumber++;
         } while ($exists);
 
@@ -176,18 +259,52 @@ class DocumentService extends BaseBusinessService
             $version = 'v' . $version;
         }
 
+        $templateId = (int) $this->getPayloadValue('template_id', 0);
+        $rawCmsBody = (string) $this->getPayloadValue('content_body', '');
+        if (trim($rawCmsBody) === '' && $templateId > 0 && self::hasDocumentTemplateTable()) {
+            $tpl = WorkspaceDocumentTemplate::find($templateId);
+            if ($tpl) {
+                $rawCmsBody = (string) $tpl->content_body;
+            }
+        }
+
+        $cmsBody = self::sanitizeCmsHtml($rawCmsBody);
+        $hasFileUpload = (bool) $this->getPayloadValue('file_path');
+
+        $contentMode = strtolower(trim((string) $this->getPayloadValue('content_mode', '')));
+        if (! in_array($contentMode, ['file', 'cms', 'hybrid'], true)) {
+            if ($hasFileUpload && $cmsBody !== '') {
+                $contentMode = 'hybrid';
+            } elseif ($hasFileUpload) {
+                $contentMode = 'file';
+            } else {
+                $contentMode = 'cms';
+            }
+        }
+
+        $defaultFilename = $hasFileUpload
+            ? $this->getPayloadValue('filename', 'document.pdf')
+            : ($contentMode === 'cms' ? strtolower($docCode) . '.html' : $this->getPayloadValue('filename', 'document.pdf'));
+
+        $cmsBytes = strlen($cmsBody);
+        $defaultSizeLabel = $hasFileUpload
+            ? $this->getPayloadValue('size_label', '0 KB')
+            : ($cmsBytes > 0 ? max(1, (int) round($cmsBytes / 1024)) . ' KB' : '-');
+
         $contentJson = [
-            'filename' => $this->getPayloadValue('filename', 'document.pdf'),
+            'content_mode' => $contentMode,
+            'cms_body' => $cmsBody,
+            'filename' => $defaultFilename,
             'file_path' => $this->getPayloadValue('file_path'),
-            'size_bytes' => (int) $this->getPayloadValue('size_bytes', 0),
-            'size_label' => $this->getPayloadValue('size_label', '0 KB'),
-            'mime_type' => $this->getPayloadValue('mime_type', 'application/octet-stream'),
+            'size_bytes' => $hasFileUpload ? (int) $this->getPayloadValue('size_bytes', 0) : $cmsBytes,
+            'size_label' => $defaultSizeLabel,
+            'mime_type' => $hasFileUpload ? $this->getPayloadValue('mime_type', 'application/octet-stream') : 'text/html',
             'notes' => $this->getPayloadValue('notes', ''),
         ];
 
         $authorId = $this->getPayloadValue('author_id') ?: auth()->id();
 
-        $document = WorkspaceDocument::create([
+        $attributes = [
             'project_id' => $this->getPayloadValue('project_id') ? (int) $this->getPayloadValue('project_id') : null,
             'doc_type' => $docType,
             'doc_code' => $docCode,
@@ -196,7 +313,21 @@ class DocumentService extends BaseBusinessService
             'status' => 'Published',
             'content_json' => $contentJson,
             'author_id' => $authorId,
-        ]);
+        ];
+
+        if (self::hasDocumentFileColumns()) {
+            $attributes['filename'] = $contentJson['filename'];
+            $attributes['file_path'] = $contentJson['file_path'];
+            $attributes['size_bytes'] = $contentJson['size_bytes'];
+            $attributes['size_label'] = $contentJson['size_label'];
+        }
+
+        if (self::hasDocumentCmsColumns()) {
+            $attributes['content_mode'] = $contentMode;
+            $attributes['content_body'] = $cmsBody;
+        }
+
+        $document = WorkspaceDocument::create($attributes);
 
         WorkspaceDocumentVersion::create([
             'document_id' => $document->id,
@@ -228,6 +359,15 @@ class DocumentService extends BaseBusinessService
         }
 
         $contentJson = is_array($document->content_json) ? $document->content_json : [];
+
+        $cmsBodyInput = $this->getPayloadValue('content_body');
+        if ($cmsBodyInput !== null) {
+            $cmsBody = self::sanitizeCmsHtml((string) $cmsBodyInput);
+            $contentJson['cms_body'] = $cmsBody;
+        } else {
+            $cmsBody = $document->resolveContentBody();
+        }
+
         if ($this->getPayloadValue('filename')) {
             $contentJson['filename'] = $this->getPayloadValue('filename');
             $contentJson['file_path'] = $this->getPayloadValue('file_path');
@@ -235,17 +375,47 @@ class DocumentService extends BaseBusinessService
             $contentJson['size_label'] = $this->getPayloadValue('size_label', '0 KB');
             $contentJson['mime_type'] = $this->getPayloadValue('mime_type', 'application/octet-stream');
         }
+
+        $hasFile = ! empty($contentJson['file_path']);
+        $hasCms = trim($cmsBody) !== '';
+        $explicitMode = strtolower(trim((string) $this->getPayloadValue('content_mode', '')));
+        if (in_array($explicitMode, ['file', 'cms', 'hybrid'], true)) {
+            $contentMode = $explicitMode;
+        } elseif ($hasFile && $hasCms) {
+            $contentMode = 'hybrid';
+        } elseif ($hasCms) {
+            $contentMode = 'cms';
+        } elseif ($hasFile) {
+            $contentMode = 'file';
+        } else {
+            $contentMode = $document->resolveContentMode();
+        }
+        $contentJson['content_mode'] = $contentMode;
         if ($this->getPayloadValue('notes') !== null) {
             $contentJson['notes'] = (string) $this->getPayloadValue('notes');
         }
 
-        $document->update([
+        $updateData = [
             'project_id' => $this->getPayloadValue('project_id') ? (int) $this->getPayloadValue('project_id') : $document->project_id,
             'title' => trim((string) $this->getPayloadValue('title', $document->title)),
             'latest_version' => $newVersion ?: $oldVersion,
             'status' => (string) $this->getPayloadValue('status', $document->status),
             'content_json' => $contentJson,
-        ]);
+        ];
+
+        if (self::hasDocumentFileColumns() && $this->getPayloadValue('filename')) {
+            $updateData['filename'] = $contentJson['filename'];
+            $updateData['file_path'] = $contentJson['file_path'];
+            $updateData['size_bytes'] = $contentJson['size_bytes'];
+            $updateData['size_label'] = $contentJson['size_label'];
+        }
+
+        if (self::hasDocumentCmsColumns()) {
+            $updateData['content_mode'] = $contentMode;
+            $updateData['content_body'] = $cmsBody;
+        }
+
+        $document->update($updateData);
 
         if ($newVersion !== '' && $newVersion !== $oldVersion) {
             WorkspaceDocumentVersion::updateOrCreate(
@@ -263,6 +433,27 @@ class DocumentService extends BaseBusinessService
         }
 
         return ResponseContract::success_ok("Dokumen '{$document->doc_code}' berhasil diperbarui.", $document);
+    }
+
+    /**
+     * Mengambil detail lengkap satu dokumen beserta proyek, pembuat, dan riwayat versi untuk halaman CMS View.
+     */
+    public function get_detail(): array
+    {
+        $documentId = (int) $this->getPayloadValue('document_id', 0);
+        $document = WorkspaceDocument::with([
+            'project:id,code,title',
+            'author:id,name,email',
+            'versions.releaser:id,name',
+        ])->find($documentId);
+
+        if (! $document) {
+            return ResponseContract::not_found('Dokumen tidak ditemukan.');
+        }
+
+        return ResponseContract::success_ok('Detail dokumen dimuat.', [
+            'document' => $document,
+        ]);
     }
 
     /**

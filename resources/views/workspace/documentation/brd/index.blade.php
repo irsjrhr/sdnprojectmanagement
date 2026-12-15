@@ -19,6 +19,9 @@
     </div>
 
     <div class="project-actions-area d-flex align-items-center gap-2">
+        <button type="button" class="btn btn-outline-secondary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-1.5 fs-7" data-bs-toggle="modal" data-bs-target="#modal_select_file">
+            <i class="fa-solid fa-folder-tree text-primary"></i> Asset Modal File
+        </button>
         <a href="{{ route('workspace.documentation.tracking-version') }}" class="btn btn-outline-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-1.5 fs-7">
             <i class="fa-solid fa-timeline"></i> Track Versioning
         </a>
@@ -30,7 +33,7 @@
         @endphp
         @if ($canUploadAny)
             <button type="button" class="btn btn-primary px-3 py-2 fw-semibold rounded-3 d-flex align-items-center gap-2 shadow-sm fs-7" data-bs-toggle="modal" data-bs-target="#uploadDocModal">
-                <i class="fa-solid fa-cloud-arrow-up"></i> Upload New BRD
+                <i class="fa-solid fa-plus"></i> Buat BRD
             </button>
         @endif
     </div>
@@ -81,17 +84,17 @@
     <div id="asyncBrdContainer"></div>
 </div>
 
-<!-- Upload BRD Modal -->
+<!-- Create BRD Modal (Metadata Only) -->
 <div class="modal fade" id="uploadDocModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 border-0 shadow-lg p-2">
-            <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-bold">Upload BRD Document</h5>
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-bottom px-4 py-3">
+                <h5 class="modal-title fw-bold mb-0">Buat Dokumen BRD</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form id="uploadBrdForm" action="{{ route('workspace.documentation.brd.store') }}" method="POST" enctype="multipart/form-data">
+            <form id="uploadBrdForm" action="{{ route('workspace.documentation.brd.store') }}" method="POST">
                 @csrf
-                <div class="modal-body d-flex flex-column gap-3">
+                <div class="modal-body p-4 d-flex flex-column gap-3">
                     <div>
                         <label class="form-label fs-7 fw-semibold">Project</label>
                         <select name="project_id" class="form-select fs-7">
@@ -106,11 +109,13 @@
                         <input type="text" name="title" class="form-control fs-7" placeholder="e.g. BRD - Core Syncboard Platform" required>
                     </div>
                     <div class="row g-2">
-                        <div class="col-md-8">
-                            <label class="form-label fs-7 fw-semibold">Upload File <span class="text-danger">*</span></label>
-                            <input type="file" name="document_file" class="form-control fs-7" required>
+                        <div class="col-md-7">
+                            <label class="form-label fs-7 fw-semibold">Template Awal <span class="text-muted fw-normal fs-8">(Opsional)</span></label>
+                            <select name="template_id" id="addBrdTemplateId" class="form-select fs-7 doc-template-select" data-doc-type="brd">
+                                <option value="">-- Kosong / Tanpa Template --</option>
+                            </select>
                         </div>
-                        <div class="col-md-4">
+                        <div class="col-md-5">
                             <label class="form-label fs-7 fw-semibold">Version</label>
                             <input type="text" name="latest_version" class="form-control fs-7 font-monospace" value="v1.0.0">
                         </div>
@@ -119,28 +124,31 @@
                         <label class="form-label fs-7 fw-semibold">Description / Scope Summary</label>
                         <textarea name="notes" class="form-control fs-7" rows="2" placeholder="Ringkasan ruang lingkup kebutuhan bisnis..."></textarea>
                     </div>
+                    <div class="alert alert-light border fs-8 text-muted mb-0 py-2 px-3">
+                        <i class="fa-solid fa-circle-info text-primary me-1"></i> Konten CMS dan unggah berkas dikelola terpisah setelah dokumen dibuat melalui tombol <strong>Buka Dokumen</strong>.
+                    </div>
                 </div>
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-light rounded-3 fs-7" data-bs-dismiss="modal">Batal</button>
-                    <button type="submit" class="btn btn-primary px-4 fs-7 fw-semibold rounded-3">Upload BRD</button>
+                <div class="modal-footer border-top px-4 py-3">
+                    <button type="button" class="btn btn-light border rounded-3 fs-7" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary px-4 fs-7 fw-semibold rounded-3">Simpan BRD</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-<!-- Edit BRD Modal -->
+<!-- Edit BRD Modal (Metadata Only) -->
 <div class="modal fade" id="editBrdModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4 border-0 shadow-lg p-2">
-            <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-bold">Edit BRD Document</h5>
+        <div class="modal-content rounded-4 border-0 shadow-lg">
+            <div class="modal-header border-bottom px-4 py-3">
+                <h5 class="modal-title fw-bold mb-0">Edit Metadata BRD</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
-            <form id="editBrdForm" method="POST" enctype="multipart/form-data">
+            <form id="editBrdForm" method="POST">
                 @csrf
                 @method('PUT')
-                <div class="modal-body d-flex flex-column gap-3">
+                <div class="modal-body p-4 d-flex flex-column gap-3">
                     <div>
                         <label class="form-label fs-7 fw-semibold">Project</label>
                         <select name="project_id" id="editBrdProjectId" class="form-select fs-7">
@@ -169,22 +177,23 @@
                         </div>
                     </div>
                     <div>
-                        <label class="form-label fs-7 fw-semibold">Ganti Berkas (Opsional)</label>
-                        <input type="file" name="document_file" class="form-control fs-7">
-                    </div>
-                    <div>
                         <label class="form-label fs-7 fw-semibold">Notes / Changelog</label>
                         <textarea name="notes" id="editBrdNotes" class="form-control fs-7" rows="2"></textarea>
                     </div>
                 </div>
-                <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-light rounded-3 fs-7" data-bs-dismiss="modal">Batal</button>
+                <div class="modal-footer border-top px-4 py-3">
+                    <button type="button" class="btn btn-light border rounded-3 fs-7" data-bs-dismiss="modal">Batal</button>
                     <button type="submit" class="btn btn-primary px-4 fs-7 fw-semibold rounded-3">Update BRD</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
+
+@include('workspace.documentation.partials.asset_modal_file', [
+    'projects' => $projects,
+    'defaultCategory' => 'brd',
+])
 @endsection
 
 @push('scripts')
@@ -231,6 +240,27 @@ $(function () {
         $('#editBrdNotes').val(btn.data('notes') || '');
     });
 
+    function loadTemplateSelect($select) {
+        const docType = $select.data('doc-type') || 'brd';
+        $.get("{{ route('workspace.documentation.templates') }}", { doc_type: docType }, function (res) {
+            const list = Array.isArray(res?.data) ? res.data : [];
+            let html = '<option value="">-- Kosong / Tanpa Template --</option>';
+            list.forEach(function (tpl) {
+                const defTag = tpl.is_default ? ' (Default)' : '';
+                html += `<option value="${tpl.id}">${tpl.template_code ? tpl.template_code + ' — ' : ''}${tpl.title}${defTag}</option>`;
+            });
+            $select.html(html);
+        });
+    }
+
+    $('#uploadDocModal').on('shown.bs.modal', function () {
+        const $sel = $(this).find('.doc-template-select');
+        if ($sel.length && !$sel.data('loaded')) {
+            $sel.data('loaded', true);
+            loadTemplateSelect($sel);
+        }
+    });
+
     function submitMultipartForm(formSelector, modalId, defaultMsg) {
         $(formSelector).on('submit', function (e) {
             e.preventDefault();
@@ -253,6 +283,9 @@ $(function () {
                 success: function (res) {
                     bootstrap.Modal.getOrCreateInstance(document.getElementById(modalId)).hide();
                     formEl.reset();
+                    if (modalId === 'uploadDocModal' && window.DocCmsEditor) {
+                        window.DocCmsEditor.resetAdd();
+                    }
                     loadBrdAsync();
                     if (window.showAppToast) window.showAppToast('success', res.message || defaultMsg);
                 },

@@ -59,10 +59,10 @@ class BoardService extends BaseBusinessService
      */
     public function store(): array
     {
-        $nextNum = WorkspaceBoard::withTrashed()->count() + 1;
+        $nextNum = WorkspaceBoard::count() + 1;
         do {
             $code = 'BRD-' . str_pad((string) $nextNum, 3, '0', STR_PAD_LEFT);
-            $exists = WorkspaceBoard::withTrashed()->where('code', $code)->exists();
+            $exists = WorkspaceBoard::where('code', $code)->exists();
             $nextNum++;
         } while ($exists);
 

@@ -249,8 +249,8 @@ class KanbanTaskController extends Controller
     public function downloadDocument(WorkspaceDocument $document): BinaryFileResponse|\Symfony\Component\HttpFoundation\StreamedResponse
     {
         $content = is_array($document->content_json) ? $document->content_json : [];
-        $filePath = $content['file_path'] ?? null;
-        $filename = $content['filename'] ?? ($document->doc_code . '.txt');
+        $filePath = $document->file_path ?: ($content['file_path'] ?? null);
+        $filename = $document->filename ?: ($content['filename'] ?? ($document->doc_code . '.txt'));
 
         if ($filePath && Storage::disk('public')->exists($filePath)) {
             return Storage::disk('public')->download($filePath, $filename);
@@ -271,6 +271,104 @@ class KanbanTaskController extends Controller
         return response()->streamDownload(function () use ($summary) {
             echo $summary;
         }, $fallbackName, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    /**
+     * Menampilkan berkas dokumen secara inline (PDF, gambar, video, teks/kode) atau ringkasan metadata untuk modal preview.
+     * @route GET /workspace/kanban-task/documents/{document}/preview (workspace.kanban-task.documents.preview)
+     */
+    public function previewDocument(WorkspaceDocument $document): BinaryFileResponse|\Symfony\Component\HttpFoundation\Response
+    {
+        $content = is_array($document->content_json) ? $document->content_json : [];
+        $filePath = $document->file_path ?: ($content['file_path'] ?? null);
+        $filename = $document->filename ?: ($content['filename'] ?? ($document->doc_code . '.txt'));
+
+        if ($filePath && Storage::disk('public')->exists($filePath)) {
+            return Storage::disk('public')->response($filePath, $filename);
+        }
+
+        $summary = implode("\n", [
+            'Document Code : ' . $document->doc_code,
+            'Title         : ' . $document->title,
+            'Category      : ' . strtoupper((string) $document->doc_type),
+            'Version       : ' . $document->latest_version,
+            'Status        : ' . $document->status,
+            'Filename      : ' . $filename,
+            'Notes         : ' . ($content['notes'] ?? '-'),
+        ]) . "\n";
+
+        return response($summary, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
+    /**
+     * Mengambil daftar seluruh dokumen (BRD, FSD, PRD, ERD, Blueprints, Assets, Other) dalam format JSON untuk Asset File Explorer Modal.
+     * @route GET /workspace/documentation/asset-modal-files (workspace.documentation.asset-modal-files)
+     */
+    public function assetModalFiles(Request $request): JsonResponse
+    {
+        $res = DocumentFacade::execute('get_data', $request->only(['project_id', 'doc_type', 'search']), recordLog: false);
+        $documents = $res['data']['documents'] ?? collect();
+
+        $items = $documents->map(function (WorkspaceDocument $doc) {
+            $content = is_array($doc->content_json) ? $doc->content_json : [];
+            $filename = $doc->filename ?: ($content['filename'] ?? ($doc->doc_code . '.pdf'));
+            $ext = strtolower((string) pathinfo($filename, PATHINFO_EXTENSION)) ?: 'file';
+
+            return [
+                'id' => $doc->id,
+                'doc_code' => $doc->doc_code,
+                'title' => $doc->title,
+                'doc_type' => strtolower((string) $doc->doc_type),
+                'project_title' => $doc->project->title ?? ($doc->author->name ?? 'Workspace'),
+                'latest_version' => $doc->latest_version ?? 'v1.0.0',
+                'filename' => $filename,
+                'ext' => $ext,
+                'size_label' => $doc->size_label ?: ($content['size_label'] ?? '-'),
+                'mime_type' => $content['mime_type'] ?? 'application/octet-stream',
+                'notes' => $content['notes'] ?? '',
+                'content_mode' => $doc->resolveContentMode(),
+                'has_cms' => $doc->resolveContentBody() !== '',
+                'cms_url' => route('workspace.documentation.documents.show', $doc->id),
+                'preview_url' => route('workspace.kanban-task.documents.preview', $doc->id),
+                'download_url' => route('workspace.kanban-task.documents.download', $doc->id),
+                'updated_at' => $doc->updated_at ? $doc->updated_at->format('d M Y') : '-',
+            ];
+        })->values();
+
+        return response()->json([
+            'success' => (bool) ($res['success'] ?? true),
+            'data' => $items,
+        ]);
+    }
+
+    /**
+     * Mengambil daftar template CMS aktif dari workspace_documents_template berdasarkan doc_type.
+     * @route GET /workspace/documentation/templates (workspace.documentation.templates)
+     */
+    public function documentTemplates(Request $request): JsonResponse
+    {
+        $res = DocumentFacade::execute('get_templates', $request->only(['doc_type']), recordLog: false);
+
+        return response()->json([
+            'success' => (bool) ($res['success'] ?? true),
+            'data' => $res['data']['templates'] ?? [],
+        ]);
+    }
+
+    /**
+     * Menampilkan halaman view CMS lengkap untuk dokumen BRD, FSD, PRD, ERD, Blueprints beserta lampiran file & riwayat versi.
+     * @route GET /workspace/documentation/documents/{document}/view (workspace.documentation.documents.show)
+     */
+    public function showDocument(WorkspaceDocument $document): View
+    {
+        $res = DocumentFacade::execute('get_detail', ['document_id' => $document->id], recordLog: false);
+        $doc = $res['data']['document'] ?? $document->load(['project:id,code,title', 'author:id,name,email', 'versions.releaser:id,name']);
+
+        return view('workspace.documentation.show_cms', [
+            'document' => $doc,
+            'contentMode' => $doc->resolveContentMode(),
+            'cmsBody' => $doc->resolveContentBody(),
+        ]);
     }
 
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -377,6 +475,50 @@ class KanbanTaskController extends Controller
         $res = TaskFacade::execute('destroy', ['task_id' => $task->id]);
 
         return $this->crudResponse($request, $res, 'workspace.kanban-task', 'Gagal menghapus task.');
+    }
+
+    /**
+     * Memperbarui konten CMS dan/atau berkas lampiran dokumen secara terpisah dari halaman Document Studio.
+     * @route PUT /workspace/documentation/api-data/documents/{document}/content (workspace.documentation.documents.update-content)
+     */
+    public function updateDocumentContent(Request $request, WorkspaceDocument $document): RedirectResponse|JsonResponse
+    {
+        $validated = $request->validate([
+            'content_body' => 'nullable|string',
+            'latest_version' => 'nullable|string|max:30',
+            'notes' => 'nullable|string|max:1000',
+            'document_file' => 'nullable|file|max:102400',
+        ]);
+
+        $payload = [
+            'document_id' => $document->id,
+            'project_id' => $document->project_id,
+            'title' => $document->title,
+            'latest_version' => $validated['latest_version'] ?? $document->latest_version,
+            'status' => $document->status,
+            'notes' => $validated['notes'] ?? null,
+            'author_id' => $request->user()?->id,
+        ];
+
+        if (array_key_exists('content_body', $validated) && $validated['content_body'] !== null) {
+            $payload['content_body'] = $validated['content_body'];
+        }
+
+        if ($request->hasFile('document_file')) {
+            $file = $request->file('document_file');
+            $bytes = (int) $file->getSize();
+            $payload['filename'] = $file->getClientOriginalName();
+            $payload['file_path'] = $file->store('workspace/documents', 'public');
+            $payload['size_bytes'] = $bytes;
+            $payload['size_label'] = $bytes >= 1048576
+                ? number_format($bytes / 1048576, 1) . ' MB'
+                : max(1, (int) round($bytes / 1024)) . ' KB';
+            $payload['mime_type'] = $file->getClientMimeType();
+        }
+
+        $res = DocumentFacade::execute('update', $payload);
+
+        return $this->crudResponse($request, $res, 'workspace.documentation.documents.show', 'Gagal memperbarui konten/berkas dokumen.', ['document' => $document->id]);
     }
 
     /**

@@ -5,12 +5,9 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\SoftDeletes;
 
 class WorkspaceDocument extends Model
 {
-    use SoftDeletes;
-
     protected $connection = 'db_sdnprojectmanagement';
 
     protected $table = 'workspace_documents';
@@ -22,13 +19,35 @@ class WorkspaceDocument extends Model
         'title',
         'latest_version',
         'status',
+        'content_mode',
+        'content_body',
+        'filename',
+        'file_path',
+        'size_bytes',
+        'size_label',
         'content_json',
         'author_id',
     ];
 
     protected $casts = [
+        'size_bytes' => 'integer',
         'content_json' => 'array',
     ];
+
+    public function resolveContentMode(): string
+    {
+        $content = is_array($this->content_json) ? $this->content_json : [];
+        $mode = strtolower(trim((string) ($this->content_mode ?: ($content['content_mode'] ?? 'file'))));
+
+        return in_array($mode, ['file', 'cms', 'hybrid'], true) ? $mode : 'file';
+    }
+
+    public function resolveContentBody(): string
+    {
+        $content = is_array($this->content_json) ? $this->content_json : [];
+
+        return (string) ($this->content_body ?? ($content['cms_body'] ?? ''));
+    }
 
     public function project(): BelongsTo
     {

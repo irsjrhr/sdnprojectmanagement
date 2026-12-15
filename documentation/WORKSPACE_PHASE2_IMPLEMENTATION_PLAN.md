@@ -214,8 +214,9 @@ erDiagram
     - Menyimpan konfigurasi per tab (`general`, `notifications`, `api_keys`, `security`) ke `workspace_settings` melalui AJAX `AppApi.put`.
 
 ### C. Documentation & Version Control (`documentation/*`)
-11. **Documentation & Tracking Version** (`BrdController`, `FsdController`, `PrdController`, `ErdController`, `BlueprintsController`, `TrackingVersionController` + `DocumentFacade` -> `DocumentService`)
-    - Mengelola konten dokumen `BRD`, `FSD`, `PRD`, `ERD`, `Blueprint` per proyek di `workspace_documents`.
+11. **Documentation, Document Studio, Templates & Tracking Version** (`BrdController`, `FsdController`, `PrdController`, `ErdController`, `BlueprintsController`, `TrackingVersionController`, `DocumentTemplateController` + `DocumentFacade` / `DocumentTemplateFacade`)
+    - Mengelola dokumen `BRD`, `FSD`, `PRD`, `ERD`, `Blueprint` di `workspace_documents` dalam mode **Hybrid (`file` | `cms` | `hybrid`)**: modal Create/Edit khusus metadata (+ opsional Template Awal), sementara editing **TinyMCE 6 full-width** dan **Upload/Ganti Berkas** dilakukan terpisah di halaman **Document Studio** (`show_cms.blade.php`), dilengkapi **Asset Modal File Explorer & Universal Document Preview** (`asset_modal_file.blade.php`).
+    - Master **Document Templates** (`/workspace/documentation/document-templates` berbasis `workspace_documents_template`) menyediakan CRUD template, full-width TinyMCE + Live Preview (`/editor`), dan duplikasi (`clone`) per `doc_type`.
     - Setiap *semantic version bump* (`major`/`minor`/`patch`) atau rilis dokumen baru membuat snapshot permanen di `workspace_document_versions` dan otomatis tercatat di `log_services` & `log_models`.
 
 ---

@@ -25,6 +25,7 @@ use App\Http\Controllers\Workspace\CategoryStatusController;
 use App\Http\Controllers\Workspace\DashboardController as WorkspaceDashboardController;
 use App\Http\Controllers\Workspace\Documentation\BlueprintsController;
 use App\Http\Controllers\Workspace\Documentation\BrdController;
+use App\Http\Controllers\Workspace\Documentation\DocumentTemplateController;
 use App\Http\Controllers\Workspace\Documentation\ErdController;
 use App\Http\Controllers\Workspace\Documentation\FsdController;
 use App\Http\Controllers\Workspace\Documentation\PrdController;
@@ -89,7 +90,12 @@ Route::middleware('auth')->group(function () {
     // [FE - PAGE]
     Route::get('/workspace/kanban-task', [KanbanTaskController::class, 'index'])->can('workspace.kanban-task.view')->name('workspace.kanban-task');
     Route::get('/workspace/kanban-task/documents/{document}/download', [KanbanTaskController::class, 'downloadDocument'])->can('workspace.kanban-task.view')->name('workspace.kanban-task.documents.download');
+    Route::get('/workspace/kanban-task/documents/{document}/preview', [KanbanTaskController::class, 'previewDocument'])->name('workspace.kanban-task.documents.preview');
+    Route::get('/workspace/documentation/documents/{document}/view', [KanbanTaskController::class, 'showDocument'])->name('workspace.documentation.documents.show');
     // [FE - ASYNC]
+    // Mengambil daftar file dokumen (BRD, FSD, PRD, ERD, Blueprints, Assets) untuk Asset Modal File Explorer
+    Route::get('/workspace/documentation/asset-modal-files', [KanbanTaskController::class, 'assetModalFiles'])->name('workspace.documentation.asset-modal-files');
+    Route::get('/workspace/documentation/templates', [KanbanTaskController::class, 'documentTemplates'])->name('workspace.documentation.templates');
     // Memuat partial papan Kanban Board tugas proyek secara asynchronous (kolom status + kartu task)
     Route::get('/workspace/kanban-task/kanban-board-async', [KanbanTaskController::class, 'kanbanBoardAsync'])
         ->middleware('project.can:kanban-board.view')
@@ -264,6 +270,18 @@ Route::middleware('auth')->group(function () {
         ->middleware('project.can:documentation.view')
         ->name('workspace.documentation.tracking-version.async');
     //++++++ END OF DOCUMENTATION - TRACKING VERSION
+
+    // ++++++ DOCUMENTATION - DOCUMENT TEMPLATES
+    // [FE - PAGE]
+    Route::get('/workspace/documentation/document-templates', [DocumentTemplateController::class, 'index'])->can('workspace.documentation.templates.view')->name('workspace.documentation.document-templates');
+    // [FE - ASYNC]
+    // Memuat partial daftar master template dokumen CMS (BRD, PRD, FSD, ERD, Blueprints) termasuk soft-delete
+    Route::get('/workspace/documentation/document-templates/async', [DocumentTemplateController::class, 'indexAsync'])
+        ->can('workspace.documentation.templates.view')
+        ->name('workspace.documentation.document-templates.async');
+    // [FE - PAGE]
+    Route::get('/workspace/documentation/document-templates/{template}/editor', [DocumentTemplateController::class, 'editContent'])->can('workspace.documentation.templates.manage')->name('workspace.documentation.document-templates.editor');
+    //++++++ END OF DOCUMENTATION - DOCUMENT TEMPLATES
 
     // -------------------------------------------------------------------------
     // [App: Monitoring]
@@ -447,6 +465,18 @@ Route::middleware('auth')->group(function () {
     Route::put('/workspace/documentation/api-data/blueprints/{document}', [BlueprintsController::class, 'update'])->name('workspace.documentation.blueprints.update');
     Route::delete('/workspace/documentation/api-data/blueprints/{document}', [BlueprintsController::class, 'destroy'])->name('workspace.documentation.blueprints.destroy');
     //++++++ END OF DOCUMENTATION - BLUEPRINTS (API-DATA)
+
+    // ++++++ DOCUMENTATION - DOCUMENT STUDIO (API-DATA)
+    Route::put('/workspace/documentation/api-data/documents/{document}/content', [KanbanTaskController::class, 'updateDocumentContent'])->name('workspace.documentation.documents.update-content');
+    //++++++ END OF DOCUMENTATION - DOCUMENT STUDIO (API-DATA)
+
+    // ++++++ DOCUMENTATION - DOCUMENT TEMPLATES (API-DATA)
+    Route::post('/workspace/documentation/api-data/document-templates', [DocumentTemplateController::class, 'store'])->name('workspace.documentation.document-templates.store');
+    Route::put('/workspace/documentation/api-data/document-templates/{template}', [DocumentTemplateController::class, 'update'])->name('workspace.documentation.document-templates.update');
+    Route::put('/workspace/documentation/api-data/document-templates/{template}/content', [DocumentTemplateController::class, 'updateContent'])->name('workspace.documentation.document-templates.update-content');
+    Route::post('/workspace/documentation/api-data/document-templates/{template}/clone', [DocumentTemplateController::class, 'clone'])->name('workspace.documentation.document-templates.clone');
+    Route::delete('/workspace/documentation/api-data/document-templates/{template}', [DocumentTemplateController::class, 'destroy'])->name('workspace.documentation.document-templates.destroy');
+    //++++++ END OF DOCUMENTATION - DOCUMENT TEMPLATES (API-DATA)
 
     // ++++++ DOCUMENTATION - TRACKING VERSION (API-DATA)
     Route::post('/workspace/documentation/api-data/tracking-version/bump', [TrackingVersionController::class, 'bumpVersion'])->name('workspace.documentation.tracking-version.bump');

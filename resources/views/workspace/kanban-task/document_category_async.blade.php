@@ -13,12 +13,13 @@
     @forelse ($documents as $doc)
         @php
             $content = is_array($doc->content_json) ? $doc->content_json : [];
-            $filename = $content['filename'] ?? ($doc->doc_code . '.pdf');
-            $sizeLabel = $content['size_label'] ?? '-';
+            $filename = $doc->filename ?: ($content['filename'] ?? ($doc->doc_code . '.pdf'));
+            $sizeLabel = $doc->size_label ?: ($content['size_label'] ?? '-');
             $notes = $content['notes'] ?? '';
-            $hasFile = !empty($content['file_path']);
+            $hasFile = !empty($doc->file_path ?: ($content['file_path'] ?? null));
             $revisions = max(1, (int) ($doc->versions_count ?? 1));
             $catUpper = strtoupper((string) $doc->doc_type);
+            $docMode = $doc->resolveContentMode();
         @endphp
         <div class="list-group-item px-4 py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div class="d-flex align-items-center gap-2.5">
@@ -29,6 +30,9 @@
                     <div class="fw-semibold text-dark fs-7">
                         {{ $doc->title }}
                         <span class="badge bg-light text-muted border font-monospace ms-1 fs-9">{{ $doc->doc_code }}</span>
+                        @if ($docMode !== 'file')
+                            <span class="badge bg-info-subtle text-info border border-info-subtle ms-1 fs-9 text-uppercase">{{ $docMode }}</span>
+                        @endif
                     </div>
                     <div class="fs-8 text-muted font-monospace">
                         {{ $filename }} &bull; {{ $doc->project->title ?? ($doc->author->name ?? 'Workspace') }} &bull; Updated {{ $doc->updated_at ? $doc->updated_at->format('d M Y') : '-' }} &bull; {{ $sizeLabel }}
@@ -42,20 +46,26 @@
                     {{ $revisions }} Revisions
                 </a>
                 <div class="btn-group btn-group-sm">
+                    <a href="{{ route('workspace.documentation.documents.show', $doc->id) }}" class="btn btn-light border text-info" title="Buka & Kelola Dokumen (CMS / File)">
+                        <i class="fa-solid fa-book-open"></i>
+                    </a>
                     <a href="{{ route('workspace.kanban-task.documents.download', $doc->id) }}" class="btn btn-light border text-primary" title="Unduh Berkas">
                         <i class="fa-solid fa-download"></i>
                     </a>
                     <button type="button"
                         class="btn btn-light border btn-preview-doc"
-                        title="Detail Dokumen"
+                        title="Lihat Dokumen"
                         data-code="{{ $doc->doc_code }}"
                         data-title="{{ $doc->title }}"
                         data-filename="{{ $filename }}"
+                        data-ext="{{ strtolower((string) pathinfo($filename, PATHINFO_EXTENSION)) ?: 'file' }}"
                         data-size="{{ $sizeLabel }}"
                         data-category="{{ $catUpper }}"
                         data-version="{{ $doc->latest_version }}"
                         data-uploader="{{ $doc->project->title ?? ($doc->author->name ?? 'Workspace') }}"
-                        data-notes="{{ $notes }}">
+                        data-notes="{{ $notes }}"
+                        data-preview-url="{{ route('workspace.kanban-task.documents.preview', $doc->id) }}"
+                        data-download-url="{{ route('workspace.kanban-task.documents.download', $doc->id) }}">
                         <i class="fa-regular fa-eye"></i>
                     </button>
                     @canPermissionInProject('documentation.delete', $doc->project_id)

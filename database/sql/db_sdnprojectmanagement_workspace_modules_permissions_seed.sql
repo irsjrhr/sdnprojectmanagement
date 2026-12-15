@@ -80,7 +80,7 @@ FROM   (VALUES -- Dashboard
        (N'messages', N'view'), (N'messages', N'send'), -- Category Status
        (N'category-status', N'view'), (N'category-status', N'manage'), -- Setting
        (N'setting', N'view'), (N'setting', N'manage'), -- Documentation (BRD, FSD, PRD, ERD, Blueprints, Tracking Version)
-       (N'documentation', N'brd.view'), (N'documentation', N'brd.manage'), (N'documentation', N'fsd.view'), (N'documentation', N'fsd.manage'), (N'documentation', N'prd.view'), (N'documentation', N'prd.manage'), (N'documentation', N'erd.view'), (N'documentation', N'erd.manage'), (N'documentation', N'blueprints.view'), (N'documentation', N'blueprints.manage'), (N'documentation', N'tracking-version.view'), (N'documentation', N'tracking-version.manage')) AS p(module_slug, fiture)
+       (N'documentation', N'brd.view'), (N'documentation', N'brd.manage'), (N'documentation', N'fsd.view'), (N'documentation', N'fsd.manage'), (N'documentation', N'prd.view'), (N'documentation', N'prd.manage'), (N'documentation', N'erd.view'), (N'documentation', N'erd.manage'), (N'documentation', N'blueprints.view'), (N'documentation', N'blueprints.manage'), (N'documentation', N'tracking-version.view'), (N'documentation', N'tracking-version.manage'), (N'documentation', N'templates.view'), (N'documentation', N'templates.manage')) AS p(module_slug, fiture)
        INNER JOIN
        dbo.module AS m
        ON m.app_id = @workspaceAppId
