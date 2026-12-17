@@ -626,9 +626,11 @@ break;
                                 @if (!empty($sub['view'])) data-view="{{ $sub['view'] }}" @endif
                                 @if (!empty($sub['subview'])) data-subview="{{ $sub['subview'] }}" @endif>
                                 @if (!empty($sub['badge_class']))
-                                <span class="badge-icon-sm {{ $sub['badge_class'] }}"><i class="{{ $sub['badge_icon'] }}"></i></span>
+                                <span class="badge-icon-sm {{ $sub['badge_class'] }}"><i class="{{ $sub['badge_icon'] ?? 'fa-solid fa-folder' }}"></i></span>
                                 @elseif (!empty($sub['icon']))
-                                <i class="{{ $sub['icon'] }}"></i>
+                                <i class="{{ $sub['icon'] }} text-center" style="width: 16px;"></i>
+                                @else
+                                <i class="fa-regular fa-circle-dot fs-9 text-muted opacity-75 text-center" style="width: 16px;"></i>
                                 @endif
                                 <span>{{ $sub['title'] }}</span>
                             </a>

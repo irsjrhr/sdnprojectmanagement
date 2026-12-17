@@ -31,6 +31,7 @@
                         <th>Priority</th>
                         <th>Progress</th>
                         <th>Due Date</th>
+                        <th class="text-end">Actions</th>
                     </tr>
                 </thead>
                 <tbody id="projectTableListBody"></tbody>

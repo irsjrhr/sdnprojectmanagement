@@ -25,14 +25,16 @@
                     $docItems = $documents instanceof \Illuminate\Pagination\AbstractPaginator
                         ? $documents->getCollection()
                         : collect($documents);
-                    $groupedByProject = $docItems->groupBy(fn ($d) => (int) ($d->project_id ?? 0));
+                    $groupedByProject = $docItems
+                        ->groupBy(fn ($d) => (int) ($d->project_id ?? 0))
+                        ->sortBy(fn ($items, $pid) => (int) $pid === 0 ? 1 : 0);
                 @endphp
                 @forelse ($groupedByProject as $pid => $projectDocs)
                     @php
                         $pid = (int) $pid;
                         $firstDoc = $projectDocs->first();
                         $projCode = $firstDoc?->project?->code ?? 'GLOBAL';
-                        $projTitle = $firstDoc?->project?->title ?? 'Workspace Global';
+                        $projTitle = $firstDoc?->project?->title ?? 'Workspace Global (Tidak Terikat Project)';
                         $canEditDoc = $pid > 0 ? $projAuth->canPermissionInProject($currentUser, $pid, 'documentation.upload') : $projAuth->isSuperAdmin($currentUser);
                         $canDeleteDoc = $pid > 0 ? $projAuth->canPermissionInProject($currentUser, $pid, 'documentation.delete') : $projAuth->isSuperAdmin($currentUser);
                         $roleInfo = $pid > 0

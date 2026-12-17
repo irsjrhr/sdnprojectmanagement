@@ -181,6 +181,21 @@ class KanbanProjectController extends Controller
     }
 
     /**
+     * Mengambil ringkasan dampak relasi sebelum proyek dihapus (untuk modal konfirmasi).
+     * @route GET /workspace/kanban-project/{project}/delete-impact (workspace.kanban-project.delete-impact)
+     */
+    public function deleteImpact(WorkspaceProject $project): JsonResponse
+    {
+        $res = ProjectFacade::execute('get_delete_impact', ['project_id' => $project->id], recordLog: false);
+
+        return response()->json([
+            'success' => (bool) ($res['success'] ?? false),
+            'message' => $res['message'] ?? '',
+            'data' => $res['data'] ?? [],
+        ], ($res['success'] ?? false) ? 200 : 404);
+    }
+
+    /**
      * Menghapus proyek yang dipilih melalui ProjectFacade.
      * @route DELETE /workspace/api-data/kanban-project/{project} (workspace.kanban-project.destroy)
      */

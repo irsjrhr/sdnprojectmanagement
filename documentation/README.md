@@ -32,6 +32,7 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 - [Business Requirements Document (BRD)](BRD.md)
 - [Functional Specification Document (FSD)](FSD.md)
 - [Entity Relationship Diagram (ERD)](ERD.md)
+- [ERD & Daftar Constraint Relasi 19 Tabel Aktif Workspace](WORKSPACE_DATABASE_ERD_AND_CONSTRAINTS.md)
 - [Flowchart Sistem](FLOWCHART.md)
 - [Implementation Plan](IMPLEMENTATION_PLAN.md)
 - [Implementation Plan Fase 2 — Modul Workspace (ERD, FSD, Flowchart)](WORKSPACE_PHASE2_IMPLEMENTATION_PLAN.md)
@@ -59,3 +60,11 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 - [SQL DDL & Seed Master `workspace_project_roles`](../database/sql/03_project_authorization/db_sdnprojectmanagement_project_roles_ddl.sql)
 - [SQL Query Pengecekan Hierarki RBAC User](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_check_user_rbac_hierarchy.sql)
 - [Catatan Tanya-Jawab: Late Static Binding (`static::class`) di Service Pipeline](notes/catatan_late_static_binding_service_pipeline.txt)
+
+## Daftar Tabel Aktif Workspace (`db_sdnprojectmanagement`)
+- **Core Workspace & Tasks**: `workspace_projects`, `workspace_tasks`, `workspace_sla_policies`, `workspace_settings`, `workspace_messages`
+- **Whiteboard**: `workspace_boards`, `workspace_board_links`
+- **GitHub Integration**: `workspace_project_github_configs`
+- **Documentation & CMS**: `workspace_documents` (`project_id = NULL` = `Workspace Global (Tidak Terikat Project)`, ditempatkan di bagian akhir daftar grouping), `workspace_document_versions`, `workspace_document_comments`, `workspace_document_type`, `workspace_cms_templates`, `workspace_documenttype_has_template`
+- **Project RBAC**: `workspace_project_roles`, `workspace_project_module`, `workspace_project_permissions`, `workspace_project_role_has_permission`, `workspace_project_model_has_role`
+- **Catatan Tabel Lama**: `workspace_project_role_has_permissions` (dengan `s`), `workspace_project_members`, dan `workspace_documents_template` sudah digantikan oleh tabel di atas dan tidak dipakai lagi oleh aplikasi.

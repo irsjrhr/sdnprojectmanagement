@@ -90,6 +90,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/workspace/kanban-project/role-permissions-async', [KanbanProjectController::class, 'rolePermissionsHubAsync'])
         ->can('workspace.kanban-project.role-permission.view')
         ->name('workspace.kanban-project.role-permissions.async');
+    // Mengambil ringkasan impact relasi sebelum hapus proyek
+    Route::get('/workspace/kanban-project/{project}/delete-impact', [KanbanProjectController::class, 'deleteImpact'])
+        ->can('workspace.kanban-project.delete')
+        ->name('workspace.kanban-project.delete-impact');
     //++++++ END OF WORKSPACE - KANBAN PROJECT
 
     // ++++++ WORKSPACE - KANBAN TASK

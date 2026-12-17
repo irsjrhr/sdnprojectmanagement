@@ -183,8 +183,10 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
     font-size: 9px;
     color: white;
+    background: linear-gradient(135deg, #3b82f6, #2563eb);
 }
 
 .badge-company {
@@ -197,6 +199,14 @@
 
 .badge-landing {
     background: linear-gradient(135deg, #f59e0b, #d97706);
+}
+
+.badge-erp {
+    background: linear-gradient(135deg, #0ea5e9, #0284c7);
+}
+
+.badge-portal {
+    background: linear-gradient(135deg, #8b5cf6, #6d28d9);
 }
 
 /* -------------------------------------------------------------------------- */

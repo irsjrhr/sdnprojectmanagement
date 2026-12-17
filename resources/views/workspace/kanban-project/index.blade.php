@@ -320,6 +320,84 @@ $currentModule = 'workspace';
     </div>
 </div>
 
+<!-- Delete Project Impact Confirmation Modal -->
+<div class="modal fade" id="deleteProjectImpactModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <form id="deleteProjectImpactForm" method="POST" class="modal-content rounded-4 border-0 shadow-lg">
+            @csrf
+            @method('DELETE')
+            <div class="modal-header border-bottom bg-danger-subtle bg-opacity-50 px-4 py-3">
+                <div class="d-flex align-items-center gap-2">
+                    <span class="badge bg-danger text-white p-2 rounded-3"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                    <div>
+                        <h5 class="modal-title fw-bold text-dark mb-0">Konfirmasi &amp; Dampak Hapus Proyek</h5>
+                        <div class="fs-8 text-muted" id="delPrjTargetLabel">-</div>
+                    </div>
+                </div>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body p-4">
+                <div id="delPrjImpactLoading" class="text-center py-4 text-muted">
+                    <div class="spinner-border spinner-border-sm text-danger mb-2" role="status"></div>
+                    <div class="fs-7">Menganalisis dampak relasi data proyek...</div>
+                </div>
+
+                <div id="delPrjImpactContent" class="d-none d-flex flex-column gap-3">
+                    <div class="p-3 rounded-3 border border-danger-subtle bg-danger-subtle bg-opacity-25">
+                        <div class="fw-bold text-danger fs-7 mb-2">
+                            <i class="fa-solid fa-trash-can me-1"></i> Data yang Akan Ikut Terhapus (ON DELETE CASCADE)
+                        </div>
+                        <ul class="list-unstyled mb-0 fs-8 d-flex flex-column gap-1.5">
+                            <li class="d-flex justify-content-between">
+                                <span>Task Kanban (<code>workspace_tasks</code>)</span>
+                                <span class="badge bg-danger rounded-pill font-monospace" id="impTasksCount">0</span>
+                            </li>
+                            <li class="d-flex justify-content-between">
+                                <span>Kebijakan SLA (<code>workspace_sla_policies</code>)</span>
+                                <span class="badge bg-danger rounded-pill font-monospace" id="impSlaCount">0</span>
+                            </li>
+                            <li class="d-flex justify-content-between">
+                                <span>Member &amp; Role Proyek (<code>workspace_project_model_has_role</code>)</span>
+                                <span class="badge bg-danger rounded-pill font-monospace" id="impMembersCount">0</span>
+                            </li>
+                            <li class="d-flex justify-content-between">
+                                <span>Konfigurasi GitHub Stream (<code>workspace_project_github_configs</code>)</span>
+                                <span class="badge bg-danger rounded-pill font-monospace" id="impGithubCount">0</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <div class="p-3 rounded-3 border border-warning-subtle bg-warning-subtle bg-opacity-25">
+                        <div class="fw-bold text-dark fs-7 mb-2">
+                            <i class="fa-solid fa-link-slash text-warning me-1"></i> Data yang Dilepas / Menjadi Global (SET NULL)
+                        </div>
+                        <ul class="list-unstyled mb-0 fs-8 d-flex flex-column gap-1.5">
+                            <li class="d-flex justify-content-between align-items-center">
+                                <span>Dokumen (<code>workspace_documents</code> → <em>Workspace Global</em>)</span>
+                                <span class="badge bg-warning text-dark rounded-pill font-monospace" id="impDocsCount">0</span>
+                            </li>
+                            <li class="d-flex justify-content-between align-items-center">
+                                <span>Pesan Diskusi (<code>workspace_messages</code>)</span>
+                                <span class="badge bg-warning text-dark rounded-pill font-monospace" id="impMsgsCount">0</span>
+                            </li>
+                            <li class="d-flex justify-content-between align-items-center">
+                                <span>Tautan Whiteboard (<code>workspace_board_links</code>)</span>
+                                <span class="badge bg-warning text-dark rounded-pill font-monospace" id="impBoardsCount">0</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-top px-4 py-3">
+                <button type="button" class="btn btn-light border rounded-3 fs-7" data-bs-dismiss="modal">Batal</button>
+                <button type="submit" id="btnConfirmDeleteProject" class="btn btn-danger rounded-3 px-4 fs-7 fw-semibold">
+                    <i class="fa-solid fa-trash me-1"></i> Ya, Hapus Proyek
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
 @push('scripts')
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
 <script>
@@ -361,9 +439,43 @@ $currentModule = 'workspace';
 
             if (!projectsData.length) {
                 $grid.html('<div class="text-muted fs-7 p-4">Belum ada proyek sesuai filter.</div>');
-                $tbody.html('<tr><td colspan="8" class="text-center py-4 text-muted">Belum ada proyek sesuai filter.</td></tr>');
+                $tbody.html('<tr><td colspan="9" class="text-center py-4 text-muted">Belum ada proyek sesuai filter.</td></tr>');
                 return;
             }
+
+            const escapeHtml = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            const buildActionsHtml = (p) => {
+                let html = '';
+                if (p.can_edit) {
+                    html += `<button type="button" class="btn btn-sm btn-light border btn-edit-project"
+                        data-id="${p.id}"
+                        data-title="${escapeHtml(p.title)}"
+                        data-progress="${p.progress}"
+                        data-category="${escapeHtml(p.category)}"
+                        data-domain="${escapeHtml(p.domain === '-' ? '' : p.domain)}"
+                        data-status="${escapeHtml(p.status)}"
+                        data-priority="${escapeHtml(p.priority)}"
+                        data-lead-id="${p.lead_user_id || ''}"
+                        data-start-date="${p.start_date || ''}"
+                        data-due-date="${p.due_date || ''}"
+                        data-description="${escapeHtml(p.description === '-' ? '' : p.description)}"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editProjectModal"
+                        title="Edit Project"><i class="fa-solid fa-pen"></i></button>`;
+                }
+                if (p.can_delete) {
+                    html += `<button type="button" class="btn btn-sm btn-light text-danger border btn-delete-project-impact"
+                        data-id="${p.id}"
+                        data-code="${escapeHtml(p.code)}"
+                        data-title="${escapeHtml(p.title)}"
+                        data-impact-url="${escapeHtml(p.impact_url)}"
+                        data-delete-url="${escapeHtml(p.delete_url)}"
+                        data-bs-toggle="modal"
+                        data-bs-target="#deleteProjectImpactModal"
+                        title="Hapus Project"><i class="fa-solid fa-trash"></i></button>`;
+                }
+                return html;
+            };
 
             const prioBadge = {
                 Urgent: 'bg-danger-subtle text-danger',
@@ -393,9 +505,12 @@ $currentModule = 'workspace';
                         <div class="progress mb-2" style="height: 6px;">
                             <div class="progress-bar ${barColor}" style="width: ${p.progress}%"></div>
                         </div>
-                        <div class="d-flex justify-content-between fs-8 text-muted pt-2 border-top">
-                            <span><i class="fa-regular fa-user me-1"></i>${p.lead_name}</span>
-                            <span>${p.due_date || '-'}</span>
+                        <div class="d-flex justify-content-between align-items-center fs-8 text-muted pt-2 border-top gap-2">
+                            <span><i class="fa-regular fa-user me-1"></i>${escapeHtml(p.lead_name)}</span>
+                            <div class="d-flex align-items-center gap-1">
+                                <span class="me-1">${p.due_date || '-'}</span>
+                                ${buildActionsHtml(p)}
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -406,14 +521,15 @@ $currentModule = 'workspace';
                 const pb = prioBadge[p.priority] || prioBadge.Normal;
                 return `
                 <tr>
-                    <td class="font-monospace fs-8">${p.code}</td>
-                    <td><a href="${p.url}" class="fw-bold text-dark text-decoration-none">${p.title}</a></td>
-                    <td class="fs-8 text-muted">${p.category} &bull; ${p.domain}</td>
-                    <td>${p.lead_name}</td>
-                    <td><span class="badge bg-light text-dark border text-uppercase">${p.status}</span></td>
-                    <td><span class="badge ${pb}">${p.priority}</span></td>
+                    <td class="font-monospace fs-8">${escapeHtml(p.code)}</td>
+                    <td><a href="${p.url}" class="fw-bold text-dark text-decoration-none">${escapeHtml(p.title)}</a></td>
+                    <td class="fs-8 text-muted">${escapeHtml(p.category)} &bull; ${escapeHtml(p.domain)}</td>
+                    <td>${escapeHtml(p.lead_name)}</td>
+                    <td><span class="badge bg-light text-dark border text-uppercase">${escapeHtml(p.status)}</span></td>
+                    <td><span class="badge ${pb}">${escapeHtml(p.priority)}</span></td>
                     <td>${p.progress}%</td>
                     <td>${p.due_date || '-'}</td>
+                    <td class="text-end"><div class="d-inline-flex gap-1">${buildActionsHtml(p)}</div></td>
                 </tr>
             `;
             }).join(''));
@@ -963,6 +1079,68 @@ $currentModule = 'workspace';
             $('#editProjectLeadId').val($(this).data('lead-id') || '');
             $('#editProjectStartDate').val($(this).data('start-date') || '');
             $('#editProjectDueDate').val($(this).data('due-date') || '');
+        });
+
+        $(document).on('click', '.btn-delete-project-impact', function() {
+            const btn = $(this);
+            const code = btn.data('code') || '';
+            const title = btn.data('title') || '';
+            const impactUrl = btn.data('impact-url');
+            const deleteUrl = btn.data('delete-url');
+
+            $('#deleteProjectImpactForm').attr('action', deleteUrl);
+            $('#delPrjTargetLabel').text((code ? code + ' — ' : '') + title);
+            $('#delPrjImpactLoading').removeClass('d-none');
+            $('#delPrjImpactContent').addClass('d-none');
+            $('#btnConfirmDeleteProject').prop('disabled', true);
+
+            $.getJSON(impactUrl)
+                .done(function(res) {
+                    const data = res.data || {};
+                    const cascade = data.cascade || {};
+                    const detached = data.detached || {};
+                    $('#impTasksCount').text(cascade.tasks ?? 0);
+                    $('#impSlaCount').text(cascade.sla_policies ?? 0);
+                    $('#impMembersCount').text(cascade.members ?? 0);
+                    $('#impGithubCount').text(cascade.github_configs ?? 0);
+                    $('#impDocsCount').text(detached.documents ?? 0);
+                    $('#impMsgsCount').text(detached.messages ?? 0);
+                    $('#impBoardsCount').text(detached.board_links ?? 0);
+                    $('#delPrjImpactLoading').addClass('d-none');
+                    $('#delPrjImpactContent').removeClass('d-none');
+                    $('#btnConfirmDeleteProject').prop('disabled', false);
+                })
+                .fail(function(xhr) {
+                    $('#delPrjImpactLoading').html('<span class="text-danger fs-7">' + (xhr.responseJSON?.message || 'Gagal memuat analisis dampak proyek.') + '</span>');
+                });
+        });
+
+        $(document).on('submit', '#deleteProjectImpactForm', function(e) {
+            e.preventDefault();
+            const form = $(this);
+            const btn = $('#btnConfirmDeleteProject');
+            const origHtml = btn.html();
+            btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menghapus...');
+
+            $.ajax({
+                url: form.attr('action'),
+                method: 'POST',
+                data: form.serialize(),
+                headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                success: function(res) {
+                    const modalEl = document.getElementById('deleteProjectImpactModal');
+                    const modalInst = bootstrap.Modal.getInstance(modalEl);
+                    if (modalInst) modalInst.hide();
+                    loadProjectsAsync();
+                    if (window.showAppToast) window.showAppToast(res.message || 'Proyek berhasil dihapus.', 'success');
+                },
+                error: function(xhr) {
+                    if (window.showAppToast) window.showAppToast(xhr.responseJSON?.message || 'Gagal menghapus proyek.', 'error');
+                },
+                complete: function() {
+                    btn.prop('disabled', false).html(origHtml);
+                }
+            });
             $('#editProjectDescription').val($(this).data('description') || '');
         });
 

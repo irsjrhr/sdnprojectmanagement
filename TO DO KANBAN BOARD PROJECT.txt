@@ -1,0 +1,455 @@
+============================== TO DO KANBAN BOARD PROJECT  ==========================
+
+
+
+=> Membuat Mockup dan fitur untuk Documents Tracking Version x
+=> Menghapus yang berhubungan dengan skema fitur sprint project tanpa menghapus dan menggangu calendar dan timeline project lainnya  x
+
+
+=> Membuat Mockup dan fitur nav Tab dan View Content untuk menampilkan historical commit dan push di GitHub pada KanbanTask.php dengan tab dan view conten dengan beberapa API url yag sudah ditentukan x
+
+=> Pada setting KanbanTask.php, tolong buatkan setting konfig untuk memasukkan sinkronisasi GitHub yang nantinya data input sinkronisasi tersebut di gunakan pada menu GitHub tadi dan disimpan di database ( Tapi untuk mockup sekarang simpen di localstorage aja bro ). Kemudian di tab view content Github History tadi jangan ado detail profile GitHub seperti box php language, banyak fors, dll x
+
+=> Membuat toolbar-container pada KanbanProject.php dan KanbanTask.php jadi scroll horizontal x
+
+=> Membuat Mockup dan Fitur untuk detail dan edit pada modul documentation BRD, FSD, ERD, PRD, dan Blueprint untuk nampilkan detail dan edit docs tersebut jadi nantinya bisa menjadi versioning gituh di Menu fitur TrackVersioning x
+
+=> Menyatukan sidebar dan navigasi untuk semua modul dan fitur ke 1 folder layouts. Nanti diambilnya dari sana untuk semua modul folder dan fitur  x
+
+
+=> Membuat loading page animasi untuk splash screen x
+- membuat spash_screen.js menjadi notasi jquery 
+- Mengubah icon splash screen menjadi gambar logo sdn.png
+
+
+=> Penyesuaian juga pada KanbanTask.php dibagian view-content documentation disesuaikan dengan yang sudah diubah di BRD, FSD, ERD, PRD, Blueprint x
+
+
+=> Membuatkan Mockup dan Fitur untuk setiap status pada CATEGORY pada sidebar folder WORKSPACE. x
+=> Membuatkan Mockup dan Fitur untuk message pada folder WORKSPACE
+yang new task di KanbanProject aneh dah, soalnya kan itu button dan modal untuk menambahkan task ke suatu project  x
+
+=> Menghilangkan button new task dan modal task nya di KanbanProject.php. Karena itu tidak sesuai dengan tujuan file fitur KanbanProject.php tersebut x
+
+
+=> Membuat folder Authentication  x
+=> Membuat fitur dan mockup Login.php pada folder Authentication
+- Buatkan setelah submit form tersebut pake konsep animasi tirai terbuka seperti splash screen x 
+
+=> Membuat fitur dan mockup OTP.php pada folder Authentication x
+=> Membuat fitur dan mockup Lupa Password pada folder Authentication x
+
+=> Breakdown list task dari setiap grafik dari calendar timeline yang berbentuk modal dan disesuaikan untuk KanbanProject.php x
+
+=> Breakdown list task dari setiap grafik dari calendar timeline yang berbentuk modal dan disesuaikan untuk CalendarTimeline.php x
+
+=> Menghilangkan setiap keterangan kolom header Week untuk setiap fitur yang berhubungan dengan calendar x
+
+
+=> Menambahkan box konfig untuk konfig akun repo GitHub di setting pada KanbanTask.php x
+
+
+=> Melakukan error handling untuk case load splash screen Ketika loadingnya gak hilang hilang atau stuck, maka munculkan button yang akan mentriger untuk menutup loading splash screen tersebut atau dengan kasuk yang lebih spesifik Ketika user melakukan back eeh splash screen stuck njirr x
+
+=> Membuat Mockup dan fitur SLA pada folder Workspace untuk Semua Project dan untuk semua Task di setiap project x
+
+=> Membuat icon agar fit dari sdn.png dengan nama yang sdnicon untuk di meta head web x
+=> Untuk style.css lu coba deh pisahkan ke beberapa css terpisah agar tidak jadi god code gituh njirr, soalnya biar parsial dan mudah di maintain untuk beberapa kode css dengan namnya di sesuaikan x
+
+=> Pada folder Workspace, membuat fitur baru Bernama Board yang nantinya kita bisa melakukan coret layaknya papan tulis dan disimpan sebagai file board pada suatu project
+- itu sifatnya 1 board file untuk banyak project ataupun task
+- Kemudian di KanbanProject.php dan KanbanTask.php itu tolong tambahkan tab nav dan view content baru untuk board ini brooo x
+- Ohh iya untuk tata letaknya board itu ada di pojok kanan sebelum GitHub Stream kalo di ProjectTask x
+- Tolong buatkan implementation plan nya dulu yaa  x
+
+
+=> Menghapus segala betook approval untuk dokumentasi BRD, FSD, ERD, PRD, dan Blueprints  x
+
+=> Menambahkan mockup dan fitur master pada folder Master yang sekiranya berhubungan dari semua komponen yang ada di fitur pada folder Workspace x
+ 
+=> Konsep mockup dan fitur Approval untuk setiap pemindahan status Kanban ( To Do, In Dev, Testing & Review, dan Completed ) oleh PIC atau Project Lead x
+
+=> Membuat Rancangan struktur project based on Laravel portal x
+=> Membuat Rancangan struktur table dan Relasi  Kanban_board_project  x
+=> Membuat System autentikasi dan permission menggunakan database portal untuk user berbasis services x
+
+
+
+
+
+
+workspace/documentation/brd
+workspace/documentation/prd
+workspace/documentation/erd
+workspace/documentation/blueprints
+
+
+=> Message pembeda antara dari autorisasi permission roles aplikasi dengan dari autorisasi permission roles project x
+
+=> Jadi gini workspace module jadikan sekarang pada table database module dan permission workspace : X
+- Kanban Board 
+- Board & List View 
+- Portofolio Dashboard 
+- Sprint Analytics 
+- Calendar & Timeline 
+- Documentation
+- Teams 
+- Board White board 
+- Setting
+- GitHub Stream
+- Overview
+
+=> Kemudian slug modulenya disesuaikan dengan konteks module tersebut X
+=> Kemudian permissionnya buatin untuk setiap permission pada module tersebut  yang di sesuaikan pada fitur didalamnya pada Kanban task  X
+=> Lakukan penyesuaian dan apply pada aplikasi layer 
+=> Jangan deploy langsung ke server  x
+
+
+=> Membuat method middleware @canPermissionInProject menerima parameter berupa array agar permission yang di check itu banyak x
+
+=> Mengubah nama @canInProject itu ubah Namanya menjadi @canPermissionInProject x
+
+=> Membuat method autorisasi dan permission baru dengan nama @canModulePermissionInProject  X
+- Behaviornya adalah dia ngeliat dari permission pada module workspace nya si user
+- Jadi ini akan digunakan untuk rendering di top nav nya sebagai lookup permission pada module workspace tersebut
+- Behaviornya dia akan mengizinkan ( True ) apabila role user tersebut memiliki permission 
+
+=> Pada App Master, tolong buatkan menu dan fitur untuk menampilkan matriks App, Role, dan Permission yang masih aktif berdasarkan user yang sedang menggunakan dengan basis query berikut ( Sesuaikan kalo ada yang salah ): x
+use db_sdnprojectmanagement
+IF OBJECT_ID('tempdb..#BaseAuthorization') IS NOT NULL
+BEGIN
+    DROP TABLE #BaseAuthorization;
+END
+select 
+	[USER NAME] = u.name,
+	[ROLE NAME] = r.name,
+	[PERMISSION NAME] = p.name, 
+	[APP NAME] = a.name
+	into #BaseAuthorization
+from users u 
+inner join model_has_roles mr
+	on u.id = mr.model_id
+inner join role_has_permissions rp
+	on mr.role_id =  rp.role_id
+inner join roles r
+	on r.id = mr.role_id
+inner join permissions p
+	on p.id = rp.permission_id
+inner join module m 
+	on m.id = p.module_id
+inner join app a
+	on a.id = m.app_id
+-- Permission active yang sedang digunakan oleh user di aplikasi 
+select 
+	distinct PERMISSION_ACTIVE_NAME = [PERMISSION NAME]
+from #BaseAuthorization 
+-- Roles active yang sedang digunakan oleh user di aplikasi 
+select 
+	distinct ROLES_ACTIVE_NAME = [ROLE NAME]
+from #BaseAuthorization 
+-- App active yang sedang digunakan oleh user di aplikasi 
+select 
+	distinct APP_ACTIVE_NAME = [APP NAME]
+from #BaseAuthorization 
+
+=> Membuat autorisasi level aplikasi pada app master dengan berikut module dan fiturnya, pada table database dan kemudian implementasikan ke UI X
+- untuk sql nya jangan deploy ke server x
+=> Menerapkan autorisasi aplikasi pada Kanban Project X
+
+
+=> Mengubah tabel terkait dengan autorization yang ada pada workspace dengan menambahkan tabel workspace_project_model_has_role. Kemudian sesuaikan isinya dengan tabel workspace member yang ada sekarang berikut dengan role setiap member x
+= > Kemudian lakukan penyesuaian pada layer aplikasi terkait pada perubahan autorisasi x
+
+=> Pada header card pada /master/role/{idencryptionrole} titlenya jangan dipotong ...., itu dijadikan title lengkap pada UI Viewnya x
+
+=> Melakukan perubahan pada /workspace/kanban-task 
+semua view section  menjadi asynchronous dan memberikan autorisasi level proyek pada route async FE nya tersebut. Berikut section section fitur yang di ubah X :
+- View section fitur whiteboard
+- View section fitur Teams
+
+=> Membuat view section yang ada di index.blade.php pada Kanban Project ( workspace/Kanban-project ) itu dijadikan view asynchronous dan setiap route asyncnya menerapkan autorisasi aplikasi yang disesuaikan dengan section fitur view nya  x
+=> Membuat autorisasi level aplikasi pada module Kanban project ( workspace/Kanban-project ) untuk section fitur terkait dengan  Role & Permission Project pada table database dan implementasikan ke UI untuk section tab tersebut x
+- jika ada sql nya jangan deploy ke server  x
+
+=> Mengubah /workspace/kanban-task/async menjadi route /workspace/kanban-task/kanban-board-async x
+- Ubah metodenya juga dari indexAsync menjadi kanbanBoardAsync, kemudian buatkann komentar route terkaiit tersebut
+- Lakukan penyesuaiannya juga pada viewnya file nya untuk nama nya 
+- Buatkan implementation plannya 
+
+=> Merapihkan semantic route dan autorisasi pada Kanban-project x
+=> Mengubah route /workspace/kanban-project/async menjadi  /workspace/kanban-project/kanban-board-async x  
+- Ubah metodenya juga dari indexAsync menjadi kanbanBoardAsync, kemudian buatkann komentar route terkait tersebut
+- Lakukan penyesuaiannya juga pada viewnya file nya untuk nama nya 
+- Buatkan implementation plannya 
+
+=> Standarisasi Penamaan Autorisasi Aplikasi Kanban Project dengan  Autorisasi Project Kanban Task  x
+
+- Autorisasi Aplikasi ( Kanban Project )
+
+kanban-board.view
+board-list.view
+dashboard.view
+timeline.view  -> calendar-timeline
+role-permission.view
+
+
+Autorisasi Project ( Kanban Task )
+
+kanban-board.view
+board-list-view.view -> board-list.view
+calendar-timeline.view 
+portofolio-dashboard.view -> dashboard.view
+
+
+=> Mengubah autorisasi aplikasi pada fitur Kanban project dengan : x
+
+- timeline.view menjadi calendar-timeline.view
+
+=> Mengubah autorisasi project pada fitur Kanban task dengan : x
+- board-list-view.view menjadi board-list.view
+- portofolio-dashboard.view menjadi dashboard.view
+
+=> Kemudian buatkan catatan documentation, .agents, .ai terkait autorisasi Aplikasi dan Autorisasi Project x
+- Buatkan juga case contoh penggunaan autorisasi aplikasi dan autorisasi project
+
+=> Membuat fitur untuk menampilkan segala bentuk document BRD, FSD, ERD, Documentation, dan Blueprints x
+
+=> Menambahkan kolom filename, file_path, size_bytes, size_label pada tabel workspace_documents  x
+
+=> Meningkatkan pesan 403 [Autorisasi Aplikasi] agar menyertakan nama permission/role yang dibutuhkan x
+- Mengekstrak permission/role dari UnauthorizedException maupun middleware route (can, permission, role, role_or_permission) di bootstrap/app.php
+- Menampilkan badge "Izin yang dibutuhkan" pada halaman resources/views/errors/403.blade.php dan field required_permissions pada JSON 403
+
+=> Merapikan async view, semantic route, dan standarisasi autorisasi Kanban Project & Kanban Task x
+- Menjadikan seluruh section view Kanban Project asynchronous (kanban-board-async, board-list-async, dashboard-async, timeline-async, role-permissions-async) dengan ->can() per section
+- Mengubah route /workspace/kanban-task/async dan /workspace/kanban-project/async menjadi .../kanban-board-async (method kanbanBoardAsync() & view kanban_board_async.blade.php)
+- Menstandarkan penamaan permission Aplikasi Kanban Project (kanban-board.view, board-list.view, dashboard.view, calendar-timeline.view, role-permission.view) dan Project Kanban Task (board-list.view, dashboard.view)
+- Menambahkan sinkronisasi parameter URL ?tab=<async-route-slug> pada /workspace/kanban-task?project_id={id} via history.replaceState
+- Menambahkan Permission Format Builder (Module Action & Feature Action) pada modal Add/Edit di Master Permissions
+
+=> Membuat fitur Asset Modal File Explorer, Universal Document Preview & Optimasi Query Documentation x
+- Mengadaptasi folder ASSET MODAL FILE menjadi asset-modal-file.css, asset-modal-file.js, dan partial asset_modal_file.blade.php untuk BRD, FSD, PRD, ERD, Blueprints, dan Kanban Task Documentation Hub
+- Menambahkan endpoint previewDocument (inline PDF, gambar, video, teks/SQL/JSON) dan assetModalFiles
+- Membuat skrip SQL Server DDL kolom filename, file_path, size_bytes, size_label pada workspace_documents (tanpa deploy ke server prod)
+- Mengoptimalkan N+1 query ProjectAuthorizationService (batch preload konteks user per request) dan DocumentService::get_category_data()
+
+=> Membuat skema Hybrid CMS + File Upload dan memisahkan flow Metadata Modal vs Document Studio x
+- Membuat skrip SQL Server DDL kolom content_mode dan content_body pada workspace_documents (tanpa deploy ke server prod)
+- Menyederhanakan modal Create/Edit BRD, FSD, PRD, ERD, dan Blueprints agar khusus metadata (+ opsional pilih Template Awal saat create)
+- Meng-upgrade halaman show_cms.blade.php menjadi Document Studio penuh (Tab Baca Dokumen dengan metadata box & Daftar Isi otomatis, Tab Editor TinyMCE 6 full-width, serta panel Upload/Ganti Berkas terpisah)
+
+=> Membuat tabel & fitur manajemen Document Templates (workspace_documents_template) x
+- Membuat skrip SQL Server DDL & Seed workspace_documents_template untuk BRD, PRD, FSD, ERD, dan Blueprint (tanpa deploy ke server prod)
+- Membuat Model WorkspaceDocumentTemplate, Observer WorkspaceDocumentTemplateObserver, DocumentTemplateFacade, DocumentTemplateService, dan DocumentTemplateController
+- Menambahkan halaman /workspace/documentation/document-templates, halaman editor TinyMCE + Live Preview (/editor), fitur Clone Template, menu sidebar, serta permission workspace.documentation.templates.view & manage
+
+=> Menghapus pola Soft Delete sementara pada model, service, controller, route, dan view terkait x
+- Menghapus trait SoftDeletes dari 9 model (WorkspaceProject, WorkspaceTask, WorkspaceDocument, WorkspaceDocumentTemplate, WorkspaceBoard, WorkspaceProjectRole, WorkspaceProjectModule, WorkspaceProjectPermission, LogService)
+- Menghapus withTrashed(), onlyTrashed(), method/route restore(), filter Deleted, dan kolom Deleted pada DocumentTemplate & service terkait 
+
+
+
+=> Membuat penyesuaian autorisasi aplikasi untuk fitur pada module documentation x
+=> Membuat fitur comments di seluruh fitur pada module documentation  x
+
+
+
+=> /master/role/{role_id}
+=> Buatkan list permission di setiap card module nya itu berurutan dari app.module.{action} diikuti app.module.feature.{action}
+=> Di setiap cardnya buatkan overflow vertical dan setiap cardnya berarti punya batas tinggi vertical yang sama 
+
+
+=> Membuat skrip SQL DDL tabel workspace_document_comments beserta seed permission Aplikasi (workspace.documentation.comments.{view,create,manage}) dan permission Proyek (documentation.comment.{view,create,manage}) tanpa deploy langsung ke server prod x
+=> Membuat fitur Comments & Review Discussion di seluruh fitur modul Documentation (BRD, FSD, PRD, ERD, Blueprints, Tracking Version, Document Templates, Document Studio, dan Kanban Task Documentation Hub) menggunakan 3-Tier Services Pattern (WorkspaceDocumentComment, WorkspaceDocumentCommentObserver, DocumentCommentFacade, DocumentCommentService, dan DocumentCommentController) x
+=> Membuat load async parsial per box komentar (comments/{comment}/async), tombol Refresh di setiap box komentar, serta efek loading overlay dan spinner saat submit balasan atau edit komentar x
+=> Menjadikan sidebar drawer komentar (comments_drawer & comments_scripts) bersifat global di layouts/app.blade.php (@auth) agar dapat langsung digunakan di fitur manapun tanpa duplikasi @include x
+=> Memperbarui /master/role/{id}/createrolepermission dengan mengurutkan permission per card dari app.module.{action} diikuti app.module.feature.{action}, menyeragamkan tinggi card (300px) dengan overflow vertikal, menambahkan section panduan segregasi & pattern format permission, serta fitur search by DOM di setiap card x
+=> Memperbaiki error load data async pada /workspace/kanban-task?project_id=4&tab=documentation-hub-async (initQuickTaskDocDropzone & taskDocRepoBound) x
+=> Memperbarui .agents, .ai, dan documentation serta menyiapkan pesan commit & push ke GitHub x
+
+ 
+
+=> Membuat fitur CMS sendiri untuk mengedit content sendiri untuk semua jenis document dari source table yang berbeda dengan format route /workspace/cms/{doc_source}/{doc_type}/?id={id_doc}
+=> {doc_source} itu adalah menunjukkan table source document seperti : x
+- Sumber document dari BRD, FSD, Blueprints, ERD, ataupun template
+- Jadi /workspace/documentation/document-templates/21/editor ini nanti gak ada lagi untuk melakukan edit  
+- Tapi untuk /workspace/documentation/documents/40/view ini masih ada untuk editor content, hanya saja dia nanti melakukan iframe ke fitur cms tersebut 
+=> Buatkan implementation plan 
+
+=> Melakukan perancangan untuk templating dan documentation ERD dengan text editornya model table 
+
+=> Project Kanban itu ada untuk melakukan update project nya untuk metadata, tapi disesuaikan dengan autorisasi project ( role dan permission ) pada project tersebut 
+=> /workspace/kanban-task?project_id=6&tab=setting-async itu adain fitur untuk form update settingnya, tapi disesuaikan juga dengan autorisasi project pada project itu
+- Hilangkan juga button workspace setting
+
+=> Harusnya dibikin table baru khusus cms template dan juga di bikin ke relasi master doc type x
+
+- workspace_cms_templates
+- workspace_document_type
+- workspace_documenttype_has_template
+
+=> kemudian lakukan penyesuaian di layer aplikasinya 
+=> Lakukan juga penyesuaian relasi doc_type yang lama dan sesuaikan dengan relasi pada tabel baru tersebut 
+
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+INGAT!!! 
+
+
+=> ->can('PERMISSION_APPLICATION') merupakan autorisasi permission untuk level aplikasi untuk semua aplikasi, module dan fitur
+- Lookup ke table users, roles, permission, model_has_roles, role_has_permission
+
+=> ->middleware('project.can:{PERMISSION_PROJECT}') merupakan autorisasi permission untuk level project yang diberlakukan hanya untuk app workspace
+- Lookup ke table workspace_project_members, workspace_project_roles, workspace_project_permission, workspace_project_model_has_roles, workspace_project_role_has_permission
+
+
+=> Jenis Jenis Autorisasi Application
+
+- Module Action : app.module.{action}, contoh :
++ app.module.view
++ app.module.manage
++ app.module.add
++ app.module.delete
+
+- Module Feature Action : app.module.feature.{action}
++ app.module.feature.view
++ app.module.feature.manage
++ app.module.feature.add
++ app.module.feature.delete
+
+
+=> Jenis Jenis Autorisasi Project 
+
+- Module Action : module.{action}, contoh :
++ module.view
++ module.manage
++ module.add
++ module.delete
+
+- Module Feature Action : module.feature.{action}
++ module.feature.view
++ module.feature.manage
++ module.feature.add
++ module.feature.delete
+
+
+=> Intinya sebenernya autorisasi itu ngecek apakah user itu punya permission tersebut dengan melookup dari role pada user tersebut
+=> Jadi table yang penting itu adalah seperti role, user, permission, role_has_permission dan model_has_role untuk relasinya 
+- Untuk table yang lain itu hanya mapping berkaitan dengan format dan granualitas aja.  
+
+++++++++++++++++++++++++++++++++++++++++++++++++ RELASI AUTORISASI LEVEL APLIKASI +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+=> Tabel Terkait :
+
+- user
+- role 
+- permission
+
+=> Tabel Relasi 
+ 
+- model_has_permission
+- role_has_permission
+
+
+
+
+=> Relasi 
+
+- user <-> role <-> permission <-> module <-> app
+- user -> model_has_role ( user.id = model_has_role.model_id ) <-> role_has_permission ( model_has_role.role_id = role_has_permission.role_id ) <-> role ( model_has_role.role_id = role.id ) <-> permission ( model_has_permission.permission_id = permission.id ) <-> module <-> app
+
+
+- user <-> role (1 - 1) 
+- role <-> permission ( 1 - N )
+- permission   <->  module ( 1 - 1 )
+module <-> app  ( N - N )
+
+
+jadi ini autorisasi ini tuh sebenernya pengecekannya di role dan permission. Ngecek user permissionnya apa dari rolenya apa. Untuk module dan app itu hanya sebagai grouping level aja, yang nantinya bisa digunakan untuk proses mapping ke suatu layer aplikasi lebi lanjut dan kompeks
+
+ 
+
++++++++++++++++++++++++++++++  RELASI AUTORISASI LEVEL PROJECT +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+=> Tabel Master Authorization
+
+- workspace_projects;
+- workspace_project_roles
+- workspace_project_permissions
+
+=> Tabel Relasi
+
+- workspace_project_role_has_permissions --> Tabel untuk Mencatat role project itu permissionnya apa aja
+- workspace_project_model_has_role --> Tabel untuk Mencatat user itu ada di project apa dan punya role apa di project tersebut
+
+=> Relasi 
+
+
+=> Setiap user itu punya role yang berbeda beda pada setiap project kemudian itu tercatat dan di lookup pada table pivot relasi workspace_project_model_has_role
+
+
+++++++++++++++++++++++++++++++++++++++++++++++ RELASI AUTORISASI PROJECT DENGAN DOCUMENTATION +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+-- TABEL DAN RELASI ANTARA DOCUMENT DENGAN TEMPLATE CMS --
+
+=> Tabel Terkait
+
+- workspace_cms_templates
+- workspace_document_type
+
+=> Tabel Relasi 
+
+- workspace_documenttype_has_template
+
+
+=> Relasi 
+
+-> workspace_documents  <-> (1 - 1)  workspace_document_type  <->  ( N - N, pivot workspace_documenttype_has_template  ) workspace_cms_templates
+-> workspace_documents <-> 1 - 1  workspace_document_type, Artinya : 1 document punya 1 relasi dengan document type dan 1 document type punya 1 relasi dengan document
+-> workspace_document_type <-> N - N ( pivot workspace_documenttype_has_template  ) workspace_cms_templates, Artinya : 1 document type punya banyak relasi dengan cms template dan 1 cms template punya banyak relasi dengan document type dengan pivot  workspace_documenttype_has_template
+
+
+-- RELASI AUTORISASI DOCUMENTATION DENGAN PROJECT ( AUTORISASI LEVEL PROJECT )
+
+=> Jadi di fitur documentation itu sepenuhnya pake autorisasi aplikasi. Tapi kemudian untuk operasi CRUD nya itu diliat dari role dari setiap projectnya permissionnya. Karena balik lagi yang ditampilkan adalah document yang terkait dengan project yang dia punya. dan ngiket ke role project dengan permission apa aja yang dia punya pada project tersebut. 
+- Hal ini didukung karena setiap user itu bisa punya role yang berbeda beda di setiap project nya.
+- Jadi jika di fitur terkait module documentation itu CRUD nya tergantung pada role user tersebut di project brd nya berada. Misal kan :
+
+
+BRD 001 ada di Project A
+User sandi di Project A role nya Developer 
+Sedangkan Role Developer tidak punya permission Create, dan Delete
+Maka Artinya :
+
+- User Sandi tidak bisa menambahkan BRD pada project A 
+- User Sandi tidak bisa mendelete row data BRD yang terdaftar pada project A
+
+
+
+=> Jika project dihapus, maka documentsnya akan dia anggap sebagai Workspace Global. Atau bisa dikatakan Ketika project id nya null Ketika di join, maka dia akan di anggap sebagai Workspace Global
+
+
+
+
+
+
+
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+ 

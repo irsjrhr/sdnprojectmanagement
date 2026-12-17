@@ -84,13 +84,18 @@
                                     </button>
                                     @endif
                                     @can('workspace.kanban-project.delete')
-                                    <form method="POST" action="{{ route('workspace.kanban-project.destroy', $prj) }}" class="d-inline form-delete-async" data-confirm="Hapus proyek {{ $prj->title }}?">
-                                        @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn btn-sm btn-light text-danger border" title="Hapus Project">
-                                            <i class="fa-solid fa-trash"></i>
-                                        </button>
-                                    </form>
+                                    <button type="button"
+                                        class="btn btn-sm btn-light text-danger border btn-delete-project-impact"
+                                        data-id="{{ $prj->id }}"
+                                        data-code="{{ $prj->code }}"
+                                        data-title="{{ $prj->title }}"
+                                        data-impact-url="{{ route('workspace.kanban-project.delete-impact', $prj) }}"
+                                        data-delete-url="{{ route('workspace.kanban-project.destroy', $prj) }}"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#deleteProjectImpactModal"
+                                        title="Hapus Project">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
                                     @endcan
                                 </div>
                             </div>
@@ -105,7 +110,12 @@
 </div>
 
 @php
-    $projectsPayload = $projects->map(function ($prj) {
+    $projAuthSvc = app(\App\Services\WorkspaceServices\ProjectAuthorizationService::class);
+    $authUser = auth()->user();
+    $canAppUpdate = (bool) $authUser?->can('workspace.kanban-project.update');
+    $canAppDelete = (bool) $authUser?->can('workspace.kanban-project.delete');
+
+    $projectsPayload = $projects->map(function ($prj) use ($projAuthSvc, $authUser, $canAppUpdate, $canAppDelete) {
         return [
             'id' => $prj->id,
             'code' => $prj->code,
@@ -115,6 +125,7 @@
             'status' => $prj->status,
             'priority' => $prj->priority,
             'progress' => (int) ($prj->progress ?? 0),
+            'lead_user_id' => $prj->lead_user_id,
             'lead_name' => $prj->lead->name ?? '-',
             'start_date' => $prj->start_date?->format('Y-m-d'),
             'due_date' => $prj->due_date?->format('Y-m-d'),
@@ -122,6 +133,10 @@
             'done_tasks_count' => (int) ($prj->done_tasks_count ?? 0),
             'description' => $prj->description ?? '-',
             'url' => route('workspace.kanban-task', ['project_id' => $prj->id]),
+            'can_edit' => $canAppUpdate && $projAuthSvc->canPermissionInProject($authUser, (int) $prj->id, 'setting.manage'),
+            'can_delete' => $canAppDelete,
+            'impact_url' => route('workspace.kanban-project.delete-impact', $prj),
+            'delete_url' => route('workspace.kanban-project.destroy', $prj),
         ];
     })->values();
 @endphp

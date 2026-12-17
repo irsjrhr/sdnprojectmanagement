@@ -63,7 +63,7 @@
 
                             <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-1">
                                 <div class="d-flex align-items-center gap-3 fs-8 text-muted">
-                                    <span><i class="fa-regular fa-folder me-1"></i>{{ $doc?->project?->title ?? 'Workspace Global' }}</span>
+                                    <span><i class="fa-regular fa-folder me-1"></i>{{ $doc?->project?->title ?? 'Workspace Global (Tidak Terikat Project)' }}</span>
                                     <span><i class="fa-regular fa-user me-1"></i>{{ $ver->releaser->name ?? 'System' }}</span>
                                 </div>
                                 <div class="d-flex align-items-center gap-2">
@@ -76,7 +76,7 @@
                                         data-date="{{ $dateLabel }}"
                                         data-title="{{ $doc->title ?? 'Dokumen' }}"
                                         data-code="{{ $doc->doc_code ?? '-' }}"
-                                        data-project="{{ $doc?->project?->title ?? 'Workspace Global' }}"
+                                        data-project="{{ $doc?->project?->title ?? 'Workspace Global (Tidak Terikat Project)' }}"
                                         data-changelog="{{ $ver->changelog ?: 'Pembaruan versi dokumen.' }}"
                                         data-author="{{ $ver->releaser->name ?? 'System' }}"
                                         data-download="{{ $doc ? route('workspace.kanban-task.documents.download', $doc->id) : '' }}">
@@ -130,14 +130,16 @@
             @php
                 $projAuth = app(\App\Services\WorkspaceServices\ProjectAuthorizationService::class);
                 $currentUser = auth()->user();
-                $groupedMatrix = $matrixDocs->getCollection()->groupBy(fn ($d) => (int) ($d->project_id ?? 0));
+                $groupedMatrix = $matrixDocs->getCollection()
+                    ->groupBy(fn ($d) => (int) ($d->project_id ?? 0))
+                    ->sortBy(fn ($items, $pid) => (int) $pid === 0 ? 1 : 0);
             @endphp
             @foreach ($groupedMatrix as $pid => $projectDocs)
                 @php
                     $pid = (int) $pid;
                     $firstDoc = $projectDocs->first();
                     $projCode = $firstDoc?->project?->code ?? 'GLOBAL';
-                    $projTitle = $firstDoc?->project?->title ?? 'Workspace Global';
+                    $projTitle = $firstDoc?->project?->title ?? 'Workspace Global (Tidak Terikat Project)';
                     $canBumpDoc = $pid > 0 ? $projAuth->canPermissionInProject($currentUser, $pid, 'documentation.upload') : $projAuth->isSuperAdmin($currentUser);
                     $roleInfo = $pid > 0
                         ? $projAuth->getUserProjectRoleInfo($currentUser, $pid)
@@ -181,7 +183,7 @@
                                     <span class="doc-type-pill {{ $pillClass }}">{{ $docType }}</span>
                                     <span class="badge bg-light text-muted border font-mono fs-8">{{ $doc->doc_code }}</span>
                                     <span class="badge bg-success-subtle text-success border border-success-subtle font-mono fs-8">{{ $doc->latest_version }}</span>
-                                    <span class="badge bg-light text-dark border fs-8">{{ $doc->project->title ?? 'Workspace Global' }}</span>
+                                    <span class="badge bg-light text-dark border fs-8">{{ $doc->project->title ?? 'Workspace Global (Tidak Terikat Project)' }}</span>
                                 </div>
                                 <h5 class="fw-bold text-dark mb-1">{{ $doc->title }}</h5>
                                 <div class="fs-8 text-muted d-flex flex-wrap align-items-center gap-3">
@@ -265,7 +267,7 @@
                                                             data-date="{{ $revDateLabel }}"
                                                             data-title="{{ $doc->title }}"
                                                             data-code="{{ $doc->doc_code }}"
-                                                            data-project="{{ $doc->project->title ?? 'Workspace Global' }}"
+                                                            data-project="{{ $doc->project->title ?? 'Workspace Global (Tidak Terikat Project)' }}"
                                                             data-changelog="{{ $rev->changelog ?: 'Pembaruan versi dokumen.' }}"
                                                             data-author="{{ $rev->releaser->name ?? 'System' }}"
                                                             data-download="{{ route('workspace.kanban-task.documents.download', $doc->id) }}">

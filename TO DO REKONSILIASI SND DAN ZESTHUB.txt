@@ -1,0 +1,3593 @@
+==============================  TO DO REKONSILIASI SND DAN ZESTHUB ( NEW ARCHITECTURE ABSTRACTION PIPELINE SERVICES ) ==================================
+
+
+=> Membuat controller, method dan route dengan di controllernya ada di folder Recon_SND_ZH dengan : x
+
+- InventoryReconciliationDashboard.php
+- RawDataZhPage.php
+- RawDataSndPage.pshap
+
+
+=> Membuat view ui tampilan dengan folder Recon_SND_ZH : x
+
+- inventory-reconciliation-dashboard.blade.php
+- raw-data-zh.blade.php (Audit data mentah zH)
+- raw-data-snd.blade.php (Audit data mentah SND)
+
+
+=> Membuat Models di folder Models/Recon_SND_ZH :x
+
+- InventoryReconciliation.php
+- ZhStockRawRecord.php
+- SndStockRawRecord.php
+
+
+=> Membuat Service dengan folder Recon_SND_ZH x
+- InventoryReconciliationService.php
+
+
+
+=> Membuat folder tersendiri untuk setiap view yang ada di folder Recon_SND_ZH  x
+- Setiap folder Namanya seperti pada file name view yang sekarang 
+- Nah di dalam folder tersebut, nama file view nya itu nanti jadi index.blade.php
+- Sesuaikan dengan codebase terkait lainnya 
+
+
+=> Membuat konsep view index async di folder view Recon_SND_ZH untuk setiap tabel data dengan : x
+- Pada controller nama method nya itu index_async 
+- Lakukan dengan notasi jquery ajax
+- Nama file asynchronousnya untuk adalah index_async 
+
+
+=> Membuat Folder baru pada view Recon_SND_ZH dengan judul folder utility x
+=> Pada folder utility tersebut tolong buatkan view Bernama modal update x
+=> View modal tersebut itu adalah modal update menyesuaikan update form pada fitur reconciliation/raw-data-zh dan  reconciliation/raw-data-snd x
+=> Kemudian di fitur reconciliation/raw-data-zh dan reconciliation/raw-data-snd ubah x
+
+
+=> Membuat modal loading skema dengan id modal_load_process seperti di talenta pada fitur view reconciliation/raw-data-zh dan reconciliation/raw-data-snd, taro di folder utitlity x
+=> Membuat proses upload menjadi asynchronous x
+=> Setelah submit form upload file, sembunyikan modal uploadnya dan munculkan dan jalankan skema modal loading modal_load_process 
+
+=> Menyimpan semua kode css yang ada di view pada Recon_SND_ZH itu ke file assets/css/reconcile.css x
+=> Menyimpan semua kode js yang ada di view pada Recon_SND_ZH itu ke file assets/js/pages/reconcile.js  x
+=> Berikan komentar untuk setiap method atau fungsi pada reconcile.js  x
+=> Terapkan fungsional programming dan DRY pada reconcile js nya  x
+
+
+=> Pertanyaan :
+- Berarti logging itu I/O itu ada di class business, jadi sebenernya kalo di behavior business classnya tidak terdapat pencatatan logging x
+
+
+=> Membuat skema ResponseContract untuk Seluruh BusinessClass, Facecade baik dari processing Asnchronous ataupun Synchronous. Tetapkan juga Core/Pattern untuk ResponseContractnya  x
+
+
+=> Untuk modal load process recon SND ZH, jadi Ketika form upload file di submit, maka yang muncul pertama itu floatingProcessWidget baru kan nanti Ketika klik widgetnya tersebut akawn muncul modal_load_process nya x
+
+=> Melakukan remake fitur dashboard rekonsiliasi dengan route /reconciliation/dashboard untuk viewnya dengan referensi template html Template_dashboard_recon_snd_zh x
+
+=> Membuat Service dengan folder Recon_SND_ZH itu menerapkan arsitektural Services Pipeline seperti folder TalentaServices  x
+=> Memecah secara services BusinessClass terkait  x
+=> Membuat skema logging untuk Services terkait pada Modul Services Recon_SND_ZH baik codebase ataupun table database loggingnya.  x
+- Untuk databasenya jangan migration ataupun seedeer, tapi buatin sql server  x
+
+
+=> Memodifikasi response nya itu untuk controller ataupun sisi client dibalikin dalam bentuk array associatif njirr jangan object gituh dah untuk code pattern untuk TalentaServices dan Recon_SND_ZH x
+
+=> Standarisasi Response Contract itu yang ada di dalam Process Async dan Process Sync, seharusnya adanya di setiap method pada setiap class BusinessClass agar memudahkan pembacaan kode dan source of truth dari setiap result  x
+- Process Pipeline hanya berfungsi sebagai bentuk Decision processing jenis apa yang digunakan oleh Business Unit Synchronous kah atau Asynchronous  
+=> Melakukan modifikasi logic query itu adanya di services architecture pada business class services njirr, dan berkaitan dengan Request itu di kirimkan melalui DTO terkait ( Buat apa ada DTO kalo gak bisa digunakan ). Lakukan dengan teliti untuk TalentaServices dan Recon_SND_ZH juga controller terkait x
+
+
+=> Menambahkan kolom user_login_payload pada tabel RECON_integration_service_logs dan mengisinya dengan payload user login yang sekarang ada di kolom user_login  x
+- Hanya buatkan sql ddl nya dan jangan buatkan file migration ataupun seeder 
+- Sesuaikan dengan codebase terkait
+=> Nah kolom user_login akan diisi hanya akun user yang sedang login nya aja  x
+
+=> Menghapus kolom id_transaction pada tabel RECON_integration_service_logs x
+- Hanya buatkan sql ddl nya dan jangan buatkan file migration ataupun seeder 
+- Sesuaikan dengan codebase terkait 
+
+
+=> Membuat atau Menyesuaikan dokumentasi terkait command terkait arsitektur pipeline services x
+=> Mereorginized File Command terkait arsitektur pipline services pada satu folder bernama CommandArchitectureServicePipeline x
+=> Melakukan Testing dari perombakan reorginized command tersebut x
+=> Membuat atau Menyesuaikan dokumentasi untuk fitur, services, model, command dan arsitektur terkait Talenta x
+=> Membuat atau Menyesuaikan dokumentasi untuk fitur, services, model, command dan arsitektur terkait Recon_SND_ZH x
+
+
+=> Pertanyaan :  x
+- Ini berarti Ketika proses upload raw data SND dan raw data ZH dilakukan, apakah sudah masuk ke table log RECON_integration_service_logs untuk kedua proses upload tersebut.  
+- Berarti ini satu log yang sama donk baik abstraksi Logging ataupun model loggingnya untuk kedua proses tersebut 
+- Kalo misal lagi proses upload dan validasi rekonsil stok 
+- JAWABANNYA : SEMUA UPLOAD BERADA PADA PROSES LOG DAN TABEL YANG SAMA
+
+=> Memisahkan antara proses parser dengan proses validasi import. bedakan dengan method nya parser xml itu akan menghasilkan atau mengembalikan suatu struktur data yang akan dilempar ke method validasinya, dan kemudian method validasi akan menghasilkan return berhasil atau tidak beserta alasannya x
+=> Modifikasi controller di Recon_SND_ZH perbarui nama controller nya ada Controller nya gituh untuk nama Controller dan File Controllernya. Contoh RawDataSndPage.php jadi RawDataSndController 
+
+=> Membuat fitur Raw Data Master untuk upload file.  x
+- Buat view dan fitur nya sama dengan yang raw data SND dan raw data ZH
+
+=> Membuat fitur UI button untuk generate template download untuk fitur : x
+- Raw Data Master 
+- Raw Data SnD 
+- Raw Data ZH
+
+=> Membuat fitur UI button untuk export download untuk fitur :
+- Raw Data Master 
+- Raw Data SnD 
+- Raw Data ZH
+
+
+=> Membuat fitur logging untuk rekonsiliasi stok x
+
+
+
+
+=> Membuat suatu skema dimana adanya konfig secara env ataupun codebase logic agar kita bisa mengatur pipeline stage untuk FACECADE_PIPELINE dan PROCESSING_PIPELINE bisa tercatat di database atau tidak. ( Buatkan implementation plannya )
+=> Membuat antisipasi behavior ketika sedang melakukan proses upload dan validasi rekonsiliaasi stok, kemudian user tidak sengaja melakukan refresh, itu gimana ? ( Diskusikan dan buat implementation plannya )
+
+=> Membuat property Request yang menampung input request pada DTO setiap service, dengan tujuan agar proses input apapun even dari request diterima dan diolah hanya pada abstraksi layer service pipeline
+
+=> Membuat Fitur dan Service melakukan Getting Data dengan API Interface untuk fitur :
+- Master Raw
+- Snd Raw
+- ZH Raw 
+
+
+=> Melakukan identifikasi tarikan raw data stok SND 
+=> Melakukan identifikasi tarikan raw data stok ZH 
+=> Melakukan identifikasi data flow  untuk rekonsiliasi antara data stok SND dengan data stok ZH berdasarkan tarikan raw data nya 
+=> Membuat dan menyesuaikan rancangan table Recon data dari table data yang sudah ada  x
+=> Menyesuaikan rumus services juga view rekon yang terkait  x 
+
+
+=> Membuat atau menyesuaikan Facecade, BusinessClass, dan Command untuk import/upload file berdasarkan template SND yang diberikan pak teguh ( Subjek Bengkulu Kota.xlsx ) x 
+=> Melakukan Refactor step step iterasi untuk struktur dan kalkulasi import upload untuk SndStockRawService dengan method importUploadedSndFile x
+=> Membuat Facecade, BusinessClass, dan Command  untuk generate template file berdasarkan template SND yang diberikan pak teguh ( Subjek Bengkulu Kota.xlsx ) x -----> PERLUNYA ADA TINJAUAN TEWNTANG BEHAVIORNYA
+
+=> Menghapus Facecade dan BusinessClass dan codebase berkaitan dengan MasterRaw x
+=> Menghapus fitur upload MasterRaw  x
+=> Melakukan mapping pada service Snd Stock dari file SND yang di upload : 
+- Mapping Branch dan Region diambil dari Sheet Selected Parameter  
+
+=> Membuat validasi untuk parsing dari file yang sudah di upload pada SndStockRawService dengan method importUploadedSndFile 
+
+=> Membuat Facecade, BusinessClass, dan Command untuk import/upload file berdasarkan template ZH yang diberikan pak teguh ( COMING SOON ) 
+=> Melakukan Refactor step step iterasi untuk struktur dan kalkulasi import upload untuk ZhStockRawService dengan method importUploadedZhFile
+=> Membuat validasi untuk parsing dari file yang sudah di upload pada SndStockRawService dengan method importUploadedZhFile ( COMING SOON )
+=> Membuat Facecade, Business Class untuk generate template file berdasarkan template SND yang diberikan pak teguh ( COMING SOON )
+
+
+
+
+=> Membuat kolom baru dari sheet selected parameters yang menyimpan informasinya pada table RECON_integration_service_logs
+- Tanggal 
+- Gudang 
+- Print Date Time 
+- Hirarki Produk 
+- Status Stock
+- Level Hirarki
+- Note : Jadikan dalam bentuk sql query ddl
+
+
+=> Membuat kolom baru dari sheet selected parameters yang menyimpan informasinya pada table RECON_inventory_reconciliations dengan kolom : x
+- Tanggal 
+- Gudang 
+- Print Date Time 
+- Hirarki Produk 
+- Status Stock
+- Level Hirarki
+- Note : Jadikan dalam bentuk sql query ddl
+=> Menambahkan kolom branch_code pada RECON_inventory_reconciliations, buatkan sql server ddlnya  x
+=> Pada SndExcelParser itu pada method mapping_branchRegion(), tolong mapping ke table mst_branches dari nilai distributor_key itu nilai dari kolom external_name yang ambil territory_code dan branch_name kemudian itu diisi ke branch_code dan branch_name pada RECON_inventory_reconciliations x
+=> Meminta data dari RECON Zesthub dan SND dashboard pak teguh x
+
+=> Memperbaiki input tanggal  periode rekonsiliasi dengan format calendar. x
+=> Membuat validasi untuk setiap file upload SND x
+
+
+=> Membuat SP by parameter untuk dashboard rekonsiliasi untuk tab rekonsiliasi Transaksi dengan nama SP sp_Get_SND_ZH_SummaryStockRecon X
+
+=> Membuat ETL untuk variasi sheet yang banyak pada template SND  x
+- Jadi template uploadnya itu sheetnya itu bisa Sheet 1, Sheet 2, Sheet 3, ..... Sheet n. Nah itu yang di ETL menjadi sebuah row dalam raw data pada RECON_stock_raw_records. Kemudian untuk sheet Selected Parameters yaa diambil juga karena udah pasti tuh setiap 1 file ada 1 sheet selected parameters. X
+
+
+=> Mengubah agar nilai pada kolom reconcialiation_date di table RECON_stock_raw_data itu diisi dari tanggal pada selected parameter ( sesuaikan codebase kolomnya ) x
+=> Menyesuaikan codebase untuk penambahan kolom pada table RECON_stock_raw_data dengan kolom opening_value_snd dan closing_value_snd   x
+
+
+=> Membuat SP untuk table rekonsiliasi saldo based on SP sp_Get_SND_ZH_SummaryStockRecon dengan nama sp_Get_SND_ZH_SummaryStockRecon_saldo dan catatan : x
+- SND : Summary Opening Stock By Cabang dan Territory
+- ZH : Summary Closing Stock By Cabang dan Territory
+
+
+=> Membuat method untuk melakukan eksekusi SP sp_Get_SND_ZH_SummaryStockRecon pada ReconciliationAnalyticsService.php, ini koneksi di sdndwh ( Buat notasi koneksi sendiri pake query builder dan JANGAN SAMPE MELAKUKAN QUERY DROP ATAUPUN DELETE!!!!!!! FOKUS HANYA GET DATA BY SP ) dengan nama methodnya EXEC_SP_SummaryStockRecon()
+=> Membuat method untuk melakukan eksekusi SP sp_Get_SND_ZH_SummaryStockRecon_saldo pada ReconciliationAnalyticsService.php di sdndwh ( Buat notasi koneksi sendiri pake query builder dan JANGAN SAMPE MELAKUKAN QUERY DROP ATAUPUN DELETE!!!!!!! FOKUS HANYA GET DATA BY SP ) dengan nama methodnya EXEC_SP_SummaryStockReconSaldo()
+=> Membuat method khusus untuk mengambil grafik dengan basis sp sp_Get_SND_ZH_SummaryStockRecon_saldo yang rincian grafik nya pada ReconciliationAnalyticsService.php :
+- Grafik SND vs zH Comparison
+- Grafik Status Breakdown
+- Grafik Multi-Period Trend
+- Grafik Top 5 Branches
+
+=> Membuat Facecade untuk memanggil EXEC_SP_SummaryStockRecon()  x
+=> Membuat Facecade untuk memanggil EXEC_SP_SummaryStockRecon_saldo dan method method yang berhubungan dengan grafik tadi x
+=> Kemudian lakukan penyesuaian pada controller dan view terkait dashboard rekonsil x 
+=> Kemudian buatkan file terpisah untuk dokumentasi, .agents, dan .ai untuk hal ini x
+
+=> Mengubah card pada row section PERSISTENT EXECUTIVE 4-SYSTEM WIDGETS (DML, SND, ZESTHUB, ODOO) menjadi data dinamis xx
+
+=> Menambahkan filter region pada sp_Get_SND_ZH_SummaryStockRecon dan sp_Get_SND_ZH_SummaryStockRecon_saldo, kemudian menyesuaikan bentuk filter nya juga
+
+=> Mengubah tipe data pada kolom periode menjadi integer tapi nilainya concat antara tahun dan bulan, contoh Juli 2026 maka 202606 ( BTW INI PERLU DI DISKUSIKAN DAN IMPLEMENTATION PLANNYA APAKAH BANYAK YANG HARUS DIUBAH ATAU TIDAK )
+
+
+Folder 12082026 x 
+
+
+
+=> Membuat button dan modal untuk detailing GAP pada setiap kolom pada table Rekonsiliasi Transaksi pada dashboard rekonsiliasi 
+=> Membuat button dan fitur extract ataupun copy untuk message que que Ketika upload bulky raw data snd sudah selesai.
+=> Analisis Transaction Gap 
+=> Analisis Nilai Adjusment Stock
+
+
+
+==> Group BY itu mengumpulkan where untuk semua data row dari kolom yang di pilih dalam 1 kelompok data 
+
+
+=> Penyesuaian filter aplikasi pada tab rekonsiliasi transaksi untuk perubahan SP yang sekarang untuk periode, kita lakukan logic nya itu range date dari tanggal 01 sampe 31 karena kita tidak capture Period bulannya, melaainkan PeriodDate nya yang dimana keknya kita harus bikin logic execption di filter datenya. Karena inputan filter saat periode itu hanya mengambil 2026-08 sedangkan di SP_Get_SND_ZH_SummaryStockRecon_transaksi itu yang masuk adalah filter date dan diolah berdasarkan range datenya karena yaa patorkannya filter dengan bentuk tanggal
+- Analisis dulu dan buatkan implementation plannya 
+
+
+=> Membuat filter by business unit 
+=> Realisasi mockup baru
+
+
+
+
+=> Menambahkan kolom upload_stock_snd ( jadikan ini sql query ddl )
+=> Menambahkan kolom opening_stock_snd ( jadikan ini sql query ddl )
+=> Memberlakukan algoritma untuk opening_stock_snd dan closing_stock_snd :
+
+
+Tgl	upload_stock_snd	opening_stock_snd	closing_stock_snd
+
+
+1	20			null			20
+
+2	30			20			30
+
+3	40			30			40
+
+4 ----------------------- LIBUR ---------------------------------------
+
+5	50			40			50
+
+
+
+
+Catatan : 
+
+- Ini berada di modul folder services Recong_SND_ZH dna ikuti service pipelinnya
+- nilai opening_stock_snd diambil dari nilai row file terakhir upload 
+- based file upload pertama kali, maka opening_stock_snd dibiarkan null
+- nilai upload_stock_snd itu merupakan stock yang di upload pada file yang merupakan penjumlahan kolom cs_in_pcs, dz_in_pcs, pcs_in_pcs 
+- Buatkan implementation plannya
+
+
+
+			
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
+
+
+=> ZH Interface Tidak ada upload dan datanya diambil dari principal interface 
+=> Stock in dan Stock out diambil dari primary dan secondary principal interface 
+- Stock In : GR dan GIR ( Terima PO dan Return Customer )
+- Stock Out : GI dan RTU ( Return ke supplier dan GI Sales )
+- Beginng dan Closing Stock : Stock Posting Date Principal Interface
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++ 
+
+====== Rekonsiliasi Stok =====
+
+
+=> Melakukan pemisahan view untuk Rekonsiliasi Saldo dengan Rekonsiliasi Transaksi dengan pendekatan asynchronousX 
+=> Untuk folder view nya tolong satukan pada folder yang sama pada folder inventory-reconciliation-dashboard X
+=> Kemudian untuk nama method nya dan nama file viewnya pake nama nya pake depan dengan awalan index_{nama_view_spesifik}_async dan lakukan penyesuaian codebaseX 
+
+=> Menambahkan row untuk menampilkan kolom SND, ZH, DML, dan ODOO yang disesuaikan dnegan template DASHBOARD_INVENTORY_PATTERN X
+=> Merapihkan section parameter agar kolom dan rownya rapih X
+=> Menghilangkan row executive-kpi-grid yang kolomnya isinya card total X
+=> Menghilangkan overview-dual-grid card Ringkasan X
+=> Untuk recon-chart-card dengan judul recon-chart-card, untuk tab char Number of SKUs X
+=> Untuk recon-chart-card dengan Status Breakdown, samakan chart dan apa yang menjadi perbandingannya dengan Template Aplikasi Yang  XDASHBOARD_INVENTORY_PATTERN X
+=> Untuk recon-chart-card dengan Top Branch itu jadikan untuk 5 cabang dan sesuaikan dengan template aplikasi yang DASHBOARD_INVENTORY_PATTERN X
+
+=> Identifikasi pipeline data zesthub dari principal interface X
+=> Identifikasi flow rekon data Ketika data SND RAW dan ZH RAW masuk ke system database ( By Upload atau Scheduler data ) X
+
+
+=> Optimalisasi code pada setiap method yang berkaitan dengan grafik pada Business Class ReconciliationAnalyticsService
+- Method yang berbasis dari sp SP_Get_SND_ZH_SummaryStockRecon dan sp_Get_SND_ZH_SummaryStockRecon_saldo itu datanya diambil sekali saja, kemudian method grafik tersebut membangun dataset dari basis data yang sudah diambil sebelumnya 
+=> Jadi Plannya adalah gini : 
+
+--- index_transaksi_async
+- pada InventoryReconciliationFacade buatkan 1 method facecade yang menjalankan dan mengembalikan secara synchronous data SP_Get_SND_ZH_SummaryStockRecon dan itu akan dijalankan di controller InventoryReconciliationDashboard pada method index_transaksi_async kemudian itu sebagai dataset Utama Ketika method view tersebut di buka dan dijalankan x
+- Setelah itu buatkan 1 method facecade yang menjalankan dan mengembalikan method method yang membangun dataset grafik secara synchronous yang datanya tersebut dibangun based on data sp_Get_SND_ZH_SummaryStockRecon yang sebelum di eksekusi dan dijalankan x
+- Sooo, dataset sp_Get_SND_ZH_SummaryStockRecon ini akan dipoer ke method method build grafik dataset melalui DTO yang dibangun. Sehingga terciptanya pipeline log yang sudah sesuai dengan arsitektural x
+
+=== REFACTOR CLEAN CODE 
+
+
+=> SP_Get_SND_ZH_SummaryStockRecon_saldo gua pingin ubah alur datanya, jadi walaupun  start dan end date itu null itu tetap bisa menampilkan data yang berarti ALL X
+=> Kemudian untuk SP_Get_SND_ZH_SummaryStockRecon_saldo dan SP_Get_SND_ZH_SummaryStockRecon tolong tambahkan pada masing masing table temp akhir itu kolom periode date yang menjadi kolom untuk di filter rentang tanggal  X
+=> JANGAN DEPLOY SCRIPT SPNYA LANGSUNG KE SERVER, UBAH AJA DI sql nya, biar gua yang ubah di sql servernya  X
+=> Membuat dokumentasi untuk kolom apa saja yang digunakan untuk melakukan filtering territory, sku, dan date untuk  SP_Get_SND_ZH_SummaryStockRecon_saldo dan SP_Get_SND_ZH_SummaryStockRecon x
+
+=> Mengubah ReconciliationAnalyticsService menjadi InventoryReconciliationService dan melakukan penyesuaian codebase yang berkaitan. Hal ini dilakukan karena facecade yang di gunakan itu InventoryReconciliationFacecade, jadi Namanya itu punya korelasi sehingga mudah untuk di baca dan di maintance x
+
+=> Melakukan pengubahan nama SP SP_Get_SND_ZH_SummaryStockRecon menjadi SP_Get_SND_ZH_SummaryStockRecon_transaksi, dan lakukan penyesuaian codebase, jadi method atau apapun yang berkaitan dengan eksekusi sp tersebut harus ada tambahan _transaksi di nama method nya.  ( JANGAN DEPLOY SPNYA NJIRR, CUKUP LAKUKAN PENYESUAIAN CODEBASE BERKAITAN DENGAN SP YANG DIUBAH TERSEBUT NAMANYA ) X
+=> Melakukan penyesuaian untuk method atau apapun yang berkaitan dengan eksekusi sp SP_Get_SND_ZH_SummaryStockRecon_saldo  harus ada tambahan _transaksi di nama method ataupun apapun, kemudian lakukan penyesuaian codebase ( JANGAN DEPLOY SPNYA NJIRR, CUKUP LAKUKAN PENYESUAIAN CODEBASE BERKAITAN DENGAN SP YANG DIUBAH TERSEBUT NAMANYA ) X
+
+=> Nah Logic nya gini, kalo misalnya parameter tersebut semuanya menerima nilai NULL, maka dia akan menampilkan data null. Tapi jika ada isinya maka dia akan mengembalikan data sesuai dengan query logic intinya dan parameter yang lama yang akan diisi dengan nilai yang masuk kemudian menjalankan query logic. x Data kosongnya juga sesuaikan dengan struktur data result nya broo tapa menganggu logic query sp yang sudah ada. ( JANGAN LAKUKAN DEPLOY SP MANUAL FA) x
+=> Kemudian parameter defaultnya jangan diisi all gituh, tapi NULL pada code aplikasinya. Supaya datanya itu emang based on SP aja. x
+=> Kemudian untuk filter Peridoe, Rentang Tanggal, Region, Cabang, Ataupun Pencarian SKU itu buat nilai awalnya null. Karena itu yang akan dikirimkan ke SP menjadi data kosong. x
+=> Lakukan juga penyesuaian ke codebase aplikasi controller, method, view, service, pipeline terkaikt x
+=> Buatkan Plan Implementation nya x
+=> Buat Konsep Logic Exception gini juga : x
+- @StartDateInput, @EndDateInput, @TerritoryCodeInput, @SKUCodeInput itu nilainya NULL semua atau default, maka kembalikan data kosong dan jangan eksekusi query code base Utama
+- @StartDateInput, @EndDateInput, @TerritoryCodeInput, @SKUCodeInput itu nilainya ada yang ALL, yaa berarti  @StartDate, @EndDate, @TerritoryCode, @SKUCode 
+@StartDate, @EndDate, @TerritoryCode, @SKUCode itu nilainya NULL, Tapi kalo diisi dengan nilai lain yaudah jadiin itu nilai parameter tersebut sebagai bahan filter
+- Behavior ini tidak akan mengganggu logic dari query filter Utama, tapi menjadi exeption kode logic aja antara parameter yang diinputkan dengan query logic agar menjaga logic
+- TAPI INGATT !! Parameter asli dari logic query itu tetap @StartDateInput, @EndDateInput, @TerritoryCodeInput, @SKUCodeInput dengan kalo nilai NULL dia akan melakukan filtering untuk mengambil   
+ 
+
+=> Ubah nama method dan view index_stock_async menjadi index_stocksaldo_async dan lakukan penyesuaian codebase dan dokumentasi  X
+=> Ubah nama method dan view table_stock_async menjadi table_stocksaldo_async dan lakukan penyesuaian codebase dan dokumentasi X
+=> Ubah nama method dan view index_transaksi_async menjadi index_stocktransaksi_async dan lakukan penysuaian codebase dan dokumentasi   X
+=> Ubah nama method dan view table_transaksi_async menjadi table_stocktransaksi_async dan lakukan penyesuaian codebase dan dokumentasi X
+=> Membuat skema fallback Ketika data tidak berhasil ke load atau terkena RTO maximum load jadi ada pemberitahuan kayak toast gitu, nah sesuaikan juga view async dan tab navigasinya njirr X
+
+=> Mengubah nama class service ReconciliationAnalyticsService menjadi InventoryReconciliationService dan lakukan penyesuaian kodenya 
+
+
+++++ Perubahan Konsep View dan Pengambilan Data ( dev-reconSNDZH-2 )
+
+=> Menggabungkan tab Saldo Stock dan Transaksi ke dalam satu view Laravel. x
+=> Perpindahan antar-tab diatur menggunakan konsep hide dan show dengan jQuery, tanpa perlu memuat ulang seluruh halaman. x
+=> Pengambilan Data via API  x
+
+=> Data pada setiap section diambil melalui request API secara terpisah  x
+=> Implementasi pengambilan data menggunakan jQuery AJAX untuk kebutuhan tabel maupun grafik. x
+=> Setiap section memiliki alur request data masing-masing agar lebih mudah dalam melakukan tracking dan debugging. x
+
+=> Tujuan Perubahan Konsep  x
+
+- Meminimalkan rendering ulang halaman.
+- Mengurangi beban pemuatan data yang besar secara bersamaan.
+- Mempermudah tracking dan debugging data pada setiap section.
+- Meningkatkan efisiensi pemuatan data dan responsivitas tampilan aplikasi.
+
+
+
+=> Membuat modal dengan id modalReconDocKnowledge pada index.blade.php yang isinya beberapa tab section :  x
+- Tab untuk menjelaskan secara pengantar dan teorikal maksud dan tujuan dari dashboard rekonsiliasi inventory stock ini 
+- Tab untuk user guide dari fitur pada dashboard rekonsiliasi ini 
+- Tab untuk menjelaskan data dari dashboard rekonsil ini, seperti SP, data flow pipeline, sumber data, dan lainnya yang berkaitan dengan dashboard based on SP 
+- Tab untuk menjelaskan processing terbentuknya data stock dan transaksi seperti dari user mulai upload dan lainnya 
+- Tab untuk menjelaskan konsep dan skema load data untuk view, route, dan lainnya pada sisi layer aplikasi ( Laravel )
+- Tab untuk menjelaskan konsep dan skema services pipeline yang berjalan pada dashboard 
+- Taro button triger untuk modal tersebut di header dashboard dengan menggantikan tombol Cetak/Print 
+
+
+
+=> Membuat Filter Business Unit 
+=> Tampilan Tabel di Rekonsiliasi Stock Saldo itu di satuan untuk kolom stok SND dan Stok ZH di 1 row yang sama
+=> Menghilangkan kolom Status Aging pada Tabel Rekonsiliasi Stock Saldo ( Hilangkan di view HTMLnya aja ) X
+=> Pada Tab Rekonsiliasi Saldo Stock Untuk card widgetnya itu di jadikan dinamis bro nilainya berdasarkan data set yang di load dan tuker row antara box card widget dengan row box filter nya. Terapkan juga shimmer load X
+
+=> Membuat modal pada reconciliation/raw-data-snd yang berisi tab tab nav gituh yang setiap tab itu berisi terkait Pengantar, User Guide, Data Flow, Flow Process, Validasi Process dan hal lainnya yang berkaitan dengan proses tersebut x
+- Pada modal user guide di dashboard http://127.0.0.1:8000/reconciliation/dashboard, itu tolong tambahkan section content yang membahas terkait dengan validasi terkait filter dan penjelasan beserta tujuannya x
+
+
+
+
+
+
+
+
+
+============================ OPTIMALISASI DAN ETL SECTION STEP ===========================
+
+=> Optimalisasi query dan code method yang berkaitan untuk mengambil data master filter Cabang dan Region, itu agar disimpan di local data persistence
+
+=> (IN DISCUSS  ) Maka akan Sulit untuk membuat pagination di sisi SP. Karena setiap pagination itu berubah, maka otomatis chart akan menampilkan data sesuai dengan data pada pagination tersebut. Jadi bisa dikatakan kalo dengan flow data SP logic sekarang, maka ketika pagination chart hanya akan menampilkan data statistik sebagian saja bukan semua data mengikuti data paginationnya. Contoh : Jika data SP keseluruhan pada ULI Bengkulu Kota harusnya ada 100, kemudian karena adanya pagination hanya tampil 10, maka yang terjadi chart hanya akan menampilkan statistik data ULI Bengkulu Kota dari 10 data pagination tersebut ( BTW INI SEBENARNYA PROBLEM SP DENGAN TAMPILAN VIEW NYA ITU YANG REKONSILIASI STOCK SALDO BASE KARENA ADA KOMPLEKSITAS TERKAIT DATA UNTUK VIEW CHART. KALO YANG REKONSILIASI STOCK TRANSAKSI ATAU DOC VS DOC HARUSNYA AMAN KARENA TIDAK ADA KOMPLEKSITAS DATA UNTUK VIEW CHART  )
+
+=> Membuat validasi Ketika pindah tab di dashboard rekonsile. Jalo missal ada process asynchronous atau load data async SP yang sedang berjalan, maka jangan izinkan dia untuk pindah dan berikan toast pemberitahuan agar menunggu sampe prosesnya selesai terlebih dahulu. Hal ini dilakukan agar tidak terjadinya penumpukan proses cook di background controller dan service saat handling SP dan bisa bisa backend jebol ataupun lack memorie
+
+++++ OPTIMALISASI TAB SECTION REKONSILIASI SALDO ( SP_Get_SND_ZH_SummaryStockRecon_saldo )
+
+=> Menambahkan indexing query pada SP_Get_SND_ZH_SummaryStockRecon_saldo  x
+
+=> Penerapan Gimana caranya membuat pagination dari sisi SP tapi tanpa mempengaruhi perhitungan dari grafik :
+- Membuat 2 SP Terpisah yaitu SP untuk mengambil data table untuk paginationnya tersebut ( SP_Get_SND_ZH_SummaryStockRecon_saldo )  dan SP untuk mengambil data chart keseluruhan tapi dengan query logic yang sama x
+
+=> Membuat SP_Get_SND_ZH_SummaryStockRecon_saldo_chart untuk mengambil data chart tapi dengan query logic yang sama dengan SP_Get_SND_ZH_SummaryStockRecon_saldo x
+=> Membuat method Exec untuk SP_Get_SND_ZH_SummaryStockRecon_saldo_chart dan method method terkait grafik akan mengambil dari base sp tersebut. Nah pake konsep dimana method exec itu yaa hanya di exec sekali saja sebagai base dataset untuk chart x
+
+=> Mengubah skema pagination dengan sekarang berada di SP_Get_SND_ZH_SummaryStockRecon_saldo x
+- Menambahkan parameter @PaginationInput dan @Pagination dan masukan ke konsep handling execption SP_Get_SND_ZH_SummaryStockRecon_saldo
+- Query logic SP_Get_SND_ZH_SummaryStockRecon_transaksi sekarang akan mengambil data sebanyak berdasarkan parameter paginationnya 
+- UI atau front end hanya akan berperan sebagai request parameter dari user
+
+=> Membuat Skema konsep untuk tabel Rollup Summary Stock Recon Saldo dan Membuat konsep ETL untuk mengisi data tersebut dari query inti logic dari SP_Get_SND_ZH_SummaryStockRecon_saldo 
+- Sumber data pipeline tabelnya akan mengambil dari query logic yang ada di SP_Get_SND_ZH_SummaryStockRecon_saldo
+- SP_Get_SND_ZH_SummaryStockRecon_saldo nanti akan berubah peran query logicnya yaitu mengambil data dari table tersebut 
+- Konsep ETL nya harus didiskusikan lagi 
+
+=> Penerapan Konsep ETL Rekonsiliasi Stock Saldo  x
+- Membuat Tabel RollUp : sdndwh.dbo.RECON_stock_saldo_summary_rollup 
+- Membuat SP Terkait ETL : 
++ SP_ETL_SND_ZH_SummaryStockRecon_saldo_rollup  -> Melakukan ETL dari SP_Get_SND_ZH_SummaryStockRecon_saldo ke table rollup RECON_stock_saldo_summary_rollup
++ SP_Get_SND_ZH_SummaryStockRecon_saldo  -> Mengambil data table dataset dari table rollup RECON_stock_saldo_summary_rollup
++ SP_Get_SND_ZH_SummaryStockRecon_saldo_chart -> Mengambil data chart dataset dari tabel rollup RECON_stock_saldo_summary_rollup
+- INGAT !! JANGAN DEPLOY QUERY SP NYA LANGSUNG DAN BUATKAN IMPLEMENTATION PLANNYA 
+
+=> Membuat Services Pipeline ETL dan Job Scheduler pada Recon_SND_ZH : x
+- Folder baru pada Business Class itu dengan nama ETL 
+- Membuat Facecade untuk ETL Transaksi 
+- Memastikan semua proses ETL masuk ke logging RECON_integration_service_logs
+
+=> Mengubah nama method service calculateStockReconCharts() menjadi fetchStocksSaldoReconDataset_chart() dan lakukan penyesuaian codebase aplikasi yang terkait 
+
+
+++++ OPTIMALISASI TAB SECTION REKONSILIASI TRANSAKSI ( SP_Get_SND_ZH_SummaryStockRecon_transaksi )
+
+=> Menambahkan indexing query pada SP_Get_SND_ZH_SummaryStockRecon_transaksi x
+=> Mengubah skema pagination dengan sekarang berada di SP_Get_SND_ZH_SummaryStockRecon_transaksi x
+- Menambahkan parameter @PaginationInput dan @Pagination dan masukan ke konsep handling execption SP_Get_SND_ZH_SummaryStockRecon_transaksi
+- Query logic SP_Get_SND_ZH_SummaryStockRecon_transaksi sekarang akan mengambil data sebanyak berdasarkan parameter paginationnya 
+- UI atau front end ( laravel ) hanya akan berperan sebagai request parameter dari user 
+ 
+=> Membuat Skema konsep untuk tabel Rollup Summary Stock Recon Transaksi dan Membuat konsep ETL untuk mengisi data tersebut dari query inti logic dari SP_Get_SND_ZH_SummaryStockRecon_transaksi  x
+- Sumber data pipeline tabelnya akan mengambil dari query logic yang ada di SP_Get_SND_ZH_SummaryStockRecon_transaksi
+- SP_Get_SND_ZH_SummaryStockRecon_transaksi nanti akan berubah peran query logicnya yaitu mengambil data dari table tersebut 
+- Konsep ETL nya harus didiskusikan lagi atau dibuatkan implementation plannya  
+
+=> Penerapan Konsep ETL Rekonsiliasi Stock Transaksi x
+- Membuat Tabel RollUp : sdndwh.dbo.RECON_stock_transaksi_summary_rollup x
+- Membuat SP Terkait ETL :  x
++ SP_ETL_SND_ZH_SummaryStockRecon_transaksi_rollup  -> Melakukan ETL dari SP_Get_SND_ZH_SummaryStockRecon_transaksi ke table rollup RECON_stock_transaksi_summary_rollup
++ SP_Get_SND_ZH_SummaryStockRecon_transaksi  -> Mengambil data table dataset dari table rollup RECON_stock_transaksi_summary_rollup
+
+=> Membuat Services Pipeline ETL dan Job Scheduler pada Recon_SND_ZH : x
+- Folder baru pada Business Class itu dengan nama ETL 
+- Membuat Facecade untuk ETL Transaksi 
+- Memastikan semua proses ETL masuk ke logging RECON_integration_service_logs
+
+
++++ IN DISCUSS FIRST LOAD DASHBOARD DATA SYNCHRONOUS PADA METHOD index()  +++++
+=> Kayanya ini index itu masih melakukan load data synchronous yaa ngebaca dari url parameternya 
+=> dan Ketika filter di apply dia akan melakukan load data Kembali tapi secara asynchronous yang kemudian akan mengubah dari parameter pada URL
+=> Jadi ibaratnya method index() itu masih membaca dari url dan melakukan load data synchronous berdasarkan itu 
+=> In Discuss, kalo kedepannya gimana index itu sama sekali gak melakukan load data, karena data akan di load Ketika user melakukan apply filter berbasis Asynchronous. Ini perlu pertimbangan beberapa hal sih 
++++ END OF IN DISCUSS FIRST LOAD DASHBOARD DATA SYNCHRONOYS PADA METHOD index()  +++++
+
+
+SP_ETL_SND_ZH_SummaryStockRecon_transaksi_rollup
+SP_ETL_SND_ZH_SummaryStockRecon_saldo_rollup
+
+
+=> Membuat Job Scheduler dan menjalankannya pada SQL server untuk SP_ETL_SND_ZH_SummaryStockRecon_saldo_rollup
+=> Membuat Job Scheduler dan menjalankannya pada SQL server untuk SP_ETL_SND_ZH_SummaryStockRecon_transaksi_rollup
+=> Menambahkan query untuk melakukan insert logging pada RECON_integration_service_logs untuk SP_ETL_SND_ZH_SummaryStockRecon_saldo_rollup dan SP_ETL_SND_ZH_SummaryStockRecon_transaksi_rollup. 
+- Lakukan penyesuaian nilainya kayak merepresentasikan di insert dari SP ETL dengan nama masing masing ETL nya tersebut. Yaa pokoknya di sesuaikan dah 
+
+
+============================ END OF OPTIMALISASI SECTION STEP ==========================
+
+
+++++ REKONSILIASI STOCK SALDO 
+=> Memperbaiki visualisasi grafik Daily Reconciliation Trend (7-Day Trace), kemudian ubah judulnya menjadi Multi-Period Trend x
+=> Menambahkan box untuk untuk menampilkan Data Sync Monitor dengan kontennya adalah 2 box SND dan ZH last sync masing masing jenis data 
+Gambaran box :  x
+
+Data Sync Monitor
+
+LIVE
+
+-------
+SND Principal (ULI)
+Terakhir Impor: 15 Sep 2026 07:21
+Total Record: 37,209
+-------
+
+-------
+zH ERP Backend
+Terakhir Impor: 05 Oct 2026 05:11
+Total Record: 39,2
+-------
+
+=> Memperbaiki filter pada table, filter Balanced Match itu HANYA MENAMPILKAN DATA YANG BALANCE SAJA  x
+=> Memperbaiki filter pada table, filter SND Only itu HANYA MENAMPILKAN DATA SND Only  x
+=> Memperbaiki filter pada table, filter ZH Only itu HANYA MENAMPILKAN DATA ZH Only  x
+
+
+=> Pada grafik SND vs zH Comparison, tolong untuk tab Number of SKU'S itu hilangin aja x
+=> Pada box grafik Status Breakdown, untuk kalimat MISSING IN ZH dan MISSING IN SND diganti menjadi SKU ONLY IN SND dan SKU ONLY IN ZH x
+=> Penempatan box :
+- Box Data Sync Monitor ada di sebelah kanan box MULTI-PERIOD Trend x
+- Box Top 5 Outlier Branches ada di sebelah kiri box MULTI-PERIOD Trend x
+
+=> Pada tabel rekonsil transaksi di kolom GAP Kuantitas dan Selisih Nilai, Logicnya gini selalu terapkan logic gini SND - ZH, dengan logic nya : x
+- SND > ZH hasil gap nya di kali -1
+- SND < ZH hasil gap nya di kali -1  
+
+
+++++ REKONSILIASI STOCK TRANSAKSI  
+
+=> Memperbaiki filter pada table, filter Balanced Match itu HANYA MENAMPILKAN DATA YANG BALANCE SAJA  x
+=> Memperbaiki filter pada table, filter Action Requiered ( GAP ) HANYA MENAMPILKAN DATA YANG GAP SAJA x
+=> Yang ada button untuk menampilkan modal document adlaah kolom GAP di qty yang ada angkanya, baik minus dan plus. Kemudian kolom tersebut kolomnya qty dan value untuk 1 rownya tersebut berikan background merah transparan x
+=> Breakdown nomor document untuk Begining Stock, Inbound, dan Outbound dengan ditampilkn melalui modal x
+
+=> Memperbaiki issue untuk fitur upload document RAW SND : 
+- DT Code Yang tidak sesuai dengan template  x
+- Mapping Branch di ubah berdasarkan DT Code Template x 
+
+
+=> Pada tabel rekonsil saldo di kolom GAP Kuantitas dan Selisih Nilai, Logicnya gini selalu terapkan logic gini dengan logic nya : x
+- Logic Aritmatika : Nilai SND - Nilai ZH
+- SND > ZH hasil gap nya di kali -1 agar hasilnya negatif
+- SND < ZH hasil gap nya di kali -1 agar hasilnya positif
+
+=> Pada tabel rekonsil transaksi di kolom GAP, Logicnya gini selalu terapkan logic gini dengan logic nya : x
+- Logic Aritmatika : Nilai SND - Nilai ZH
+- SND > ZH hasil gap nya di kali -1 untuk qty dan value agar hasilnya negatif
+- SND < ZH hasil gap nya di kali +1 untuk qty dan value agar hasilnya positif
+
+=> Pada Tabel rekonsiliasi stok saldo, itu perbaiki filter yang SND Only, Jadinya Hanya menampilkan SND untuk Stok dan Nilai SND. Yang ZH nya itu berarti 0 untuk Stok dan Nilai ZH  x
+=> Pada Tabel rekonsiliasi stok saldo, itu perbaiki filter yang ZH Only, Jadinya Hanya menampilkan ZH untuk Stok dan Nilai ZH. Yang SND nya itu berarti 0 untuk Stok dan Nilai SND  x
+
+
+=> Pada Tab Rekonsiliasi Stock Saldo di Header Tabelnya, Tambahkan filter untuk quantity baris yang di tampilkan oleh table data.  
+=> Membuat dokumentasi slide show dan PDF pada folder DOKUMENTASI_ALUR_SND
+
+
+
+
+
+++++++ RINGKASAN ENGINEERING DATA DAN VISUALISASI APLIKASI FITUR DASHBOARD REKONSIL ++++++
+
+=> 1 View dengan 2 Tab Page menggunakan konsep tab paging show dan hide dengan konten data yang statis.
+=> Setiap Tab akan diisi dengan mekanisme asynchronous request ke suatu API menggunakan Ajax jQuery.
+=> API tersebut memiliki method pada Controller, dengan behavior menjalankan suatu SP dan mengembalikan response AJAX dengan tipe data dan struktur yang sudah ditentukan.
+=> Untuk membuat SP, harus menentukan Historikal, Tujuan, Input, Process, Output, dan Pipeline datanya.
+=> Setelah itu, buat dulu query mentahnya tanpa mekanisme SP.
+=> Setelah query logic core-nya sudah terbentuk, baru ubah ke skema SP.
+=> Level Pagination dilakukan di SP. Backend atau Services Layer aplikasi hanya mengelola request menjadi parameter ke SP, kemudian disesuaikan ke View aplikasi terkait.
+=> Optimalisasi Index untuk setiap SP.
+=> Pada case Dashboard Rekonsiliasi, di Tab Rekonsiliasi Stock Base, terdapat visualisasi Table dan Chart. Mekanisme yang dibentuk adalah memisahkan sumber data antara Table dan Chart, tetapi tetap menggunakan query logic core yang sama. Jadi, untuk Tab tersebut terdapat 2 SP, 2 API Endpoint, 2 proses asynchronous, dan 2 output yang berbeda, tetapi dengan core logic query yang sama.
+=> Alasan pemisahan sumber data antara Table dan Chart adalah karena terdapat kompleksitas pada penerapan Pagination di SP untuk Tab Rekonsiliasi Stock Base. Jika Pagination diterapkan pada hasil akhir query yang digunakan bersama oleh Table dan Chart, maka setiap perubahan Pagination akan memengaruhi data yang diterima Chart. Akibatnya, Chart hanya menampilkan statistik dari sebagian data sesuai Pagination, bukan statistik dari keseluruhan data berdasarkan filter yang dipilih. Contoh: jika keseluruhan data ULI Bengkulu Kota seharusnya berjumlah 100 data, tetapi karena Pagination hanya menampilkan 10 data, maka Chart juga hanya menampilkan statistik berdasarkan 10 data tersebut, bukan keseluruhan 100 data. Oleh karena itu, sumber data Table dan Chart perlu dipisahkan agar Table dapat menggunakan Pagination, sedangkan Chart tetap menampilkan statistik dari keseluruhan data sesuai filter yang dipilih.
+=> Namun, untuk Tab Rekonsiliasi Stock Transaksi atau Doc VS Doc, seharusnya tidak terdapat kompleksitas yang sama karena tidak ada kompleksitas data untuk kebutuhan visualisasi Chart seperti pada Rekonsiliasi Stock Base. Dengan demikian, penerapan Pagination di SP pada kedua Tab tersebut seharusnya lebih aman.
+=> Masalah 2 SP On-Demand: Terjadi *double scan* ke tabel mentah (raw records) yang menyebabkan beban CPU tinggi dan query lambat saat user membuka data.
+=> Solusi: Menerapkan konsep ETL & Tabel Rollup, yaitu memisahkan proses komputasi berat ke latar belakang (*background*) dan menyajikan data siap saji ke UI.
+=> Elemen Tabel Rollup Fisik: Tabel `RECON_stock_*_summary_rollup` dengan Clustered Index komposit `(PeriodDate, TerritoryCode, SKUCode)` untuk pencarian instan (< 30 ms).
+=> Elemen SP Engine ETL: `SP_ETL_..._rollup` bertugas memproses core logic, lalu memasukkan data ke tabel rollup menggunakan mekanisme `MERGE INTO` (idempotent / aman di-run berulang kali tanpa duplikasi).
+=> Elemen Consumer SP Table: `SP_Get_...` bertugas membaca langsung dari tabel rollup dengan database pagination `OFFSET...FETCH` dan window function `COUNT(*) OVER()` untuk total baris.
+=> Elemen Consumer SP Chart: `SP_Get_..._chart` bertugas membaca dari tabel rollup dengan agregasi 2-level dalam 1 kueri (`GRAND_TOTAL` untuk 100% data filter & `BRANCH_SUMMARY` per cabang) sehingga masalah *chart bias* selesai tanpa query berat.
+=> Elemen Job Scheduler: Nightly batch cron di `Kernel.php` (pukul 01:00 Saldo & 01:30 Transaksi) agar user di jam operasional selalu membaca data yang sudah matang.
+=> Elemen CLI Pipeline: Orkestrasi manual via suite resmi Services Pipeline: `php artisan services:run-facecade {Facade} runEtl` (tanpa membuat artisan command ad-hoc baru).
+=> Elemen Audit Trail: Seluruh proses ETL otomatis dicatat ke tabel `RECON_integration_service_logs` via `App\Services\Core\Logging`.
+=> Elemen Backend Resiliency: Service Laravel dirancang fleksibel dengan multi try-catch, sehingga kompatibel dan otomatis beralih (*fallback*) baik saat database menggunakan SP Rollup maupun SP Raw lama.
+
+++++++ END OF RINGKASAN ENGINEERING DATA DAN APPS DASHBOARD REKONSIL ++++++
+ 
+
+Server Name : localhost
+Authentication : Windows Authentication
+Encryption : Optional 
+Trusted Server Certificate : Check 
+
+
+Server Name : 10.16.8.10
+Authentication : SQL Server Authentication
+username : sdncustom
+password : 6c4cpXvpy3GKUK8
+Encryption : Mandatory 
+Trusted Server Certificate : Check 
+
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+=> Generate Template Pipeline Facecade
+
+php artisan services:run-facecade ZhStockRawFacade generateTemplate 
+php artisan services:run-facecade SndStockRawFacade generateTemplate 
+php artisan services:run-facecade ReconciliationMasterImportFacade generateTemplate 
+
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+# CATATAN AKSI UPLOAD DAN PERUBAHAN TABEL
+
+## UPLOAD RAW MASTER
+
+**Tabel yang Berubah / Terisi**
+- RECON_inventory_reconciliations
+- RECON_integration_service_logs
+
+**Proses**
+- Memperbarui tabel rekonsiliasi utama berdasarkan data dari Sheet 7 dan Sheet 8.
+- Tidak menyentuh tabel raw mentah SnD maupun zH.
+
+---
+
+## UPLOAD RAW SnD
+
+**Tabel yang Berubah / Terisi**
+- RECON_stock_raw_records
+- RECON_inventory_reconciliations
+- RECON_integration_service_logs
+
+**Proses**
+- Menyimpan arsip 20 kolom dari file raw SnD ke RECON_stock_raw_records.
+- Meng-update data stok SnD pada RECON_inventory_reconciliations.
+- Menghitung GAP berdasarkan data stok SnD.
+
+---
+
+## UPLOAD RAW zH
+
+**Tabel yang Berubah / Terisi**
+- RECON_zh_stock_raw_records
+- RECON_inventory_reconciliations
+- RECON_integration_service_logs
+
+**Proses**
+- Menyimpan arsip 18 kolom dari file raw zH ke RECON_zh_stock_raw_records.
+- Meng-update data stok zH pada RECON_inventory_reconciliations.
+- Menghitung GAP pada tabel rekonsiliasi.
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+++++++++++++++++ ARSITEKTUR SERVICES PIPELINE (GENERAL STANDARD) ++++++++++++++++
+
+--------------------------------------------------------------------
+FACECADE PIPELINE -> PROCESSING PIPELINE -> BUSINESS CLASS PIPELINE
+--------------------------------------------------------------------
+
+================================================================================
+FLOWCHART 0: ALUR BESAR END-TO-END (INTEGRASI 3-TIER SERVICES PIPELINE)
+================================================================================
+
+ [ Caller: HTTP Controller / Artisan CLI ]
+                    │
+                    │ 1. Kirim Payload & Nama Method
+                    ▼
+ ┌────────────────────────────────────────────────────────┐
+ │                   FACECADE_PIPELINE                    │
+ │  - Normalisasi Payload ke Object DTO                   │
+ │  - Set: methodBusinessClassActive & UUID txId          │
+ └──────────────────────────┬─────────────────────────────┘
+                            │
+                            │ 2. Dispatch via ProcessSync / ProcessAsync
+                            ▼
+ ┌────────────────────────────────────────────────────────┐
+ │                  PROCESSING_PIPELINE                   │
+ │  - Resolve Instance Business Worker dari IoC           │
+ │  - Re-build DTO (typeAlgorithme & queue_job_id)        │
+ │  - Inject DTO Payload ke Worker                        │
+ │  - Validasi Method Target                              │
+ └──────────────────────────┬─────────────────────────────┘
+                            │
+                            │ 3. Eksekusi Worker->$method() (0-Parameter)
+                            ▼
+ ┌────────────────────────────────────────────────────────┐
+ │                 BUSINESS_CLASS_PIPELINE                │
+ │  - Audit Log DB: logReceived()                         │
+ │  - Validasi Guard DTO: validateRequiredPayload()       │
+ │  - Delegasi Sub-Domain Triad (Parser/Validator/Gen)    │
+ │  - Mutasi Data / Eksekusi Logic Domain                 │
+ │  - Audit Log DB: logResponded() / logFailed()          │
+ │  - Return Standard ResponseContract                    │
+ └──────────────────────────┬─────────────────────────────┘
+                            │
+                            │ 4. Output ResponseContract (Array Asosiatif)
+                            ▼
+ [ Return HTTP 200/202/422/500 JSON ke Client UI / CLI Output ]
+
+
+================================================================================
+FLOWCHART 1: FACECADE_PIPELINE (TIER 1 - GATEWAY & CONTRACT DISPATCHER)
+================================================================================
+
+                 [ START: Pemanggilan Facade::method($payload, $async) ]
+                                            │
+                                            ▼
+                           /─────────────────────────────────\
+                          <   Apakah $payload berupa Object?  >
+                           \─────────────────────────────────/
+                                    │               │
+                              (Ya)  │               │ (Tidak: Array)
+                                    ▼               ▼
+                       [ $dto = $payload ]   [ $dto = (object) $payload ]
+                                    │               │
+                                    └───────┬───────┘
+                                            ▼
+                   [ Set: $dto->methodBusinessClassActive = $method ]
+                                            │
+                                            ▼
+                           /─────────────────────────────────\
+                          <    Apakah $dto->transaction_id    >
+                          <          sudah terisi?            >
+                           \─────────────────────────────────/
+                                    │               │
+                              (Ya)  │               │ (Tidak / Kosong)
+                                    │               ▼
+                                    │       [ Generate UUID v4:            ]
+                                    │       [ $dto->transaction_id = UUID  ]
+                                    │               │
+                                    └───────┬───────┘
+                                            ▼
+                           /─────────────────────────────────\
+                          <   Apakah $async bernilai TRUE?    >
+                           \─────────────────────────────────/
+                                    │               │
+                             (Ya)   │               │ (Tidak: FALSE)
+                                    ▼               ▼
+           ┌────────────────────────────────┐   ┌────────────────────────────────┐
+           │        ASYNCHRONOUS FLOW       │   │        SYNCHRONOUS FLOW        │
+           │ ProcessAsync::dispatch(        │   │ ProcessSync::dispatch(         │
+           │   $businessClass, $dto, $method│   │   $businessClass, $dto, $method│
+           │ )                              │   │ )                              │
+           │                                │   │                                │
+           │ - Lempar Job ke Queue Worker   │   │ - Langsung eksekusi ke Tier 2  │
+           │ - Buat respon HTTP 202:        │   │ - Tangkap $result langsung     │
+           │   ResponseContract::           │   └───────────────┬────────────────┘
+           │     success_accepted(...)      │                   │
+           └────────────────┬───────────────┘                   │
+                            │                                   │
+                            └───────────────┬───────────────────┘
+                                            ▼
+                   [ Normalisasi $result ke Array Asosiatif Murni ]
+                   [ (Convert ServiceResponse/JsonResponse/Object) ]
+                                            │
+                                            ▼
+                   [ Logging Facade ke storage/logs/laravel.log:  ]
+                   [ Log::info("[FACADE PIPELINE] Dispatched...", ]
+                   [   txId, method, dto_class, is_async)         ]
+                                            │
+                                            ▼
+                       [ END: Return Array Hasil Eksekusi ]
+
+
+================================================================================
+FLOWCHART 2: PROCESSING_PIPELINE (TIER 2 - RUNNER & CLOSURE EXECUTOR)
+================================================================================
+
+              [ START: Masuk dari ProcessSync / Queue Job ProcessAsync ]
+                                            │
+                                            ▼
+                 [ Ambil FQCN $businessClass, Objek $dto, Nama $method ]
+                                            │
+                                            ▼
+                 [ 1. Instansiasi Worker via Laravel Service Container: ]
+                 [    $worker = app()->make($businessClass)             ]
+                 [    (Semua dependencies otomatis ter-resolve)          ]
+                                            │
+                                            ▼
+                 [ 2. Re-Build DTO Metadata:                            ]
+                 [    $dto->typeAlgorithme = $async ? "ASYNC" : "SYNC"  ]
+                 [    $dto->queue_job_id   = $jobId (atau null jika sync)]
+                                            │
+                                            ▼
+                 [ 3. Injeksi DTO ke Instance Worker:                   ]
+                 [    $worker->dto = $dto                               ]
+                 [    $worker->DTO_payload = $dto                       ]
+                 [    $worker->queueJobId = $dto->queue_job_id          ]
+                                            │
+                                            ▼
+                           /─────────────────────────────────\
+                          <   Apakah Method $method Callable  >
+                          <     pada Instance $worker?        >
+                           \─────────────────────────────────/
+                                    │               │
+                              (Ya)  │               │ (Tidak / Typo Method)
+                                    │               ▼
+                                    │       [ Throw BadMethodCallException   ]
+                                    │       [ Return ResponseContract::      ]
+                                    │       [   error_server(404/500)        ]
+                                    │               │
+                                    │               ▼
+                                    │       [ Log::error ke laravel.log ]
+                                    │               │
+                                    │               ▼
+                                    │       [ EXIT: Gagal di Runner     ]
+                                    │
+                                    ▼
+                 [ Catat Waktu Mulai: $startTime = hrtime(true)         ]
+                                            │
+                                            ▼
+                 [ 4. Eksekusi Method Dinamis Worker (0-Parameter):     ]
+                 [    $output = $worker->{$method}()                    ]
+                                            │
+                                            ▼
+                 [ Catat Durasi Selesai: $duration = hrtime - $startTime]
+                                            │
+                                            ▼
+                 [ 5. Logging Runner ke storage/logs/laravel.log:       ]
+                 [    Log::info("[PROCESS PIPELINE] Executed...",       ]
+                 [      txId, method, latency, status)                  ]
+                                            │
+                                            ▼
+                     [ END: Teruskan $output ke Facade Pemanggil ]
+
+
+================================================================================
+FLOWCHART 3: BUSINESS_CLASS_PIPELINE (TIER 3 - DOMAIN LOGIC & AUDIT PERSISTENCE)
+================================================================================
+
+                   [ START: Eksekusi Worker Method (0-Parameter) ]
+                                            │
+                                            ▼
+                 [ 1. Inisiasi Konteks Eksekusi & Timer:                ]
+                 [    $startTime = now()                                ]
+                 [    $txId = $this->getPayloadValue('transaction_id')  ]
+                 [    $algo = $this->getPayloadValue('typeAlgorithme')  ]
+                                            │
+                                            ▼
+                 [ 2. Catat Audit Log Masuk ke Database:                ]
+                 [    $log = $this->logging->forModel(LogModel::class)  ]
+                 [           ->logReceived(service, algo, txId, payload)]
+                                            │
+                                            ▼
+                           /─────────────────────────────────\
+                          <   $this->validateRequiredPayload  >
+                          <     (Memeriksa field-field wajib) >
+                           \─────────────────────────────────/
+                                    │               │
+                          (Lolos)   │               │ (Ada Field Kosong/Hilang)
+                                    │               ▼
+                                    │       [ Throw InvalidArgumentException ]
+                                    │               │
+                                    │               └──────┐
+                                    ▼                      │
+                 [ 3. Eksekusi Logika Domain Bisnis        ]       │
+                 [    (Menggunakan Sub-Domain Triad):      ]       │
+                 [    - Parser     : Ekstraksi baris berkas]       │
+                 [    - Validator  : Fail-fast & integritas]       │
+                 [    - Generator  : Buat template resmi   ]       │
+                 [    - Calculator : Hitung variance / GAP ]       │
+                 [    - Persist    : Simpan/Upsert ke DB   ]       │
+                                    │                              │
+                                    ▼                              ▼
+                           /─────────────────\            /──────────────────\
+                          <   Apakah Proses   >          <   Terjadi Error/   >
+                          < Berhasil / Sukses >          <     Exception?     >
+                           \─────────────────/            \──────────────────/
+                                    │                              │
+                              (Ya)  │                              │ (Catch Throwable)
+                                    ▼                              ▼
+                 [ 4. Audit Log Sukses ke DB:   ]  [ 4. Audit Log Gagal ke DB:     ]
+                 [    $this->logging->          ]  [    $this->logging->           ]
+                 [      logResponded(           ]  [      logFailed(               ]
+                 [        $log, $startTime,     ]  [        $log, $startTime,      ]
+                 [        message, metrics,     ]  [        $e->getMessage(),      ]
+                 [        row_count)            ]  [        $e->getCode(), trace)  ]
+                                    │                              │
+                                    ▼                              ▼
+                 [ 5. Build Kontrak Sukses:     ]  [ 5. Build Kontrak Error:      ]
+                 [    return ResponseContract:: ]  [    return ResponseContract::  ]
+                 [      success_ok(data, msg)   ]  [      error_server(msg, trace) ]
+                                    │                              │
+                                    └───────────────┬──────────────┘
+                                                    ▼
+                             [ END: Return Respon Standar ke Tier 2 ]
+
+=== FACECADE PIPELINE (TIER 1) ====
+
+1. Build DTO Payload
+- Menerima payload masukan (berupa associative array atau instance DTO domain).
+- Inisiasi dan mengisi properti nilai $DTO_payload->methodBusinessClassActive dengan nama method target.
+- Inisiasi dan memastikan tersedianya nilai $DTO_payload->transaction_id (UUID v4) sebagai correlation ID antar-pipeline.
+
+2. Menjalankan Process Execution (Synchronous atau Asynchronous)
+- Jika synchronous  : ProcessSync::dispatch(BusinessClass::class, $DTO, $method)
+- Jika asynchronous : ProcessAsync::dispatch(BusinessClass::class, $DTO, $method) -> dikirim ke Laravel Queue worker
+
+3. Logging & Normalisasi Respon
+- Normalisasi output kembalian menjadi format standar ResponseContract (array asosiatif).
+- Mencatat log pemanggilan level Facade ke file log Laravel (storage/logs/laravel.log).
+
+
+=== PROCESSING PIPELINE (TIER 2) ====
+
+1. Instansiasi Object Business Class
+- Resolusi instance Business Worker class menggunakan Laravel Service Container (app()->make($businessClass)) agar seluruh dependency injection otomatis terpasang.
+
+2. Re-Build DTO Payload
+- Inisiasi dan mengisi properti nilai $DTO_payload->typeAlgorithme dengan "ASYNCHRONOUS" (jika ProcessAsync) atau "SYNCHRONOUS" (jika ProcessSync).
+- Inisiasi dan mengisi properti nilai $DTO_payload->queue_job_id dengan ID job queue (jika ProcessAsync) atau null (jika ProcessSync).
+
+3. Injeksi DTO Payload ke Object Business Class
+- Mengisi properti DTO pada instance Business Class yang meng-extend BaseBusinessService:
+  $businessClass->dto = $DTO_payload;
+  $businessClass->DTO_payload = $DTO_payload;
+  $businessClass->queueJobId = $DTO_payload->queue_job_id;
+
+4. Validasi Method Business Class
+- Memvalidasi bahwa method string $methodBusinessClassActive benar-benar ada dan callable di dalam Business Class.
+
+5. Menjalankan Method Business Class
+- Menjalankan method target secara dinamis dengan 0-parameter:
+  $result = $businessClass->{$methodBusinessClassActive}();
+
+6. Logging Runner & Handling Exception
+- Mengukur durasi eksekusi proses (execution time latency).
+- Menangkap throwable error jika runner gagal dan memformatnya ke ResponseContract::error_server().
+- Mencatat log aktivitas runner ke storage/logs/laravel.log.
+
+
+=== BUSINESS CLASS PIPELINE (TIER 3) ====
+
+1. Menjalankan Domain Business Logic
+- Menjalankan method spesifik yang dipanggil oleh PROCESSING PIPELINE.
+- Seluruh method dibuat dengan 0-parameter.
+- Nilai parameter/filter diambil langsung melalui helper DTO: $this->getPayloadValue('key').
+- Memvalidasi parameter wajib di awal method: $this->validateRequiredPayload('field1', 'field2').
+
+2. Sub-Domain Modular Triad (Untuk Modul Pengolahan Berkas/Data Besar)
+- Memecah tanggung jawab domain bisnis ke dalam 3 komponen pendukung:
+  + Parser Class          : Khusus membaca, streaming XML, atau mengekstrak data mentah.
+  + Validator Class       : Khusus validasi fail-fast, integritas format, header, dan rule bisnis.
+  + TemplateGenerator     : Khusus pembuatan berkas template resmi.
+  + Worker/Service Class  : Orkestrator alur, transaksi kalkulasi, dan persistensi database.
+
+3. Database Audit Logging
+- Mencatat lifecycle transaksi data secara menyeluruh ke tabel database audit log:
+  + logReceived()   : Mencatat request masuk, payload input, waktu mulai, dan transaction_id.
+  + logResponded()  : Mencatat respon berhasil, ringkasan data, durasi detik, dan row_count.
+  + logFailed()     : Mencatat kegagalan, kode error, exception trace, dan status HTTP.
+
+
+================================================================================
+CATATAN SPESIFIKASI IMPLEMENTASI & KETENTUAN ARSITEKTUR
+================================================================================
+
+=> Modifikasi Method Business Class (0-Parameter & Komentar DTO):
+- Setiap method di Business Class TIDAK MEMILIKI parameter formal (0-parameter).
+- Wajib menyertakan blok komentar PHPDoc @DTO Payload Requirements yang merinci properti input wajib/opsional beserta tipe datanya.
+- Validasi properti DTO wajib dilakukan menggunakan $this->validateRequiredPayload(...) sebelum logika domain dijalankan.
+
+=> Penyediaan Properti DTO pada Business Class:
+- Seluruh Business Class wajib meng-extend class App\Services\Core\Pattern\BaseBusinessService.
+- Properti penampung payload ($dto, $DTO_payload, dan $queueJobId) terdefinisi secara baku dan terpadu pada base class.
+
+=> Transformasi Core/Interface menjadi Core/Pattern:
+- Struktur direktori arsitektural resmi dipusatkan pada:
+  App\Services\Core\Pattern\
+  + BaseBusinessService.php  (Base Class Worker)
+  + InterfaceFaceCade.php    (Base Class Facade)
+  + PatternDTO.php           (Base Class Data Transfer Object)
+  + ResponseContract.php     (Kontrak Standar Respon API/Pipeline)
+  + ServiceResponse.php      (Value Object Respon Layanan)
+
+=> Class Pattern DTO (Bentuk: Class Abstrak Extend):
+- Dibuat dalam bentuk ABSTRACT CLASS murni (bukan interface biasa) agar menyediakan fungsi helper get(), set(), validateRequired(), dan toArray() ke seluruh turunan DTO.
+- Properti default wajib:
+  abstract class PatternDTO {
+      public ?string $methodBusinessClassActive = null;
+      public string  $typeAlgorithme            = 'SYNCHRONOUS';
+      public ?string $queue_job_id              = null;
+      public ?string $transaction_id            = null;
+  }
+
+=> Penghapusan Trait HasDtoPayload (Migrasi ke OOP Pure Class Inheritance):
+- Penggunaan trait horizontal HasDtoPayload dihapus total.
+- Digantikan dengan Object-Oriented Inheritance murni di mana seluruh Business Class meng-extend BaseBusinessService.
+
+=> Kenapa Log Baris PIPELINE_STAGE 'FACECADE_PIPELINE' dan 'PROCESS_PIPELINE' Tidak Dicatat ke Database?
+- Pertanyaan:
+  Kenapa hanya BUSINESS_PIPELINE yang tercatat di tabel database, sedangkan FACECADE_PIPELINE dan PROCESS_PIPELINE tidak ada baris datanya di tabel database?
+- Jawaban & Prinsip Desain:
+  1. Performance & DB Throughput: Mencegah terjadinya 3x round-trip SQL INSERT/UPDATE untuk setiap 1 request eksekusi.
+  2. Separation of Concerns: Tabel database diperuntukkan bagi Audit Trail Data Bisnis (status transaksi, row count, payload data, error bisnis). Hal ini hanya diketahui secara akurat di dalam Business Class (Tier 3).
+  3. Technical Tracing: FACECADE_PIPELINE dan PROCESS_PIPELINE tetap mencatat log pemanggilannya ke file storage/logs/laravel.log dengan transaction_id yang sama, sehingga developer tetap bisa melakukan cross-tracing sistem.
+
+=> Skema SQL DDL Tabel Database Audit Log Pipeline (General Standard):
+- Tabel database audit log dirancang mencatat konteks pipeline secara komprehensif tanpa menggunakan migrasi PHP:
+
+CREATE TABLE [integration_service_logs] (
+    [id] BIGINT IDENTITY(1,1) PRIMARY KEY,
+    
+    -- Konteks Pipeline & Traceability
+    [transaction_id] VARCHAR(64) NOT NULL,
+    [pipeline_stage] VARCHAR(50) NOT NULL DEFAULT 'BUSINESS_PIPELINE',
+    [methodBusinessClassActive] VARCHAR(100) NOT NULL,
+    [dto_class] VARCHAR(255) NULL,
+    [queue_job_id] VARCHAR(100) NULL,
+    [service_name] VARCHAR(100) NOT NULL,
+    [execution_type_algorithme] VARCHAR(30) NOT NULL DEFAULT 'SYNCHRONOUS',
+    
+    -- Status & Metrik Eksekusi
+    [status] VARCHAR(30) NOT NULL,                      -- 'RECEIVED', 'RESPONDED', 'FAILED'
+    [http_status] INT DEFAULT 200,
+    [execution_time_seconds] DECIMAL(10, 4) DEFAULT 0,
+    [row_count_processed] INT DEFAULT 0,
+    
+    -- Konteks HTTP & Pengguna
+    [endpoint_url] NVARCHAR(500) NULL,
+    [http_method] VARCHAR(10) NULL,
+    [ip_address] VARCHAR(45) NULL,
+    [user_login] VARCHAR(100) NULL,
+    [user_login_payload] NVARCHAR(MAX) NULL,
+    [source_file] VARCHAR(255) NULL,
+    
+    -- Data Payload & Pesan Respon
+    [request_headers] NVARCHAR(MAX) NULL,
+    [request_payload] NVARCHAR(MAX) NULL,
+    [response_message] NVARCHAR(MAX) NULL,
+    [response_payload] NVARCHAR(MAX) NULL,
+    
+    -- Error Detail
+    [error_code] VARCHAR(100) NULL,
+    [error_trace] NVARCHAR(MAX) NULL,
+    
+    -- Timestamp Audit
+    [received_at] DATETIME2(3) NULL,
+    [responded_at] DATETIME2(3) NULL,
+    [created_at] DATETIME2(3) NULL,
+    [updated_at] DATETIME2(3) NULL,
+    [deleted_at] DATETIME2(3) NULL
+);
+
+CREATE INDEX [idx_srv_log_txid] ON [integration_service_logs] ([transaction_id]);
+CREATE INDEX [idx_srv_log_stage_method] ON [integration_service_logs] ([pipeline_stage], [methodBusinessClassActive]);
+CREATE INDEX [idx_srv_log_service_status] ON [integration_service_logs] ([service_name], [status]);
+
+
+================================================================================
+STANDARD CLI COMMAND AUTOMATION SUITE
+================================================================================
+
+Seluruh pengelolaan class dan eksekusi Services Pipeline dikendalikan melalui command resmi di app/Console/Commands/PipelineServices/:
+
+1. Membuat Business Class Baru (Tier 3):
+   php artisan services:make-business-class {DomainFolder} {WorkerName} [--subfolder={SubDomain}]
+
+2. Membuat FaceCade Class Baru (Tier 1):
+   php artisan services:make-facecade-class {DomainFolder} {FacadeName}
+
+3. Menjalankan Layanan via Facade (Tier 1 Entry Point):
+   php artisan services:run-facecade {FacadeName} {method} [--payload='{...}'] [--async]
+
+4. Menjalankan Processing Pipeline (Tier 2 Process Runner):
+   php artisan services:run-pipeline {WorkerName} {method} [--payload='{...}'] [--async]
+
+5. Menjalankan Business Class Langsung (Tier 3 Isolated Worker Test):
+   php artisan services:run-business-class {WorkerName} {method} [--payload='{...}']
+
+
+================================================================================
+DOKUMENTASI & KESIAPAN AGENT (.agents & Skills)
+================================================================================
+
+=> File Dokumentasi Arsitektur:
+- Tersimpan rapi di folder documentation/ARCHITECTURE_SERVICES_PIPELINE/ dengan 19 berkas pedoman menyeluruh mencakup arsitektur, lifecycle, facade, processing, business class, DTO, database tables, CLI commands, dan security.
+
+=> Folder .agents & Skills:
+- File cheatsheet panduan AI Assistant terpasang pada:
+  .agents/skills/services-pipeline-pattern/SKILL.md
+- Berisi aturan mutlak (CLI strictness, 0-parameter rule, DTO inheritance, logging core agnostic, dan sub-domain triad pattern) untuk menjaga integritas kode di seluruh project.
+
+
+
+
+
+
+
+
+=> Membuat kolom baru dari sheet selected parameters yang menyimpan informasinya pada table RECON_integration_service_logs
+- Tanggal 
+- Gudang 
+- Print Date Time 
+- Hirarki Produk 
+- Status Stock
+- Level Hirarki
+- Note : Jadikan dalam bentuk sql query ddl
+
+
+
+
+=> Membuat kolom baru dari sheet selected parameters yang menyimpan informasinya pada table RECON_inventory_reconciliations dengan kolom : x
+- Tanggal 
+- Gudang 
+- Print Date Time 
+- Hirarki Produk 
+- Status Stock
+- Level Hirarki
+- Note : Jadikan dalam bentuk sql query ddl
+
+
+
+
+
+=> Menambahkan kolom branch_code pada RECON_inventory_reconciliations, buatkan sql server ddlnya  x
+=> Pada SndExcelParser itu pada method mapping_branchRegion(), tolong mapping ke table mst_branches dari nilai distributor_key itu nilai dari kolom external_name yang ambil territory_code dan branch_name kemudian itu diisi ke branch_code dan branch_name pada RECON_inventory_reconciliations x
+=> Meminta data dari RECON Zesthub dan SND dashboard pak teguh x
+
+
+=> Membuat ETL untuk variasi sheet yang banyak pada template SND  x
+=> Membuat validasi untuk setiap file upload SND x
+
+
+
+
+=> Menambahkan kolom pada table RECON_integration_service_logs dengan kolom berikut :
+
+- error
+- error_code
+- error_trace
+
+=> Validasi file upload RECON_stock_raw_records yang gagal
+=> Melakukan upload file RECON_stock_raw_records yang gagal
+=> Realisasi Mockup Baru
+=> Menjalankan ETL untuk inject Tabel Rollup Summary Recon Transaksi
+ 
+
+
+++++++++ Penambahan data section pada INBOUND dan OUTBOUND yaitu section GR dan GRR dengan di GR ada kolom SND dan ZH, begitupun GRR ada kolom SND dan ZH  ++++++ 
+
+=> Buatkan sql alter add untuk menambahkan kolom pada table RECON_stock_transaksi_summary_rollup dengan nama : x
+
+-- SND
+
+- SND_INBOUND_GR_QTY
+- SND_INBOUND_GR_VALUE
+- SND_INBOUND_GIR_QTY
+- SND_INBOUND_GIR_VALUE
+
+- SND_OUTBOUND_GI_QTY
+- SND_OUTBOUND_GI_VALUE
+- SND_OUTBOUND_GRR_QTY
+- SND_OUTBOUND_GRR_VALUE
+
+-- ZH
+
+- ZH_INBOUND_GR_QTY
+- ZH_INBOUND_GR_VALUE
+- ZH_INBOUND_GIR_QTY
+- ZH_INBOUND_GIR_VALUE
+
+- ZH_OUTBOUND_GI_QTY
+- ZH_OUTBOUND_GI_VALUE
+- ZH_OUTBOUND_GRR_QTY
+- ZH_OUTBOUND_GRR_VALUE
+
+- NOTE : HANYA BUATKAN SQL SERVER DDLNYA SAJA DAN JANGAN DEPLOY SQL KE PROD SERVER LANGSUNG x
+- LAKUKAN APPY SQL TERSEBUT SECARA MANUAL 
+
+=> Berdasarkan penambahan kolom tersebut, pada SP_ETL_SND_ZH_SummaryStockRecon_transaksi_rollup, tolong tambahkan kolom yang ditambahkan tersebut dengan nilai tetapkan nilainya adalah 0 ( Hal ini karena pipeline sumber datanya masih belum jelas )
+
+=> Berdasarkan penambahan kolom pada table rollup tersebut, tolong tambahkan kolom nya juga di SP SP_Get_SND_ZH_SummaryStockRecon_transaksi. Kemudian nilainya itu diisi dengan nilai SND dan ZH yang Inbound aja ( Hal ini karena pipeline sumber data GI dan GIR nya masih belum jelas ). Ubah query sql nya aja tapi jangan deploy ke server  x
+
+
+=> Berdasarkan penambahan dan perubahan kolom tadi pada view table_stocktransaksi_async.bladephp tolong tambahkan 2 kolom di pada section kolom INBOUND DAN OUTBOUND yaitu GI dan GR dengan di setiap GI dan GR nya ditambahkan kolom SND dan ZH x
+
+
+-----------------------------------
+	INBOUND 
+-----------------------------------
+
+GR ( PO )	   |	GIR ( SO RETURN )
+
+SND | ZH   	   |  	   SND | ZH
+
+
+-----------------------------------
+	OUTBOUND 
+---------------------------------
+
+GR ( SO )	   |	GRR ( PO RETURN )
+
+SND | ZH   	   |  	   SND | ZH
+
+
+Nilainya yaa diisi dari kolom yang ditambahkan tersebut 
+
+
+=> Menambahkan kolom GAP_GR_GIR_INBOUND dan  GAP_GR_GIR_OUTBOUND dengan nilai kolom default 0 pada table RECON_stock_transaksi_summary_rollup 
+=> pada SP_ETL_SND_ZH_SummaryStockRecon_transaksi_rollup dan SP_Get_SND_ZH_SummaryStockRecon_transaksi tolong buatkan kolom yang isinya default dengan nama kolomnya tersebut GAP_GR_GIR_INBOUND dan  GAP_GR_GIR_OUTBOUND. Dengan nilainya kalo di SP_ETL_SND_ZH_SummaryStockRecon_transaksi_rollup itu isi dengan nol aja ( Karena nanti rumusnya di tentukan ) dan kalo SP_Get_SND_ZH_SummaryStockRecon_transaksi itu yaa cukup ambil kolomnya aja 
+=> Kemudian di viewnya isi kolom GAP Inbound dengan kolom GAP_GR_GIR_INBOUND dan kolom GAP Outbound dengan kolom GAP_GR_GIR_INBOUND 
+
+
+=> Fixing Bug Response BE Filter Region "message": "Division by zero",
+    "exception": "DivisionByZeroError",
+    "file": "C:\\xampp\\htdocs\\My_Script\\sdnportal\\vendor\\laravel\\framework\\src\\Illuminate\\Pagination\\LengthAwarePaginator.php",
+    "line": 50
+
+
+=> Mengubah paradigma kolom yang berkaitan dengan GAP itu nilainnya ditentukan di SP Get Bukan SP ETL dan tidak di define di table SDNDWH.dbo.RECON_stock_transaksi_summary_rollup, tapi tentunya di tentukan berdasarkan rumusnya yang sudah disepakati antar section. Jadi nantinya :
+- SP ETL hanya akan melakukan injeksi data dan nilai dari berbagai sumber data ke table rollup
+- SP GET ( By Detail dan By Grouping Branch ) mengambil data dari table rollup dan melakukan kalkulasi untuk GAP dari setiap section dengan nama kolom yang sudah disesuaikan.
+- Buatkan implementation plannya
+
+=> untuk yang GAP_INBOUND_QTY dan GAP_INBOUND_VALUE itu tetap menyimpan  nilai lama yaa. Kemudian untuk yang GR dan GIR buatkan kolomnya sesuai dengan section datanya. Seperti SND_INBOUND_GR_QTY,  SND_INBOUND_GR_VALUE, SND_INBOUND_GIR_QTY, SND_INBOUND_GIR_VALUE, ZH_INBOUND_GR_QTY,  ZH_INBOUND_GR_VALUE, ZH_INBOUND_GIR_QTY, ZH_INBOUND_GIR_VALUE
+DAN Untuk
+=> Arah Selisih (Sign Konvensi): Apakah disepakati ZH - SND (positif artinya stok ZH lebih banyak, negatif artinya stok SND lebih banyak)? itu sesuaikan dengan rumus yang sebelumnya aja bro.
+Kemudian tambahkan keterangan juga pada rumus di sp sql nyaa dengan comment
+oh iyaa buatkan juga pengaman misalnya nili sumbernya null bro
+buatkan implementation plannya 
+
+=> Membuat table RollUp untuk Begining dan Closing, Tabel : SDNDWH.dbo.RECON_BeginingClosing_rollup 
+SKU | Date | Territory | SND_BEGINING_STOCK_QTY | SND_BEGINING_STOCK_VALUE | SND_CLOSING_STOCK_QTY | SND_CLOSING_STOCK_VALUE
+
+=> Membuat table RollUp Untuk Inbound GR SND dan ZH, Tabel : SDNDWH.dbo.RECON_InboundGR_rollup
+SKU | Date | Territory | SND_INBOUND_GR_QTY | SND_INBOUND_GR_VALUE | ZH_INBOUND_GR_QTY | ZH_INBOUND_GR_VALUE
+
+=> Membuat table Rollup Untuk INBOUND GIR SND dan ZH, Tabel : SDNDWH.dbo.RECON_InbounddGIR_rollup
+SKU | Date | Territory | SND_INBOUND_GIR_QTY | SND_INBOUND_GIR_VALUE | ZH_INBOUND_GR_QTY | ZH_INBOUND_GR_VALUE
+
+=> Membuat table Rollup Untuk OUTBOUND GI SND dan ZH, Tabel : SDNDWH.dbo.RECON_OutboundGI_rollup
+SKU | Date | Territory | SND_OUTBOUND_GI_QTY | SND_OUTBOUND_GI_VALUE | ZH_OUTBOUND_GI_QTY | ZH_OUTBOUND_GI_VALUE
+
+=> Membuat table Rollup Untuk OUTBOUND GRR SND dan ZH, Tabel : SDNDWH.dbo.RECON_OutboundGRR_rollup
+SKU | Date | Territory | SND_OUTBOUND_GRR_QTY | SND_OUTBOUND_GRR_VALUE | ZH_OUTBOUND_GRR_QTY | ZH_OUTBOUND_GRR_VALUE
+
+=> Note : 
+- Buatkan folder terpisah di folder sql RECON untuk setiap foldernya 
+- Nantinya ETL nya pun akan di taro disituh untuk masing masing
+
+=> Tolong buatkan script ETL untuk masing masing table rollup dimana Namanya itu dengan format prefix SP_ETL_RollUp_{NamaTabelnya}
+
+
+=> Membuatkan logic reversaldatedocument untuk ZH_GR_PO_Trade
+
+
+
+============================================ PENYESUAIAN SP GET UNTUK ARSITEKTURAL ETL BARU ===========================
+
+
+=> Membuat query SQL GET untuk card data di summary card menjadi 1 SP Query dan Lakukan pembersihan dan penyesuaian pada layer aplikasi. Jangan lakukan deploy sql secara langsung  x
+
+=> Perlu Diketahui sumber sumber ETL Saat yang ini yang eksis dan digunakan untuk dashboard adalah. Catatan dan Perbarui ini sebagai  dokumentasi, .Agents, .ai :x
+
+- SDNDWH.dbo.RECON_BeginingClosing_rollup
+- SDNDWH.dbo.RECON_InboundGR_rollup
+- SDNDWH.dbo.RECON_InbounddGIR_rollup
+- SDNDWH.dbo.RECON_OutboundGI_rollup
+- SDNDWH.dbo.RECON_OutboundGRR_rollup
+
+=> Membuat Query pada List SP dibawah  itu mengambil nilai resultnya dari sumber Tabel Tabel ETL yang aktif sesuai dengan catatan : x
+
+- SP_Get_SND_ZH_SummaryStockRecon_saldo_chart
+- SP_Get_SND_ZH_SummaryStockRecon_saldo
+- SP_Get_SND_ZH_SummaryStockRecon_transaksi
+- SP_Get_Cards_Executive_SND_ZH_Odoo
+
+- SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch
+- SP_Get_SND_ZH_SummaryStockRecon_transaksi
+- SP_Get_SND_ZH_Drilldown_Documents
+
+
+- Note : 
+
+=> Pada class InventoryReconciliationService dan InventoryReconciliationFacade tolong buatkan method method eksekusi untuk sp dibawah ini dengan format nama methodnya adalah adalah EXEC_{NamaSPnya} yaitu method : x
+
+- EXEC_SP_Get_SND_ZH_SummaryStockRecon_saldo_chart()
+- EXEC_SP_Get_SND_ZH_SummaryStockRecon_saldo()
+- EXEC_SP_Get_Cards_Executive_SND_ZH_Odoo()
+
+- EXEC_SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch()
+- EXEC_SP_Get_SND_ZH_SummaryStockRecon_transaksi()
+- EXEC_SP_Get_SND_ZH_Drilldown_Documents()
+
+- JANGAN LUPA BUATKAN DTO nya JUGA
+
+=> Pada class Controller tolong buatkan method method berikut dengan mengembalikan response json ( Jangan Dibuatkan URL Route ) : x
+
+- API_SP_Get_SND_ZH_SummaryStockRecon_saldo_chart   --->   EXEC_SP_Get_SND_ZH_SummaryStockRecon_saldo_chart
+- API_SP_Get_SND_ZH_SummaryStockRecon_saldo  --->  EXEC_SP_Get_SND_ZH_SummaryStockRecon_saldo
+- API_SP_Get_Cards_Executive_SND_ZH_Odoo ---> EXEC_SP_Get_Cards_Executive_SND_ZH_Odoo
+
+- API_SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch ---> EXEC_SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch
+- API_SP_Get_SND_ZH_SummaryStockRecon_transaksi ---> EXEC_SP_Get_SND_ZH_SummaryStockRecon_transaksi
+- API_SP_Get_SND_ZH_Drilldown_Documents ---> EXEC_SP_Get_SND_ZH_Drilldown_Documents
+
+
+---> : Artinya melakukan eksekusi method tersebut di facecadenya InventoryReconciliationFacade x
+
+=> Lakukan penyesuaian dan perubahan untuk view dashboard rekonsil untuk melakukan asynchronous ke API yang tadi dan disesuaikan dengan logic parameter sebelumnya  x
+=> Membuat method API untuk breakdown dari document dari rollup beginning closing stock  x
+=> Membuat method API untuk breakdown dari document dari rollup Inbound x
+=> Membuat method API untuk breakdown dari document dari rollup Outbound x
+
+=> Untuk Setiap Label banyak data pada table summary transaksi, nilai banyak datanya harus mengikuti dari filter data yang sedang di load di table. x
+=> Melakukan perubahan untuk background dasar, bukan grey dari table jadi warna putih pada table summary Saldo dan table summary transaksi x
+=> Pada table summary transaksi, buatkan 1 filter untuk tablenya berupa dropdown pilihan untuk menampilkan by qty aja atau by value aja. Nah itu mainin di DOM hide dan show aja, jadi buat penanda untuk kolom yang berhubungan dengan qty dan value. Kemudian itu yang akan menjadikan patokan, jadi gak usah untuk merubah major di struktur data database nya x
+
+=> Untuk SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch untuk transaksi yaitu header group by branch untuk data summary transaksi by branch, itu harus mengikuti filter atau bisa dikatakan dia hasilnya harus inline dengan yang ada di SP Summary Transaksi berikut dengan filtering.x  
+=> Membuat SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch dan SP_Get_SND_ZH_SummaryStockRecon_transaksi untuk melakukan mapping ke master branch sdncustom.dbo.wms_Mst_SalesOffice dan mengambil informasi cabang kesana x
+- Membuat Setiap SP Get untuk menambahkan filtering where Region 
+- Membuat Pada Aplikasi Layer untuk melakukan filtering region
+
+=> Membuat SP_Get_SND_ZH_SummaryStockRecon_saldo untuk melakukan mapping ke master branch sdncustom.dbo.wms_Mst_SalesOffice dan mengambil informasi cabang kesana  x
+- Membuat Setiap SP Get untuk menambahkan filtering where Region 
+- Membuat Pada Aplikasi Layer untuk melakukan filtering region
+
+=> Membuat SP_Get_Cards_Executive_SND_ZH_Odoo untuk melakukan mapping ke master branch sdncustom.dbo.wms_Mst_SalesOffice dan mengambil informasi cabang kesana  x
+- Membuat Setiap SP Get untuk menambahkan filtering where Region 
+- Membuat Pada Aplikasi Layer untuk melakukan filtering region
+
+=> Melakukan perubahan untuk semua SP GET berikut untuk hanya menampilkan dan menambahkan filtering untuk di BusinessType pada table join master branch sdncustom.dbo.wms_Mst_SalesOffice dan lakukan penyesuaian di UI untuk penambahan filter tersebut  : x
+- SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch
+- SP_Get_SND_ZH_SummaryStockRecon_transaksi
+- SP_Get_SND_ZH_SummaryStockRecon_saldo
+- SP_Get_SND_ZH_SummaryStockRecon_chart
+- SP_Get_Cards_Executive_SND_ZH_Odoo
+=> Pada tabel summary transaksi untuk filter yang Balanced, Selisih, dan Semua Data kayknya label dan counting banyaknya data untuk label nya tidak sesuai dengan badge_total_sku untuk filter Periode Agustus, Cabang ULI Bengkulu Kota. x
+=> Kemudian untuk filter balanced di table summary transaksi ini datanya gak muncul sesuai yaitu data yang balance  x
+
+
+
+=> Ketika filter balanced di table summary, datanya tidak menampilkan data yang hanya balance atau yang data yang tidak selisih
+
+=> Pada modal detailing document pada summary transaksi tolong tambahkan row yang isinya row card dengan grid kolom kesamping x
+----------------------------
+SND Benchmark Quantity
+1.450 Pcs
+----------------------------
+zH Posted Quantity
+1.300 Pcs
+----------------------------
+Net Posting Variance (GAP)
+-150 Pcs
+---------------------------
+
+
+=> Membuat skema penyesuaian SP Get Summary Transaksi untuk detailing dan By Branch untuk menghitung Banyak Data Setiap Branch pada Header Grouping Summary Branch dan Filter All SKU, Different, dan Balance. Jadi perhitungan untuk setiap Badge Counting data filter Tab di Table Summary Transaksi dilakukan di Level SP pada SP SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch dan SP_Get_SND_ZH_SummaryStockRecon_transaksi x
+
+=> Melakukan perubahan Alur SP untuk GET DrillDown Document sesuai dengan ketentuan alur perubahan dibawah yaitu PERUBAHAN ALUR SP UNTUK GET DRILLDOWN DOCUMENT X
+++++++++ PERUBAHAN ALUR SP UNTUK GET DRILLDOWN DOCUMENT +++++  ( NEED CHECK )
+
+=> Membuat detailing document untuk modal untuk Setiap SP Drilldown BeginingClosing, Inbound, Outbound, Transaction Gap dengan ketentuan berikut :
+
+- Tolong ubah alurnya hanya menampilkan atau mengembalikan list documentnya per SKU yang akan ditampilkan ke Nomor Dokumen Penyebab Selisih (1 Dokumen)
+
++++++ FLOW SP :
+
+=========== INBOUND ===========
+
+
+++ Category : GR PO ++
+
+=> Fact_Sales_ULI
+
+- Document Number : INVNumber 
+- Kondisi Khusus : Billing Type Cashmemo Normal (Full Return) 
+
+=> zHInterface.dbo.ZH_GR_PO_Trade
+
+- Document Number : ponumber
+- Kondisi Khusus : movementtype Purchase Receive ATAU potype Trade
+
+
+++ Category : GIR SO ++
+
+=> sndinv_adjusment
+- Document Number : 
+- Kondisi Khusus : -
+
+
+=> ZH_SalesReturn
+
+- Document Number : girnumber
+- Kondisi Khusus : -
+
+=========== OUTBOUND ==========
+
++++++ Category GI SO +++++++++
+
+=> Fact_Sales_ULI
+
+- Document Number : INVNumber
+- Kondisi Khusus : Billing Type || Cashmemo Normal  
+
+
+=> ZH_Billorder
+- Document Number : Billing Number
+- Kondisi Khusus : -
+
+
+++++ END OF ++++
+
+
+++++++++ END OF PERUBAHAN ALUR SP UNTUK GET DRILLDOWN DOCUMENT +++++
+
+
+=> Membuat skema penyesuaian SP Get Summary Saldo menghitung Banyak Data di setiap badge pada filtering Tab pada table summary saldo ada di layering SP bukan di layering aplikasi  x
+
+=> Membuat catatan mekanisme dan konsep secara general arsitektural pada dashboard ini di layer aplikasi ataupun database supaya jadi bahan catatan buat gua Ketika membuat dashboard dengan volume atau case yang besar dan beda.  x
+
+
+
+
+
+
+=> Validasi dan crosscheck untuk SP Summary transaksi yang detail kenapa filter agustus untuk sku di bulan agustus di view tidak tampil semua, padahal di table source tampil banyak. Case nya SKU 64833859, uli Bengkulu kota, dan Periode Agustus
+=> Melakukan inspeksi Query SP Drilldown untuk document di Inbound
+=> Melakukan inspeksi Query SP Drilddown untuk document di Outbound 
+=> Melakukan inspeksi Query SP Drilldown untuk document di Begining Closing
+
+=> Anomali Hasil ZH di RollUp dengan di sumber untuk Inbound GR
+
+select sum( grqty ) from [SDNDWH].[dbo].[RECON_InboundGR_rollup] rollup
+--where SKU = '065490987'
+--left join	SDNDWH.dbo.ULI_PrincipalInvoice UPI
+--	on		UPI.PCode = rollup.SKU
+left join	zHInterface.dbo.ZH_GR_PO_Trade ZH
+	on		REPLACE(ZH.skucode, 'ULI', '') = rollup.SKU
+where		0=0
+and			SKU = '065490987'
+and			Territory ='D1701'
+and			Date = '2026-08-24'
+
+
+
+=> Membuat SP Get DrillDown Transaction Gap Yang merupakan Gabungan Antara Logic Row Data Result yang Inbound dengan Logic Row Data Result Outbound ( Dengan Catatan Bukan Join Yaa Lebih ke Row Union untuk resultnya ) x
+
+
+
+=> Membuat base logic baru untuk SQL Query Begining dan Closing stock  x
+=> Menerapkan Logic baru Begining dan Closing yang pada summary SP_Get_SND_ZH_SummaryStockRecon_transaksi  x
+=> Menerapkan Logic baru Begining dan Closing yang pada summary SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch x
+=> Menerapkan Logic baru Begining dan Closing yang pada summary SP_Get_Cards_Executive_SND_ZH_Odoo  x
+=> Menerapkan Logic baru Begining dan Closing yang pada summary SP_Get_SND_ZH_SummaryStockRecon_saldo_chart x
+=> Menerapkan Logic baru Begining dan Closing yang pada summary SP_Get_SND_ZH_SummaryStockRecon_saldo x
+
+=> Menambahkan filter UI di DOM untuk menampilkan data hanya untuk SND saja  x
+=> Menambahkan filter UI di DOM untuk menampilkan data hanya untuk ZH saja x
+=> Menambahkan enterance animasi JS WOW pada dashboard rekonsile untuk setiap elemen parent card sectionnya. Nah pada script JSnya, tolog buat konfig supaya animasi itu bisa di aktifkan dan di matikan. x
+=> Pada elemen .recon-chart-card untuk chart donut, rapihkan posisi chartnya agar tidak tenggelam ke kiri oleh parent x
+
+=> Mengubah table source ETL Inbound GR x
+SND : ULI_PrincipalInvoice | NOT IN ( Cashmemo, B2B Order )
+ZH : ZH_GR_PO_Trade
+=> Mengubah table source ETL Inbound GIR  x
+SND : sndinv_adjusment UNION Fact_Sales_ULI
+ZH : ZH_SalesReturn
+=> Mengubah table source ETL Outbound GI x
+SND : Fact_Sales_ULI | IN ( Cashmemo, B2B Order )
+ZH : ZH_Billorder
+
+=> Mengubah table source ETL Outbound GRR x
+
+( MASIH BELUM ADA )
+
+=> Melakukan perubahan logic sumber dari SP_Get_SND_ZH_Drilldown_Inbound, SP_Get_SND_ZH_Drilldown_Outbound, SP_Get_SND_ZH_Drilldown_Transaction berdasarkan SP ETL yang sekarang berjalan Tanpa merubah logic inti dari SP Drilldown tersebut. Kemudaian perbarui dokumentasinya, .agents, dan .ai nya. Jangan lakukan deploy SP nya langsung ke production dan buat catatan nya seperti format catatan yang gua kasih x
+
+=> Pada setiap SP GET pada section data Begining dan Closing data, tambahkan kolom BeginingDateSND, ClosingDateSND, BeginingDateZH, ClosingDateZH. Tapi jangan sesuaikan diUI tambahkan aja di sp sql nya dan jangan langsung deploy ker server production x
+
+=> Memastikan POV Detail document yang sesuai dengan yang ditetapkan oleh business owner untuk rentang tanggal untuk data yang ditampilkan x
+
+=> Melakukan validasi dan inspeksi untuk logic transaction GAP ke stackholder X 
+- Solusi : Logicnya sudah sesuai yaitu mengumpulkan document document detail dari document transaction GAP yang ada di document inbound dan document outbound X
+
+
+=> Anomali data dengan parameter berikut dimana SND nilainya ada tapi di ZH nilainya kosong pada tanggal 1 agustus untuk setiap SKU + Di satu hari + di satu tanggal pada summary Saldo untuk SP Get SND ZH Summary Saldo ( CLOSED ) x
+
+DECLARE 
+    @StartDate     SMALLDATETIME = '2026-08-01',      -- Tanggal Awal Periode (NULL = Semua Tanggal)
+    @EndDate       SMALLDATETIME = '2026-08-01',      -- Tanggal Akhir Periode (NULL = Semua Tanggal)
+    @TerritoryCode VARCHAR(50)   = 'D3106',           -- Kode Cabang / Territory (NULL / 'ALL' = Semua Cabang)
+    @SKUCode       VARCHAR(50)   = '64924100';              -- Filter SKU Opsional (NULL = Semua SKU)
+
+Padahal di sumber data zesthub_stock_posting_date dengan query dna parameternya tersebut, datanya ada nilainya.
+
+select 
+	s.* 
+from db_sdndev.dbo.zesthub_stock_posting_date s
+join sdncustom.dbo.wms_Mst_SalesOffice b
+	on s.branch_code = b.WarehouseCode
+WHERE 1=1
+AND to_date = '2026-08-01'
+and b.TerritoryCode = 'D3106'
+AND material like '%64924100%'
+- Status : Case ini sudah closed dan nilainya sudah disesuaikan dengan yang diekspektasikan. Nilainya Zesthub sudah muncul Tapi nilai SND nya kosong. Ini harus dilakukan inspeksi dari file SND yang di upload dengan sumber data nya dari RECON_raw_stock_records x
+
+=> Melakukan inspeksi data RECON_raw_stock_records dan file SND yang di upload karena adanya anomali data dengan filter parameter dibawah hasilnya Zesthub nilainya ada dan SND nilainya tidak ada. Ini kemungkinan besar adanya file yang tidak sepenuhnya berhasil terupload atau adanya perbedaan POV terkait tanggal recon yang diambil ( CLOSED ) x
+
+    @StartDate     SMALLDATETIME = '2026-08-01',      -- Tanggal Awal Periode (NULL = Semua Tanggal)
+    @EndDate       SMALLDATETIME = '2026-08-01',      -- Tanggal Akhir Periode (NULL = Semua Tanggal)
+    @TerritoryCode VARCHAR(50)   = 'D3106',           -- Kode Cabang / Territory (NULL / 'ALL' = Semua Cabang)
+    @SKUCode       VARCHAR(50)   = '64924100';              -- Filter SKU Opsional (NULL = Semua SKU)
+
+- SOLUSI : Case ini closed karena file SND yang di upload untuk tanggal 1 itu tidak ada dan yang di folder dengan keterangan 1 agustus 2026 itu ternyata itu cut offnya di 31 Juli 2026 ( Pada sheet selected parameter ) jadi filter diatas tidak akan nangkep data tersbut sehingga SND 0. Kemudian berdasarkan diskusi PROBLEM BEGINING DAN CLOSING AVAILABLE DATA 29/10/2026, jika data SND atau ZH untuk beginning closing tidak ada atau tidak tersedia, maka SP GET untuk Begining dan Closing Date tersebut dijadikan 0 x
+
+=> Pada filternya kolom terseut tambahkan : x
+- kategori yang isinya filter kolom section data Begining Stock, Inbound Stock, Outbound Stock, Transaction Gap, Adjusment Stock, dan Closing Stock
+- kategori yang isinya filter kolom GR, GIR, GI, GRR. 
+
+
+
+
+
+Jika GAP di inbound dan outbound tidak 0, maka document transaction GAP nya harusnya gak ada atau tidak ditampilkan 
+Jik
+ 
+
+
+
+
+=> Fungsi delete itu sesuai start date input dan end date input
+
+
+
+
+=> JOIN DOCUMENT DETAIL INBOUND
+
+SELECT TOP 1 * from ULI_PrincipalInvoice
+;
+select TOP 1 * from zHInterface.dbo.ZH_GR_PO_Trade
+where 0=0 
+and		deliverynotenumber = '2053343149'
+;
+
+=> Membuat kolom dari Branch sampai Begining Stock akan freeze Ketika di scroll horizontal jdi gak ikut ke scroll
+
+=> Melakukan upload ulang file snd beginning dan closing untuk table sumber RECON_raw_stock_records 
+- Melakukan backup terlebih dahulu data table source yang lama ke table baru dengan nama RECON_raw_stock_record_new
+
+
+=> Melakukan refactor code untuk membersihkan method yang tidak digunakan 
+=> Melakukan refactor code yang disesuaikan dengan arsitektural kode service pipeline dan data di delivery melalui API 
+=> Melakukan refactor code clean untuk logging agar dipastikan masuk ke log baik dari layer aplikasi service ataupun sql SP database
+
+=> Melakukan validasi data dari summary transaksi dari Beginning dan Closing 
+- Nilai SND untuk QTY dan Value Begining dan Closing masih yang kosong ( Case untuk )
+ 
+=> Data GIR ZH_SalesReturn harusnya data yang diambil adalah data yang punya kolom cnstatus dengan nilai 'CN Released' x
+
+
+=> Validasi Source Zesthub GIR untuk ZH_GR_PO_Trade dengan tarikan real ke pak teguh untuk filter :
+- rentang tanggal 01/08/2026 s.d 07/08/2026
+- branch ULI Bengkulu Kota GT 
+- SKU : 6574536
+
+=> Memperbaiki DELETE Query untuk semua proses ETL dengan Patoka cara delete ETL yang GIR x
+=> SP ETL yang ada di production itu yang jadi patokan x
+
+=> SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch perlu adanya perbaikan x
+
+
+=> Melakukan perubahan logic untuk SP Drilldown Document Inbound x 
+=> Melakukan perubahan logic untuk SP Drilldown Document Outbound x
+=> Melakukan perubahan logic untuk SP Drilldown Document Transaction GAP x
+- Ini logicnya sudah di konfirmasi adalah kumpulan document gap yang ada di Inbound dan Outbound
+
+=> Melakukan perubahan untuk upload folder ubah rootnya statisnya dimulai dari RAW_DATA_SND_IMPORT menjadi SND_UPLOAD_AGUSTUS dan didalamnya kita bisa milih untuk root folder nya menjadi antara 2 folder yang nantinya baru akan menjadi layer folder folder berisi file untuk di upload  x
+
+- app/SND_UPLOAD_AGUSTUS/  --> Layer Root 
+- app/SND_UPLOAD_AGUSTUS/$root_folder_upload --> Root Folder Upload Yang Menyimpan Folder Folder yang berisi file file upload 
+- Maka yang akan di upload tersebut adalah app/SND_UPLOAD_AGUSTUS/$pilihan_folder/$root_folder_upload/folder_upload
+- Contoh  app/SND_UPLOAD_AGUSTUS/Data_ULI_Agustus_2026/Data ULI 01082026
+
+=> Untuk kolom source_file nama file nya aja jangan ada file path folder nya untuk proses upload  x
+
+
+=> Query Pengecekan Untuk menampilkan cabang mana aja yang Begining dan closingnya tidak 0 untuk SND dan ZH x
+select  
+distinct 
+	Territory,
+	TerritoryName
+from RECON_BeginingClosing_rollup 
+where	0=0 
+AND SND_BEGINING_STOCK_VALUE <> 0
+and SND_CLOSING_STOCK_QTY <> 0
+AND ZH_BEGINING_STOCK_VALUE <> 0
+and ZH_CLOSING_STOCK_QTY <> 0
+and TerritoryName LIKE '%ULI%'
+
+=> Pada Outbound GI ( SO ) maka terdapat data row detail document yang document SND nya itu sudah terposting dan document ZH nya itu belun terposting. Ini bisa jadi karena adanya document ZH yang terposting di bulan September ( Sudah di validasi oleh stakeholder ) x
+
+TerritoryCode	TerritoryDescription	BusinessType	DocNumberSND	DocNumberZH	SND_TotalQty	SND_TotalValue	ZH_TotalQty	ZH_TotalValue	GAP_Qty	GAP_Value	PostingStatus	SND_SourceDesc	ZH_SourceDesc
+D3212	ULI CIANJUR GT	ULI GT	26003900426	NULL	196	149605.32	0	0	196	149605.32	SND Only	Outbound SO	NULL
+D3212	ULI CIANJUR GT	ULI GT	26003900442	NULL	116	138501.12	0	0	116	138501.12	SND Only	Outbound SO	NULL
+D3106	ULI PULO GADUNG GT	ULI GT	26003001727	NULL	7560	3002462.35	0	0	7560	3002462.35	SND Only	Outbound SO	NULL
+
+
+
+
+
+=> Melakukan perubahan pada logic SP untuk SP_ETL_RollUp_RECON_OutboundGI x
+=> Melakukan perubahan pada logic SP untuk SP_Get_SND_ZH_Drilldown_Outbound x 
+=> Melakukan perubahan pada logic SP untuk SP_Get_SND_ZH_Drilldown_TransactionGap yang berhubungan dengan Outbound GI x
+=> Menjalankan ETL Bulan Agustus untuk Outbound GI dan melakukan validasi x
+
+
+=> Membuat tab filter data hanya monthly dan melakukan hide tab filter harian pada UI ( Ini mending dilakukan di branch baru bukan Utama ) x 
+=> Melakukan Re Design Summary Saldo : x
+- Card KPI dibuat lebih di simple kan tapi tetep mempertahankan nilai yang di tonjolkan
+- Menghilangkan total qty dari card odoo
+=> Melakukan Re Design Summary Transaksi : x
+- Melakukan penyesuaian font agak lebih di gedein pada setiap kolom di table agar mudah di baca  
+
+=> Card indicator itu ada di summary saldo dan ada juga di summary transaksi x
+
+=> Melakukan validasi dan pengecek logic untuk nilai card SND, card ZH, card Odoo dengan sigma stock balance
+=> Membuat skema Data Sync Monitor lebih detail
+
+=> SP SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch ( Header Transaksi ) SP_Get_SND_ZH_SummaryStockRecon_transaksi ( Detail transaksi ) diurutkan berdasarkan akumulasi GR, GIR, GI x
+
+=> Kenapa pada business unit ULI GT, ULI HABA, ULI LMT itu ada cabang yang datanya tidak masuk ke data principal interface untuk GR, GIR dan GI
+- Hal ini terjadi karena belum adanya sinkrosinasi master cabang antara data zesthub dengan sdn. Kemudian alasan kenapa cabang yang masih tutup itu muncul di dashboard dengan hanya beginning dan closing nya saja tapi data principal interface seperti GR, GIR, GI, GRR itu nilainy 0. Setelah di cek memang dari query data source di principal interface untuk cabang tersebut data tidak ada ( Baik dari SND ataupun zesthub ) sehingga di GR, GIR, GI, dan GRR[ nilainya 0. Tetapi di Begining Closing data untuk cabang tersebut ada yang itu sumber nya ada di zesthub_stock_posting_data. 
+- Atau bisa dikatakan ada stok pada  cabang yang hanya ada di zesthub_stock_posting_date tapi tidak di tabel source lainnya 
+
+=> Menambahkan filter pada SP ETL dan SP GET hanya menampilkan data stock yang cabangnya masih buka dengan kolom Active bernilai 1 pada wms_Mst_SalesOffice
+=> Membuat Fitur dan Service Raw Data upload untuk ETL stock adjusment dengan format template dari stakeholder 
+=> Membuat Tabel RECON_stockadjusment_raw_records untuk menampung row data hasil ETL Stock Adjusment
+
+
+=> Mengecek dan Menjalankan ETL Principal Interface Inbound GR di bulan September  X ( Done, Datanya udah di run dan deploy ke rollup dan dashboard )
+- SND : SDNDWH.dbo.ULI_PrincipalInvoice, setelah di cek datanya ada untuk di September 1 bulan full
+- ZH : zHInterface.dbo.ZH_GR_PO_Trade, setelah di cek datanya ada untuk di September 1 bulan full
+
+=> Mengecek dan Menjalankan ETL Principal Interface Inbound GIR di bulan September X ( Done, Datanya udah di run dan deploy ke rollup dan dashboard )
+- SND : SDNDWH.dbo.sndinv_adjustment dan SDNDWH.dbo.Fact_Sales_ULI, setelah di cek datanya ada untuk di September 1 bulan full
+- ZH : zHInterface.dbo.ZH_SalesReturn, setelah di cek datanya ada untuk di September 1 bulan full
+
+=> Mengecek dan Menjalankan ETL Principal Interface Outbound GI di bulan September X ( Done, Datanya udah di run dan deploy ke rollup dan dashboard )
+- SND : SDNDWH.dbo.Fact_Sales_ULI, setelah di cek datanya ada untuk di September 1 bulan full
+- ZH : SDNDWH.dbo.ZH_Billorder, setelah di cek datanya ada untuk di September 1 bulan full
+
+=> Mengecek dan Menjalankan ETL Stock Balance Begining dan Closing di bulan september MASIH DENGAN KONDISI data daily based on pak yosep pada zesthub_stock_posting_date, Jadi Gak Perlu melakukan pemisahan beginning dan closing dulu untuk table roll up X ( Done, Datanya udah di run dan deploy ke rollup dan dashboard )
+- SND : RECON_stock_raw_records, setelah di cek datanya hanya ada untuk di tanggal 2 September doank 
+- ZH : zesthub_stock_posting_date, setelah di cek datanya ada untuk di September 1 bulan full 
+
+
+=> Filtering busineess type untuk ULI GT, ULI HABA, dan ULI LMT jadi 1 entitas ULI untuk beberapa SP berikut : x 
+- SP SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch x
+- SP_Get_SND_ZH_SummaryStockRecon_transaksi x
+- SP_Get_Cards_Executive_SND_ZH_Odoo x
+- SP_Get_SND_ZH_SummaryStockRecon_saldo_chart x
+- SP_Get_SND_ZH_SummaryStockRecon_saldo x
+
+
+=> Melakukan perubahan logic pengambilan data begining itu adalah closing di akhir tanggal bulan kemarin dari periode yang dipilih dan logic pengambilan data closing itu adalah closing di akhir bulan periode yang dipilih tersebut ( tidak berubah ) Artinya yang diubah itu hanya SP GET Begining Closing untuk stock transaksi bukan yang di stock summary saldo, karena summary saldo hanya concern ambil closing stocknya aja.
+Contoh : 
+
+- Dipilih Periode September, Maka Beginingnya tersebut adalah nilai pada kolom closing di tanggal 2026-08-31 ( Akhir tanggal bulan sebelumnya dari periode ) dan Closing tersebut adalah nilai pada kolom closing di tanggal 2026-09-31  bulan saat ini/periode yang dipilih ( )
+
+=> Melakukan perubahan validasi untuk fitur Raw Data SND ULI dengan validasi : untuk bulan yang sama dengan pilihan form saat upload itu gak boleh, harus bulan sebelumnya
+
+=> Ada case dimana ULI Pulogadung GT dan ULI Pulogadung LMT yang tidak inline dengan kalkulasi raw data  
+
+=> Melakukan inspeksi antara SP Get SND ZH Summary Transaksi Grouping Branch  apakah inline summary groupingnya dengan detailing transaksi di SP Get SND ZH Summary Transaksi
+- Validasi data untuk table rollup dengan logic SP Grouping Branch yang sama
+- Validasi data untuk table source dengan table roll up
+- Validasi dara untuk table source dengan file yang sama 
+
+- CATATAN VALIDASI : VALIDASI CROSS CHECK BEGINING STOCK UNTUK BULAN SEPTEMBER YANG ARTINYA YANG DI CHECK ADALAH SAMPLING SUM CLOSING STOCK UNTUK 31 AGUSTUS 2026 DENGAN CABANG ULI SOLO EAST  
++ SND DATA STOCK ON POSTING DATE NILAINYA SUDAH SESUAI DENGAN ROLLUP, SOURCE, ATAUPUN FILE YANG DIUPLOAD
++  
+
+
+=> Melakukan perancangan ulang pemisahan beginning dan closing stock  terkait behavior data 
+
+
+=> Kalo data legacy atau data migrasi awal
+cut off = akhir bulan 
+
+=> kalo data detail per tanggal ( data berjalan )
+- Tanggal 5 November maka cut off 5 November 
+
+- Data Berjalan Walupun sudah closing tetap bisa ditampilkan per tanggal  
+- Data Legacy TOK SUDAH GAK BISA DITAMPILKAN PER TANGGAL 
+
+=> Perlu adanya flagging bulan untuk menentukan itu adalah periode/bulan untuk menjadi parameter sebagai pemberiathuan informasi Ketika datanya itu kosong saat melakukan filtering rentang tanggal  
+
+=> Untuk Summary Saldo dan Card itu ambilnya dari closing pada periode yang dipilih
+
+
+
+++++++++++ ENHANCE TARIKAN DATA MENJADI WEEKLY, PEMISAHAN ROLLUP BEGINING DAN CLOSING ( SAMPLING DATA OKTOBER S.D SEPTEMBER ) ++++++++++++
+
+=> Membuat Skema ETL dan Tabel Rollup Begining dan Closing itu dipisah tapi dengan source yang sama dengan logic yang berbeda antara beginning dan closing
+=> Jadi kalo untuk yang logic SND berarti dicatat untuk SKU dan nilai yang sama untuk kedua table
+
+pada zesthub stock posting date itu logic data nya tidak lagi berlaku untuk daily jadi from_date dan to_date tidak lagi sama nilainya dan punya makna yang berbeda. Karena bisa aja pada tanggal tertentu punya beginning tapi tidak punya closing. Misal 
+
+SKUA  2026-10-01	2026-10-03
+
+SKUA hanya punya nilai opening 2026-10-01 tapi tidak punya closing ditanggal tersebut, tapi yang pasti punya closing di tanggal 2026-10-03.
+
+Rencananya, logic ETL nya 1 row SKU yang sama akan tetap disimpan sebagai daily tapi itu dicatat row SKU dengan from_date ( SKUA  2026-10-01 ) di table rollup beginning dan row SKU dengan to_date ( SKUA  2026-10-03 )
+
+Nah berarti behavior di SP summary saldo, SP summary transaction, SP summary transaction group by branch akan mengubah logic saat mengambil begining dan closing 
+
+=> Membuat logical tarikan data dari ETL dengan behavior weekly tapi di Tarik ke rollup menjadi daily :
+
+select 
+
+distinct 
+	from_date,
+	to_date
+
+from db_sdndev.dbo.zesthub_stock_posting_date
+where		0=0 
+and			from_date >= '2026-10-01'
+and			to_date <= '2026-10-31'
+;
+
+dengan form_date itu masuk ke tabel rollup begining dan to_date itu masuk ke tabel rollup closing
+
+=> Sedangkan untuk yang RECON_stock_raw_records itu berarti masuk 2 kali tuh untuk 1 row yang kolom opening_stock ke tabel rollup begining dan yang kolom  closing_stock masuk ke tabel rollup closing dengan tanggalnya kolom yang sama yaitu reconcialiation_date
+
+
+++++++++++ END OF ENHANCE TARIKAN DATA MENJADI WEEKLY, PEMISAHAN ROLLUP BEGINING DAN CLOSING ++++++++++++
+
+
+
+++++++ VALIDASI DATA SUMMARY TRANSAKSI DENGAN PAK TEGUH ( DONE ) ++++++
+
+=> Melakukan validasi data table transaksi summary : x
+- Bahan Pengecekan Nilai :
+Rentang Tanggal : 31 Agustus 2026 s.d 31 Agustus  2026
+SKU : 64924100
+Territory  : D3106
+- Qty dan Value SND untuk Begining dan Closing masih kosong. Kemungkinan adanya masalah di file SND yang di upload x
+- Value GIR tidak ada karena datanya baru bisa update dan bisa digunakan di tanggal 31 Oktober 2026 Jam 12  x
+- Adanya selisih value pada GR untuk SND dan ZH  yang terlalu besar, perlunya validasi ke source untuk nilai SND ULI_PrincipalInvoice dan untuk nilai ZH ZH_GR_PO_Trade x
+
+=> Tanggal 1 agustus s.d 7 agustus, ULI BENGKULU KOTA GT, 065490987 Melakukan validasi untuk detail document :
+
+- Detail document inbound GAP Qty totalnya pada Net Posting Variance (GAP) tidak sesuai dengan total GAP Qty di list document setelah dijumlahkan : di NET +270 pcs tapi di total list document 17.820 x
+
+
+++++++ END OF VALIDASI DATA SUMMARY TRANSAKSI DENGAN PAK TEGUH ++++++
+
+
+
+ 
+
+
+
+
+
+
++++++++++++++++++ PERUBAHAN ENHANCE TARIKAN DATA MENJADI MONTHLY BACK DATE ( CLOSED )  +++++
+
+
+=> Melakukan pengubahan konsep pengambilan data itu sekarang monthly dari tanggal 1 untuk Begining dan 31 untuk Closing Date 
+=> Untuk Begining dan Closing sekarang diubah pola logic nya, dengan Begining dan Closing itu nilainya harus selalu ada 
+- Logic Exception Begining, misal di tanggal 1 Agustus nilai Begining itu tidak ada, maka akan diambil nilai di tanggal 31 September ( Tanggal Begining adalah Closing di bulan sebelumnya  )
+- Logic Exception Closing, misal di tanggal 31 Agustus nilai Closing itu tidak ada, maka akan diambil nilai di tanggal 1 September ( Tanggal Closingnya adalah Begining di bulan setelahnya )
+
+=> Membuat 
+
+
+1 		31 
+
+
+1		31
+
+
+1		31
+
+
+
+=> Melakukan pengubahan
+
++++++++++++++++++ END OF PERUBAHAN ENHANCE TARIKAN DATA MENJADI MONTHLY BACK DATE ( CLOSED )  +++++
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+++++++++++++ NORMALISASI DAN STANDARISASI CASE SKU YANG TERKENA KONVERSI PREFIX ULI0 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+=> Proses Pembuatan Document : SND -> ZestHub
+=> Table sumber Zesthub Yang Terkena Standarisasi CASE SKU :
+- zesthub_stock_posting_date 
+- ZH_GR_PO_Trade
+- ZH_SalesReturn
+- ZH_Billorder
+
+
+=> Memberlakukan normalisasi dan standarisasi kolom identitas SKU untuk sumber table zesthub dengan case konversi kolom SKU yang ULI0 pada semua SP ETL dan SP Drilldown, dengan kode : x
+
+- Kode Standarisasi kolom SKU
+CASE
+    WHEN BusinessType <> 'MIX' THEN
+        CASE
+            WHEN SUBSTRING(SKU_CODE_ZESTHUB, 4, LEN(SKU_CODE_ZESTHUB)) NOT LIKE '%[^0-9]%'
+                THEN CONVERT(
+                    VARCHAR(50),
+                    TRY_CONVERT(
+                        BIGINT,
+                        SUBSTRING(SKU_CODE_ZESTHUB, 4, LEN(SKU_CODE_ZESTHUB))
+                    )
+                )
+            ELSE SUBSTRING(SKU_CODE_ZESTHUB, 4, LEN(SKU_CODE_ZESTHUB))
+        END
+    ELSE SKU_CODE_ZESTHUB
+END
+
+- SP Yang Diperbarui :
+
++ SP_ETL_RollUp_RECON_BeginingClosing x
++ SP_ETL_RollUp_RECON_InboundGR  x
++ SP_ETL_RollUp_RECON_InboundGIR x
++ SP_ETL_RollUp_RECON_OutboundGI  x
+
++ SP_Get_SND_ZH_Drilldown_Inbound x
++ SP_Get_SND_ZH_Drilldown_Outbound x
++ SP_Get_SND_ZH_Drilldown_TransactionGap  x
+
+
+=> Memberlakukan  WHERE CLAUSE SKU Parameter Ketika bertemu case konversi kolom SKU yang prefix ULI0 pada semua SP Drilldown dan semua SP GET pada sumber table zesthub, dengan kode : X
+
+- Deklarasi Normalisasi Kode SKU :
+
+DECLARE @SKU_Clean  VARCHAR(50) = LTRIM(RTRIM(REPLACE(@SKU, 'ULI', '')));
+DECLARE @SKU_NoZero VARCHAR(50) = CASE 
+                                    WHEN @SKU_Clean NOT LIKE '%[^0-9]%' AND @SKU_Clean <> '' 
+                                    THEN CONVERT(VARCHAR(50), TRY_CONVERT(BIGINT, @SKU_Clean)) 
+                                    ELSE @SKU_Clean 
+                                  END;
+
+- WHERE CLAUSE Normalisasi Kode SKU :
+
+@SKU IS NULL OR @SKU = ''
+          OR A.SKUCode IN (@SKU, @SKU_Clean, @SKU_NoZero, 'ULI' + @SKU_Clean, 'ULI' + @SKU_NoZero)
+          OR LTRIM(RTRIM(REPLACE(A.SKUCode, 'ULI', ''))) IN (@SKU_Clean, @SKU_NoZero)
+          OR A.SKUCode LIKE '%' + @SKU_NoZero + '%'
+
+- SP Yang Terdampak :
+
++ SP_Get_SND_ZH_SummaryStockRecon_saldo x
++ SP_Get_SND_ZH_SummaryStockRecon_saldo_chart x
++ SP_Get_Cards_Executive_SND_ZH_Odoo x
+
++ SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch x 
++ SP_Get_SND_ZH_SummaryStockRecon_transaksi x 
+ 
++ SP_Get_SND_ZH_Drilldown_Inbound  x
++ SP_Get_SND_ZH_Drilldown_Outbound  x
++ SP_Get_SND_ZH_Drilldown_TransactionGap  x
+
+=> Memberlakukan WHERE CLAUSE case prefix ULI0 ada DELETE INSERT di semua SP ETL x
+
+- SP_ETL_RollUp_RECON_BeginingClosing x
+- SP_ETL_RollUp_RECON_InboundGR  x
+- SP_ETL_RollUp_RECON_InboundGIR x
+- SP_ETL_RollUp_RECON_OutboundGI x
+
+=> Perlunya perbaikan SP GET SND ZH summary transaksi x
+
+=> Perlunya perbaikan ETL Rollup Begining Closing nilai SKU untuk case ULI0 masih belum ke konversi ke SKU tanpa prefix x 
+=> Perlunya perbaikan ETL Rollup Outbound GI untuk case ULI0 masih belum ke konversi ke SKU tanpa prefix ( Ini mas rikfy yang handle ) x
+=> Melakukan modifikasi untuk dokumen UNPOSTED IN SND untuk SP Drilldown yang melihat ke bulan kebelakang sama seperti yang ada di TEST Validasinya itu nah pesan atau nilai pada kolom tersebut diganti dengan pesan UNPOSTED IN SND dengan concat pesan bahwa document SND terposting di bulan yang lain itu document transaksi itu, dan tambahin kolom di result pada sp drilldownnya berupa detail prev tanpa menganggu kontrak result layer aplikasi pada SP Drilldown. Drilldown yang terkena efek :
+- SP Drilldown Outbound ( Done, Mas Rifky yang handle ) x
+- SP Drilldown Inbound 
+
+=> Melakukan pengecekan apakah SP Base Validasi sudah bener atau tidak dan simpan pada folder archive sql database  X
+
+
+=> Melakukan pembuatan dan pembaruan dokumentasi terkait kesamaan logic antara SP ETL dengan SP drilldown setiap sumber datanya dari yang berlaku
+
+=> Membuat dokumentasi terkait normalisaisasi dan standarisasi kolom identitas SKU untuk sumber table zesthub dengan case konversi kolom SKU yang ULI0 pada semua SP ETL dan SP Drilldown ( Untuk documentation, .agents, dan .ai )
+
+=> Membuat dokumentasi terkait  WHERE CLAUSE SKU Parameter Ketika bertemu case konversi kolom SKU yang prefix ULI0 pada semua SP Drilldown  ( Untuk documentation, .agents, dan .ai )
+
+=> Membuat dokumentasi terkait  WHERE CLAUSE case prefix ULI0 pada skema DELETE INSERT di semua SP ETL   ( Untuk documentation, .agents, dan .ai )
+
+=> Melakukan dokumentasi SP ETL baik dari sisi documentation, .agents, .ai ataupun komentar di SPnya
+=> Melakukan dokumentasi SP GET baik dari sisi documentation, .agents, .ai ataupun komentar di SPnya
+=> Melakukan dokumentasi pipeline data dari sisi documentation, .agents, .ai ataupun komentar di SPnya
+=> Melakukan dokumentasi tabel rollup baik dari sisi documentation, .agents, .ai ataupun komentar di SPnya
+=> Melakukan dokumentasi tabel source dari sisi documentation, .agents, .ai ataupun komentar di SPnya
+=> Melakukan dokumentasi aplikasi layer baik dari sisi documentation, .agents, .ai ataupun komentar di SPnya
+- FE View Asynchronous berikut dengan skema filtering 
+- BE Controller dan Services Layer 
+- API serving data 
+=> Inspeksi upload file data SND 
+
+
+
+
+
+
+
+
+++++++++++++ END OF NORMALISASI DAN STANDARISASI CASE SKU YANG TERKENA KONVERSI PREFIX ULI0 +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+
+
+++++++++++++ PERUBAHAN KONSEP UPLOAD DATA FILE SND +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+PERUBAHAN INI MENJADIKAN FLOW APLIKASI SAAT MELAKUKAN PROSES UPLOAD DI PORTAL MENJADI FILPE YANG DI 
+Rules :
+
+- User hanya melakukan upload di setiap akhir bulan 
+- File yang di upload adalah file untuk mengisi nilai closing
+- Nilai opening yang tidak terupload itu dibiarkan NULL
+
+
+Contoh : 
+- di akhir tanggal 2026-08-31 Agustus ada data upload untuk nilai closing 10 dan berarti secara default openingnya NULL
+- di awal tanggal 2026-09-01 September Tidak ada data upload artinya nilai opening dan closing kosong
+- Maka ETL akan isi opening 2026-09-01 dengan nilai closing 2026-08-31
+
+=> Kondisi Awal Upload dengan File yang diterima atau di upload itu sudah pasti adalah file yang isinya untuk nilai closing 
+
+		6	10
+        	----------------
+Agustus		10	15
+
+		
+		x	75
+      		----------------
+September	x	x
+
+
+		x	85
+		----------------
+Oktober         x	x
+			
+	
+		x	90
+      		----------------
+November	x	x
+
+
+=> Kondisi Setelah Upload dan dijalankan ETL 
+
+
+		6	10
+        	----------------
+Agustus		10	15
+
+		
+		x	75
+      		----------------
+September	75	x
+
+
+		x	85
+		----------------
+Oktober         85	x
+			
+	
+		x	90
+      		----------------
+November	90	x
+						
+
+
+=> Mengubah flow proses upload itu, file yang di upload nilainya diisi ke kolom closing stock bukan opening stock dan opening stock jadiin NULL  x
+=> Validasi apakah Rollup Zesthub nilainya sama dengan Source zesthub stock posting date untuk beginning dan closing   x
+
++++ Begining Agustus ( Jalanin ETL 31 Juli ) : +++
+=> SND ( File Upload ) 
++ Validasi Ketersediaan Source : Masalahnya ini filenya ada yang 30 Juli Tapi ada Juga yang 1 Juli jadi sulit untuk menentukan source SND untuk tanggal reconcile nya 
++ Validasi ETL Rollup dengan Source : 
+=> ZH  ( Data Source )   
++ Validasi Ketersediaan Source : PERLUNYA DITARIK ULANG DATA NYA DARI SOURCE ZESTHUB DENGAN SCRAPING KARENA YANG HARUSNYA DITARIK ITU TANGGAL 31 JULI BUKAN 30 JULI ( Done ) X
++ Validasi ETL Rollup dengan Source : X
+
+++++ Begining September ( Jalanin ETL 31 Agustus ) ++++
+=> SND ( File Upload ) 
++ Validasi Ketersediaan Source : x
++ Validasi ETL Rollup dengan Source : x
+=> ZH  ( Data Source )
++ Validasi Ketersediaan Source : x
++ Validasi ETL Rollup dengan Source : x
+
+++++ Begining Oktober ( Jalanin ETL 30 September ) ++++
+=> SND ( File Upload ) 
++ Validasi Ketersediaan Source :  x
++ Validasi ETL Rollup dengan Source :  x
+=> ZH  ( Data Source )
++ Validasi Ketersediaan Source :  x
++ Validasi ETL Rollup dengan Source :  x
+
+
+=> UNTUK CLOSING SEBENERNYA SAMA DENGAN YANG BEGINING BERARTI TINGGAL JALANIN ETL 31 OKTOBER 
+
+=> Closing Oktober
+- SND ( File Upload ) 
++ Validasi Ketersediaan Source : X
++ Validasi ETL Rollup dengan Source :  X
+- ZH  ( Data Source )
++ Validasi Ketersediaan Source :  Masih belum valid, harus dijalankan ETL Scraping tanggal 31 oktobernya, dan jalankannya dengan : 
+1. Memindahkan dulu semua data 31 oktober ( yang to_date dan form_date nya sama ) ke table zesthub_stock_posting_date_temporary
+2. Kemudian jalankan SP ETL Begining Closing TEMP
++ Validasi ETL Rollup dengan Source 
+
+=> Melakukan penghapusan row data yang berhubungan degan product Gift Non Exclusife ( Produk Gimmict ) dengan kode SKU G0 pada source RECON_stock_raw_records tidak ikut di lakukan penghitungan Begining ataupun closing  x ( INI DILAKUKAN SEMENTARA, KARENA HARUSNYA LOGICNYA ITU DILAKUKAN DI ETL UNTUK TIDAK MENSERTAKAN ROW DENGAN PRODUCT GIMMICK ) x
+
+=> Melakukan perubahan pada ETL pada SP_ETL_RollUp_RECON_BeginingClosing dan SP_ETL_RollUp_RECON_BeginingClosing_TEMPORARY agar row data yang berhubungan degan product Gift Non Exclusife ( Produk Gimmict ) dengan kode SKU G0 pada source RECON_stock_raw_records tidak di ikut sertakan
+- Hal ini dilakukan agar tidak adanya Sum nilai qty dan value yang melibatkan product gimmict dari source snd dan menyebabkan perbedaan yang sangat jauh untuk beginning ataupun closing untuk snd dan zh. Contoh yang lama : pada Begining di bulan September pada cabang ULI SOLO EAST dengan SND 556 juta dan ZH 7,1 Juta 
+
+=> Menjalankan ETL Rollup ulang untuk Begining dan Closing SP_ETL_RollUp_RECON_BeginingClosing_TEMPORARY pada bulan Oktober. Hal ini karena agar data oktober untuk zesthub itu diambil dari zesthub_stock_posting_date_temporary karena data oktober yang daily tarikannya diambil dari situh
+
+=> Menjalankan ETL Rollup ulang untuk Begining dan Closing SP_ETL_RollUp_RECON_BeginingClosing pada bulan :
+- Juli x
+- Agustus x
+- September x
+- Oktober x
+  
+=> Menjalankan ETL Roll Up Outbound GI SP_ETL_RollUp_RECON_OutboundGI untuk Bulan :  x
+- Agustus   x
+- September x
+- Oktober  x
+
+
+
+++++++++++++ END OF PERUBAHAN KONSEP UPLOAD DATA FILE SND +++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+++++++++++++ ENHANCEMENT DAN KONSEP FITUR STOCK ADJUSMENT DASHBOARD DAN FITUR UPLOADNYA ++++++++++++
+
+=> Fitur upload ETL ini berdasarkan file csv pada x
+app/storage/STOCK_ADJUSMENT_UPLOAD ( ambil contoh di salah 1 file nya aja )
+=> Membuat rancangan struktur table dengan nama RECON_stock_raw_adjs_records x
+=> Membuat menu fitur upload ETL stock adjustment x
+=> Membuat fitur upload yang fitur dan dashboardnya sama seperti upload Raw Data SND  x
+=> Buatkan Implementation Plannya x
+
+
+=> Membuat konsep kolom baru pada section data Stock Adjusment di table summary stock transaksi berdasarkan Tipe Adjusment pada kolom adjustment_type di source data RECON_stock_raw_adjs_records. Dengan mapping : x
+
+------------------------------------------------------------------------------------------
+					Adjusment Stock 
+------------------------------------------------------------------------------------------
+          Free Goods  		|	Scrap PPI  		| 	SO PAD	
+
+SND  		| ZH   		| SND 		| ZH		| SND 	  	|ZH
+	
+QTY|VALUE	|QTY|VALUE	|QTY|VALUE	|QTY|VALUE	|QTY|VALUE	|QTY|VALUE
+
+
+          STO  		
+SND  		| ZH   		|
+	
+QTY|VALUE	|QTY|VALUE	|QTY|VALUE
+
+
+=> Membuat skema table rollup Recon Stock Adjusment dengan struktur tabel kolom : x
+
+SKU
+SKUName
+Date
+Territory
+TerritoryName
+SND_ADJS_FG_QTY
+SND_ADJS_FG_VALUE
+SND_ADJS_FG_Date
+ZH_ADJS_FG_QTY
+ZH_ADJS_FG_VALUE
+ZH_ADJS_FG_Date
+SND_ADJS_SCRAPPPI_QTY
+SND_ADJS_SCRAPPPI_VALUE
+SND_ADJS_SCRAPPPI_Date
+ZH_ADJS_SCRAPPPI_QTY
+ZH_ADJS_SCRAPPPI_VALUE
+ZH_ADJS_SCRAPPPI_Date
+SND_ADJS_SOPAD_QTY
+SND_ADJS_SOPAD_VALUE
+SND_ADJS_SOPAD_Date
+ZH_ADJS_SOPAD_QTY
+ZH_ADJS_SOPAD_VALUE
+ZH_ADJS_SOPAD_Date
+SND_ADJS_STO_QTY
+SND_ADJS_STO_VALUE
+SND_ADJS_STO_Date
+ZH_ADJS_STO_QTY
+ZH_ADJS_STO_VALUE
+ZH_ADJS_STO_Date
+
+( Lengkapi kolom dengan pattern rollup lainnya )
+
+=> Membuat pada ETL Rollup Stock Adjusment tersebut datanya di clustering menjadi 4 section data based on adjustment type dari source yang sama yaitu RECON_stock_raw_adjs_records. Nah keempat data ini akan dibagi menjadi 2 lagi yaitu SND dan ZH dengan catatan berikut : x
+- Nilai SND dan ZH untuk setiap clustering data memiliki nilai yang sama 
+- Maka akan terbentuk kolom result berikut sesuai dengan table rollupnya : x
+ 
+-- Clustering SND dan ZH Free Goods
+
+SKU | SKUName | Date | Territory | TerritoryName | SND_ADJS_FG_QTY | SND_ADJS_FG_VALUE | SND_ADJS_FG_QTY | SND_ADJS_FG_QTY | SND_ADJS_FG_Date | SND_ADJS_FG_Date 
+
+
+-- Clustering SND dan ZH Scrap PPI
+
+SKU | SKUName | Date | Territory | TerritoryName | SND_ADJS_SCRAPPPI_QTY | SND_ADJS_SCRAPPPI_VALUE | SND_ADJS_SCRAPPPI_QTY | SND_ADJS_SCRAPPPI_QTY | SND_ADJS_SCRAPPPI_Date | SND_ADJS_SCRAPPPI_Date 
+
+
+-- Clustering SND dan ZH SO PAD
+
+SKU | SKUName | Date | Territory | TerritoryName | SND_ADJS_SOPAD_QTY | SND_ADJS_SOPAD_VALUE | SND_ADJS_SOPAD_QTY | SND_ADJS_SOPAD_QTY | SND_ADJS_SOPAD_Date | SND_ADJS_SOPAD_Date 
+
+
+-- Clustering SND dan ZH STO
+
+SKU | SKUName | Date | Territory | TerritoryName | SND_ADJS_STO_QTY | SND_ADJS_STO_VALUE | SND_ADJS_STO_QTY | SND_ADJS_STO_QTY | SND_ADJS_STO_Date | SND_ADJS_STO_Date 
+
+
+- Maka dari clustering tersebut akan di join dan dimasukkan ke table roll up nya dan disesuaikan dengan skema table rollupnya   x
+
+=> Kemudian pada untuk SND dan ZH nilainya itu diisi dengan nilai yang sama aja antara SND dan ZH untuk masing clustering x
+=> Catatan Penting :
+
+- JANGAN DEPLOY LANGSUNG KE SERVER UNTUK QUERY SP ATAUPUN DDL
+- BUATKAN IMPLEMENTATION PLANNYA 
+
+
+=> Melakukan upload file Stock Adjusment  x 
+=> Menjalankan ETL Roll Up Stock Adjusment SP_ETL_RollUp_RECON_StockAdjustment untuk Bulan:
+- Agustus x
+- September x
+- Oktober x
+
+
+++++++++++++ END OF ENHANCEMENT DAN KONSEP FITUR STOCK ADJUSMENT DASHBOARD DAN FITUR UPLOADNYA ++++++++++++
+
+
+
++++++++++++ ENHANCE PENAMBAHAN CLUSTRING PADA CLOSING STOCK ACTUAL +++++++++++
+
+
+=> Membuat clustering pada section data Closing Stock yaitu Closing Stock ( Dari file yang di upload ) dan Closing Stock Actual ( Dari Rumus ) X
+
+- Mapping View UI
+
+-----------------------------------------
+	CLOSING STOCK
+-----------------------------------------
+
+Actual ( Beginning + Inbound - Outbound (+_) Adjustment ) |  Data Source
+
+SND		|		ZH		   	  | SND		| 	ZH
+
+
+Actual 
+
+=> Melakukan pengubahan pada SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch dan SP_Get_SND_ZH_SummaryStockRecon_transaksi dengan penambahan kolom dengan rumus nya adalah Beginning + Inbound - Outbound (+_) Adjustment untuk SND dan ZH untuk qty dan value X
+ 
+                [SND_CLOSING_STOCKACTUAL_QTY]           
+                [SND_CLOSING_STOCKACTUAL__VALUE]       
+                [ZH_CLOSING_STOCKACTUAL_QTY]            
+                [ZH_CLOSING_STOCKACTUAL_VALUE]  
+
+- Buatkan Implementation Plannya 
+- Jangan Deploy ke server
+
+=> Pada section Closing Stock, Tambahkan clustering Delta Yang merupakan selisih dari SND ( Qty dan Value ) dan ZH ( Qty ) untuk Closing Stock Actual dan yang Source X
+
+---------------------
+	DELTA
+---------------------
+SND  		| ZH
+
+Qty | Value 	|  Qty | Value
+
+
+=> Dengan pada SP Get Summary Transaksi dan Summary Transaksi Grouping By Branch ditambahkan kolom : X
+
+                [SND_CLOSING_STOCKDELTA_QTY]           
+                [SND_CLOSING_STOCKDELTA__VALUE]       
+                [ZH_CLOSING_STOCKDELTA_QTY]            
+                [ZH_CLOSING_STOCKDELTA_VALUE] 
+
+- Buatkan Implementation Plannya 
+- Jangan Deploy ke server
+
+
+
++++++++++++ END OF ENHANCE PENAMBAHAN CLUSTRING PADA CLOSING STOCK ACTUAL +++++++++++
+
++++++++++++++++ ENHANCE GRAND TOTAL ROW TABLE SUMMARY STOCK TRANSACTION ++++++++++++++++++++++++++++++++++++++++++
+
+
+=> Membuat row tambahan diluar row data dari Data Header grouping by branch yang dimana row tersebut berisi total dari masing masing SND dan ZH dari seluruh kolom tersebut. Untuk UI viewnya itu lu masukin data dummy aja dulu. Taro itu dibagian sebelum row pertama data x
+
+=> Melakukan perubahan dan pembuatan row tambahan pada result yang diluar data row pada pagination yang dimana itu adalah total nilai dari seluruh SND dan ZH ataupun GAP nya  pada row data result yang sedang di pagination SP SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch
+=> Buatkan implementation plannya  x
+
+
++++++++++++++++ END OF ENHANCE GRAND TOTAL ROW TABLE SUMMARY STOCK TRANSACTION ++++++++++++++++++++++++++++++++++++++++++
+
+++++++++++++ ENHANCEMENT DAN KONSEP ODOO CARD DAN FITUR UPLOADNYA UPLOAD SOURCE TRIAL BALANCE ++++++++++++
+
+=> Fitur upload ETL ini berdasarkan file csv pada x
+app/storage/ODOO_TRIAL_BALANCE ( ambil contoh di salah 1 file nya aja ) x
+=> Membuat rancangan struktur table dengan nama RECON_trial_balance x 
+=> Membuat menu fitur upload ETL Odoo Trial Balance x
+=> Membuat fitur upload yang fitur dan dashboardnya sama seperti upload Raw Data SND x  
+=> Buatkan Implementation Plannya x 
+- Jangan Deploy Servernya x
+
+
+++++++++++++ END OF ENHANCEMENT DAN KONSEP ODOO CARD DAN FITUR UPLOADNYA UPLOAD SOURCE TRIAL BALANCE ++++++++++++
+
++++++++++++++ ENHANCE SPECIAL CASE OUTBOUND GI AGUSTUS DAN BULAN LAINNYA +++++++++
+
+
+=> Nama table roll up drilldown document untuk Outbound GI itu adalah 
+RECON_Drilldown_OutboundGI_rollup x
+=> Nama SP ETL untuk rollup table RECON_Drilldown_OutboundGI_rollup adalah  SP_ETL_RollUp_RECON_Drilldown_Outbound x
+=> Membuat SP SP_Get_SND_ZH_Drilldown_OutboundGI itu logicnya diarhin ke table RECON_Drilldown_OutboundGI_rollup atau pake yang logic SP SP_Get_SND_ZH_Drilldown_Outbound_New x
+
+=> PRINSIP DASAR : Data agustus memiliki special case dari data bulan lainnya. 
+- Jadi SP_ETL_RollUp_RECON_OutboundGI ( Rollup SKU ) dan SP_ETL_RollUp_RECON_Drilldown_OutboundGI  ( Rollup Document Detail Drilldown )
+itu punya logic nya tersendiri untuk di bulan agustus
+
+=> (ETL Rollup SKU Outbound GI) Berdasarkan pondasi diatas maka pada ETL Rollup SKU Outbound GI akan ada 2 SP : x
+- SP_ETL_RollUp_RECON_OutboundGI, merupakan Outbound GI untuk melakukan ETL Rollup SKU Outbound GI, Menjadi Entry point SP ETL Rollup Outbound GI yang menjadi logic untuk semua bulan KECUALI BULAN AGUSTUS.  x
+- SP_ETL_RollUp_RECON_OutboundGI_Agustus, Merupakann SP ETL Rollup Outbound GI khusus untuk bulan agustus x 
+
+=> Berdasarkan itu SP_ETL_RollUp_RECON_OutboundGI mempunyai 2 logic query yang berbeda berdasarkan @StartDateInput yang di ubah menjadi period dengan logic : x
+- Jika periodnya itu selain agustus maka yang akan dijalankan adalah logic query ETL outbound GI yang normal atau yang ada disituh 
+- Jika periodnya itu agustus maka yang akan dijalankan adalah logic query ETL pada SP SP_ETL_RollUp_RECON_OutboundGI_Agustus yang merupakan query logic ETL untuk bulan agustus x
+
+=> (ETL Rollup Document Outbound GI ) Berdasarkan pondasi diatas maka pada ETL Rollup Document Outbound akan ada 2 SP : x
+- SP_ETL_RollUp_RECON_Drilldown_Outbound, merupakan Outbound Drilldown untuk melakukan ETL Rollup Dcoument Outbound, menjadi Entry point SP ETL Rollup Outbound Dcoument yang menjadi logic untuk semua bulan KECUALI BULAN AGUSTUS. x 
+- SP_ETL_RollUp_RECON_Drilldown_OutboundGI_Agustus, Merupakann SP ETL Rollup Outbound Document khusus untuk bulan agustus x
+
+=> Berdasarkan itu SP_ETL_RollUp_RECON_Drilldown_OutboundGI mempunyai 2 logic query yang berbeda berdasarkan @StartDateInput yang di ubah menjadi period dengan logic : x
+- Jika periodnya itu selain agustus maka yang akan dijalankan adalah logic query ETL Outbound Drilldown yang normal atau yang ada disituh x
+- Jika periodnya itu agustus maka yang akan dijalankan adalah logic query ETL pada SP SP_ETL_RollUp_RECON_Drilldown_Outbound_Agustus yang merupakan query logic ETL untuk bulan agustus x
+
+
+--- Catatan :
+SP_ETL_RollUp_RECON_OutboundGI -> ETL Rollup Outbound GI ke table rollup Outbound GI dengan POV SKU 
+SP_ETL_RollUp_RECON_OutboundGI_Agustus -> ETL Rollup Outbound GI ke table rollup Outbound GI dengan POV SKU, KHUSUS BULAN AGUSTUS
+
+SP_ETL_RollUp_RECON_Drilldown_OutboundGI -> ETL Rollup Outbound ke table rollup Outbound Drilldown POV Documents
+SP_ETL_RollUp_RECON_Drilldown_OutboundGI_Agustus -> ETL Rollup Outbound ke table rollup Outbound Drilldown POV Documents, KHUSUS BULAN AGUSTUS
+
+=> Membuat table baru Bernama RECON_Drilldown_OutboundGI_rollup x
+=> Memindahkan isi table RECON_Drilldown_Outbound_rollup ke table RECON_Drilldown_OutboundGI_rollup x
+
+=> Mengubah logic source SP_Get_SND_ZH_Drilldown_Outbound ke table RECON_Drilldown_OutboundGI_rollup X
+=> Membuat SP_ETL_RollUp_RECON_Drilldown_OutboundGI dengan logic SP_ETL_RollUp_RECON_Drilldown_Outbound dan memindahkan logic INJECTNYA ke table RECON_Drilldown_OutboundGI_rollup x
+=> Membuat SP_ETL_RollUp_RECON_Drilldown_OutboundGI_Agustus dengan logic SP_ETL_RollUp_RECON_Drilldown_Outbound_Agustus dan memindahkan logic INJECTNYA ke table RECON_Drilldown_OutboundGI_rollup x   
+
+=> Membuat logic outbound GI POV SKU SP_ETL_RollUp_RECON_OutboundGI ( Based on SP_ETL_RollUp_RECON_Drilldown_OutboundGI tapi dengan POV Document )
+- Perlu adanya pembuatan POV SKU dan pencocokan data 
+- Ini adanya suatu masalah karena ketika gua coba buat summary territory  
+- Header Summary Territory dari POV Document dengan Header Summary Territory POV SKU itu berbeda, padahal logic intinya sama untuk Outbound GI 
+
+=> Membuat logic outbound GI POV SKU SP_ETL_RollUp_RECON_OutboundGI_Agustus, khusus untuk bulan agustus  x
+
+=> Membuat logic outbound POV Documents SP_ETL_RollUp_RECON_Drilldown_OutboundGI x
+=> Membuat logic outbound POV Documents SP_ETL_RollUp_RECON_Drilldown_OutboundGI_Agustus, khusus untuk bulan agustus
+
+
+=> Membuat skema Tabel Rollup Document InboundGR x
+=> Membuat SP ETL Rollup Document Inbound GR x
+
+=> Membuat skema Tabel Rollup Document InboundGIR x
+=> Membuat SP ETL Rollup Document Inbound GIR x
+
+=> Mengubah logic source SP_Get_SND_ZH_Drilldown_Inbound ke table RECON_Drilldown_InboundGR_rollup dan RECON_Drilldown_InboundGIR_rollup ( KOnsep UNION ALL )
+
+=> Header Summary Territory dari POV Document dengan POV SKU itu berbeda, padahal logic intinya sama untuk Outbound GI 
+=> Header Summary Territory dari POV Document dengan POV SKU itu berbeda, padahal logic intinya sama untuk Inbound GR
+=> Header Summary Territoty dari POV Document dengan POV SKU itu berbeda, padahal logic intinya sama untuk Inbound GIR
+
+
++++++++++++++ END OF ENHANCE SPECIAL CASE OUTBOUND GI AGUSTUS DAN BULAN LAINNYA +++++++++
+
+
+
+++++++++++++++ ENHANCE  MULTIPLE FILTER ++++++++++++
+
+
+=> Membuat multiple filter Branch x
+- Membuat filter UI multiple cabang dengan checkbox  x
+- Kemudian kirim ke Backend dan SP itu sebagai string yang di concat dengan separator karakter "|" x
+- SP nya nanti tetap menerima string atau varchar  x
+- BTW jangan ubah apapun dulu di SP yaa  x
+- Buatkan implementation plannya x
+
+=> Menambahkan filter Where IN berdasarkan string Split untuk filter parameter Territory untuk SP :
+- SP_Get_Cards_Executive_SND_ZH_Odoo
+- SP_Get_SND_ZH_SummaryStockRecon_saldo_chart
+- SP_Get_SND_ZH_SummaryStockRecon_saldo
+
+=> Membuat multiple filter Business Type
+- Membuat filter UI multiple cabang dengan checkbox 
+- Kemudian kirim ke Backend dan SP itu sebagai string yang di concat dengan separator karakter "|"
+- SP nya nanti tetap menerima string atau varchar 
+- BTW jangan ubah apapun dulu di SP yaa 
+- Buatkan implementation plannya 
+
+=> Menambahkan filter Where IN berdasarkan string Split untuk filter parameter Territory untuk SP :
+- SP_Get_Cards_Executive_SND_ZH_Odoo
+- SP_Get_SND_ZH_SummaryStockRecon_saldo_chart
+- SP_Get_SND_ZH_SummaryStockRecon_saldo
+
+++++++++++++++ END OF ENHANCE MULTIPLE FILTER +++++++++++
+
+
+
++++++++++ MAPPING ULANG DOCUMENT INBOUND DAN OUTBOUND ++++++++++
+
+=> Melakukan mapping document ulang antara SND dan ZH untuk ETL Drilldown Inbound GR dengan mapping : X
+
+- Document SND  
++ ULI_PrincipalInvoice | Faktur
+- Document ZH 
++ ZH_GR_PO_Trade | ponumber 
+- Mapping SND dan ZH 
++ ULI_PrincipalInvoice.NoDo dengan ZH_GR_PO_Trade.deliverynotenumber
+
+
+=> Melakukan mapping document ulang antara SND dan ZH untuk ETL Drilldown Inbound GIR dengan mapping : x
+
+- Document SND 
++ Fact_Sales_ULI | INVNumber 
++ sndinv_adjustment | document_number
+- Document ZH 
++ ZH_SalesReturn | girnumber
+- Mapping SND dan ZH 
++ Fact_Sales_ULI.INVNumber dengan ZH_SalesReturn.srreferencecode
+
+
+
++++++++++ End Of MAPPING ULANG DOCUMENT INBOUND DAN OUTBOUND ++++++++++
+
+++++++++++++++ ENHANCE FITUR ETL ASYNCHRONOUS  +++++++++++
+
+
+++++++++++++++ END OF ENHANCE FITUR ETL ASYNCHRONOUS +++++++++++
+
+
+
+++++++++++++++ ENHANCE EXPORT BACKGROUND PROCES ASYNCHRONOUS +++++++++++
+
+=> Membuat fitur dashboard untuk menampilkan file file yang terdownload atau sedang dalam background proses download  
+
+=> Membuat method service export dan build data untuk table summary transaction dengan skema asynchronous background proses file excel yang dibentuk : 
+- Jadi file excel akan dibentuk di background proses dan akan di di simpan di file local storage
+- Export data ini akan melakukan eksekusi 2 SP yaitu SP Summmary Transaksi dan SP Summary Transaksi Grouping By Branch 
+- yang Kemudian file tersebut akan terbentuk dan di download oleh user di panel fitur terpisah pada modul rekonsil 
+
+=> Membuat method service export dan build data untuk table summary saldo dengan skema asynchronous background proses file excel yang dibentuk : 
+- Jadi file excel akan dibentuk di background proses dan akan di di simpan di file local storage
+- Export data ini akan melakukan eksekusi SP_Get_SND_ZH_SummaryStockRecon_saldo 
+- yang Kemudian file tersebut akan terbentuk dan di download oleh user di panel fitur terpisah pada modul rekonsil 
+
+=> Membuat method service export dan build data untuk detail document inbound dengan skema asynchronous background proses file excel yang dibentuk : 
+- Jadi file excel akan dibentuk di background proses dan akan di di simpan di file local storage
+- Export data ini akan melakukan eksekusi SP_Get_SND_ZH_Drilldown_Inbound 
+- yang Kemudian file tersebut akan terbentuk dan di download oleh user di panel fitur terpisah pada modul rekonsil 
+
+=> Membuat method service export dan build data untuk detail document outbound dengan skema asynchronous background proses file excel yang dibentuk : 
+- Jadi file excel akan dibentuk di background proses dan akan di di simpan di file local storage
+- Export data ini akan melakukan eksekusi SP_Get_SND_ZH_Drilldown_Outbound 
+- yang Kemudian file tersebut akan terbentuk dan di download oleh user di panel fitur terpisah pada modul rekonsil 
+
+
+++++++++++++++ END OF ENHANCE EXPORT BACKGROUND PROCES ASYNCHRONOUS +++++++++++
+
+
+++++++++++++++ ENCHANCE FITUR STOCK ADJUSMENT MOVEMENT DAN UPLOAD ++++++++
+
+=> Fitur upload ETL ini berdasarkan file csv pada  x
+app/storage/SDN_STOCK_ADJUSMENT_MOVEMENT_UPLOAD ( ambil contoh di salah 1 file nya aja )
+- Berikan Nama Fitur Service nya StockAdjumentMovement x
+=> Membuat menu fitur upload ETL Stock Adjustment Movement x
+=> Membuat fitur upload yang fitur dan dashboardnya sama seperti upload Raw Data Stock Adjusment   x
+=> Untuk upsert databasenya, tolong buatkan methodnya tapi jangan ke lakukan masukkan ke database, karena database rancangannya belum dibuat. 
+=> Buatkan Implementation Plannya 
+
+
+=> Membuat rancangan struktur table dengan nama RECON_stock_raw_adjsMovement_records X
+=> Menyimpan angka max file size yang di pload untuk setiap fitur upload pada rekonsile dashboard
+
+
+=> Mengubah angka max upload di php.ini dengan line synaxt x
+upload_max_filesize = 150M
+max_file_uploads = 150
+post_max_size = 150M
+
+
+
+
+
+
+
+=> Kenapa RECON_Drilldown_InboundGR_rollup dengan RECON_InboundGR_rollup Ketika di grouping terorritry sum SND dan ZH nya tidak sama x
+- Mengubah ETL Rollup GIR dengan logic yang yang benar dan sudah di validasi  x
+- Mengubah dan menyesuaikan Get Summary Stock Stransactio Grouping By Branch dengan mengarahkan Kembali ke Rollup Inbound GIR  x
+=> Kenapa RECON_Drilldown_InboundGIR_rollup dengan RECON_InboundGIR_rollup Ketika di grouping terorritry sum SND dan ZH nya tidak sama
+=> HAVING itu Filter seperti where tapi khusus untuk kondisi kolom yang di aggregate
+
+++++++++++++++ END OF ENCHANCE FITUR STOCK ADJUSMENT MOVEMENT DAN UPLOAD ++++++++
+
+
+++++++++++++++ ENCHANCE CLUSTERING VERSIONING STOCK ADJUSMENT MOVEMENT ++++++++
+
+
+-----KONSEPTUAL DAN KETENTUAN-----
+
+. 
+
+kolom : trx qty 
+kolom : movement value 
+
+
+
+2 Kolom adjustment Gain 
+2
+
+
+=> Data GRR  ( Union All )
+- document_source : Good Receive Return 
+- document_source : Good Receive Return Reversal 
+
+=> Data Stock Adjusment ( Left Join )
+- document_source : Stock Adjusment & movement_operation : Stock Adjusment - Gain 
+- document_source : Stock Adjusment & movement_operation : Stock Adjusment - Loss
+
+
+=> Yang diisi adalah kolom Zesthub dan SND dikosongin
+=> Versioning 1 dan Versioning 2 
+- Versioning 1 -> GRR dan Stock adjustment dengan view clustering dan source data yang sekarang 
+- Versioning 2 -> GRR dan Stock adjustment dengan   
+=> File yang diupload hanya file yang  non mix
+=> September exclude
+=> FIle source iini dari backend ditarikin oleh 
+
+=> Versioning 2 tampilan view clusteringnya itu adalah hanya 2 section yaitu, Adjusment Gain dan Adjusmen
+
+-----END OF KONSEPTUAL DAN KETENTUAN-----
+
+
+
+=> Log Error Upload Stock Adjusment Movement : report-stock-movement-non-mix-10okt26.xlsx: App\Services\Core\Logging::logResponded(): Argument #2 ($startTime) must be of type Carbon\Carbon, int given, called in C:\xampp\htdocs\My_Script\sdnportal\app\Services\Recon_SND_ZH\BusinessClass\StockAdjustmentMovement\StockAdjustmentMovementService.php on line 152  x
+
+=> Membuat skema table rollup dengan nama RECON_StockAdjustmentMovement_rollup dengan struktur kolom berikut  : x	
+
+SKU	
+SKUName	
+Date	
+Territory	
+TerritoryName
+SND_ADJS_GAIN_QTY
+SND_ADJS_GAIN_VALUE
+SND_ADJS_GAIN_Date
+SND_ADJS_LOSS_QTY
+SND_ADJS_LOSS_VALUE
+SND_ADJS_LOSS_Date
+ETL_Batch_ID	
+Created_At	
+Updated_At
+
+- Buatkan DDL nya saja jangan deploy langsung ke server 
+- Pada folder REKONSIL ETL, Buatkan folder barunya untuk ini 
+- Perbarui dokumentasinya 
+
+=> Melakukan pembaruan pada  SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch dan SP_Get_SND_ZH_SummaryStockRecon_transaksi terkait penambahan sumber data yang diambil dengan kolom result baru dari table RECON_StockAdjustmentMovement_rollup x
+
+
+=> Membuat konsep clustering baru pada section data Stock Adjusment di table summary stock transaksi. Dengan menambahkan kolom baru mapping :  x
+
+          Adjusment Gain        |	Adjusment Loss  		| 		
+
+SND  		| ZH   		| SND 		| ZH			
+QTY|VALUE	|QTY|VALUE	|QTY|VALUE	|QTY|VALUE
+
+
+
+=> Membuat SP ETL untuk Stock Adjusment Movement dengan : 
+
+- Table Sumber Data : RECON_stock_raw_adjsMovement_records
+- Table RollUp ETL :  RECON_StockAdjustmentMovement_rollup
+- Stock Adjusment Gain itu memiliki kriteria dengan :
++ document_source : Stock Adjusment
++ Movement Operation : Stock Adjusment - Gain 
+- Stock Adjusment Loss itu memiliki kriteria dengan :
++ document_source : Stock Adjusment
++ Movement Operation : Stock Adjusment - Loss
+- Stock Adjusment Gain dan Loss akan di Join dengan :
++ sku_code ( ini adalah kolom SKU )
++ warehouse_code 
++ posting_date
+
+- Kemudian setiap kolomnya tersebut diisi dengan mappingan kolom stock adjustment movement  
+
+
+
+
+=> tolong untuk Stock Adjusment Free Goods, Scrap PPI, SO PAD, STO itu dihilangkan dari view. Untuk SP GET SP_Get_SND_ZH_SummaryStockRecon_transaksi dan SP_Get_SND_ZH_SummaryStockRecon_transaksiGroupingBranch itu nilainya di kosongin aja tapi gak ngambil data source
+
+
+
+
+
+++++++++++++++ END OF ENCHANCE CLUSTERING VERSIONING STOCK ADJUSMENT ++++++++
+
+++++++++++++++ ENCHANCE FITUR DATA GRR ++++++++
+=> Melakukan perubahan ETL GRR dengan sumber data yang berbeda, dengan spesifikasi : x
+- Table Sumber Data : RECON_stock_raw_adjsMovement_records 
+- Table RollUp ETL :  RECON_OutboundGRR_rollup
+- Data yang diambil adalah data ( UNION ALL ) :
++ document_source : Good Receive Return 
++ document_source : Good Receive Return Reversal 
+- kolom bagian SND default di isi nilai 0 untuk numerikal dan NULL untuk date 
+- Yang diisi itu kolom bagian zesthub aja 
+- Jangan lakukan deploy langsung ke server 
+
+
+=> Membuat skema dan rancangan untuk drilldown outbound dengan outbound GRR  x
+
+=> Membuat GRR itu buatkan rancangan Drilldown dengan berikut ETL nya berarti SKU + Territory + Posting Date + Movement Code. Jangan Deploy Querynya langsung ke server tapi buatkan dulu folder drilldown GRR nya di  REKONSIL ETL  x
+
+=> Membuat tabel rollup drilldown outbound GRR  x
+
+=> Membuat SP ETL drilldown outbound GRR   x
+=> Melakukan penyesuaian dan pengubahan untuk SP_Get_SND_ZH_Drilldown_Outbound dengan penambahan outbound GRR  x
+
+
+++++++++++++++ END OF ENCHANCE FITUR DATA GRR ++++++++
+
+
+++++++++++++++ ENHANCE PERUBAHAN FORMULA TABLE SUMMARY STOCK TRANSACTION +++++++++++
+tolong revisi formula yang ada saat ini di dashboard reconciliation sehingga formula di back end dan front end perlu disesuaikan.
+formula front end
+1. formula perbandingan SDN vs ZH baik dari Beginning, inbound, outbpund dan seluruhnya adalah SND-ZH
+2. formula gap inbound, ( GAP GR + GAP GIR)
+3. formula gap outbound (gap GI + GAP GRR)
+4. tampilan nilai outbound (normal bernilai negatif) sedangkan kalau ada reversal pada transaksi terkait akan mengurangi nilai outboundnya (mungkin kita sebut positif ya supaya nilai negatifnya berkurang
+ 
+formula back end
+1. data inbound: SND Primary sales (GR), secondary sales (GIR), ZH (report GR), (report Billorder type return)
+2. data outbound: SND secondary sales (GI), ZH (report Billorder type sales), SND GRR belum ada data, jadi masih kosong, ZH (report stock movement)
+3. source data SND Primary sales nilainya selalu positif, tapi di ZH kalau transaksinya di reversal akan bernilai negatif
+4. source data SND secondary sales untuk sales nilai positif, return negatif, ZH billorder positif, reversal negatif, return negatif, reversal return positif
+5. source ZH stock movement (GRR) nilai negatif, kalo reversal positif, adjustment gain positif reversal gain negatif, adjustment loss negatif, reversal loss positif.
+tolong sesuaikan mockupnya dan requirement di CR nya
+
+
+
+BEG + ( GR + GIR ) - ( GI + GRR ) - ( ADJS GAIN + ADJS LOSS ) 
+
+SND ACTUAL : 
+= 3,598,790 + ( (4,992,586) + (239,547) ) - ( (4,948,867) + (0) ) - ( 0 + 0 )
+= 3.882.056
+ZH ACTUAL : 
+= 3,804,996 + ( (4,992,586) + (239,547) ) - ( (4,949,071) + -58,037 ) - ( 0 + -5,937 )
+= 4.152.032
+
+
+=
+=> Membuat fitur modal untuk melakukan inspeksi dari nilai Data Source Closing stock yang di upload   
+
+
+=> REVERSAL OUTBOUND HARUS SELALU POSITIF (+)
+=> REVERSAL INBOUND DARI DATA SOURCE GIR TANDANYA NEGATIF , MAKA 
+
+
+= BEGINING + INBOUND + OUTBOUND + STOCK ADJUSMENT
+= BEGINING + ( GR + GIR ) + (  ((-1) . GI) + GRR ) + ( ADJS_GAIN + ADJS_LOSS )
+
+
+
+
+=> Font color itu diambil dari pattern nama kolom GAP untuk setiap section/clustering data
+=> Mekukan cleanup dan refactor pada view table mmary stock transaction agar angkanya itu benar benar hasil result dari SP GET nya 
+
+=> Menghilangkan filter balanced pada table summary stock transaction, jadi yang hanya ada itu filter ( Need Discussion )
+
+=> Root Cause nya karena pada data source untuk cabang Pulogadung GT tersebut tidak ada row data dengan supplier return
+
+++++++++++++++ END OF ENHANCE PERUBAHAN FORMULA TABLE SUMMARY STOCK TRANSACTION +++++++++++
+
+
+++++++++++++++++ ENHANCE FITUR EXPORT TABLE SUMMARY STOCK TRANSACTION ++++++++++++++++
+
+=> Membuat fitur export untuk table summary stock transaction    x
+- Load data untuk yang di export itu di lakukan pada SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch dengan parameter @StatusExportInput, dengan kalo @StatusExportinput nya NUL maka data yang tampilkan itu adalah data header table summary ck transaction. Tapi jika @StatusExportinput nilainya EXPORT, maka akan mengembalikan data result untuk export ke excel x
+=> Membuat table terpisah untuk menyimpan file file result yang di export dari table summary stock x
+=> Mengarahkan modal Riwayat export untuk menampilkan data table  x
+=> Membuat fitur dashboard list table untuk menampilkan data file result hasil export untuk fitur yang berkaitan dengan rekonsile x
+=> Untuk hasil export data table summary stock i excel,nilai kolom yang 0 itu harusnya tetep jadi 0 bukan nilainya kolomnya kosong x
+=> pada modal history recon export  data yang ditampilkan hanya yang sesuai dengan yang data history login. kecuali user dengan role super admin x
+=> button untuk jalankan queueu itu dimunculkan berdasarkan user yang punya permission recon.admin  x
+
+=> Membuat fitur filter data secara asynchronous pada modal history export
+=> Membuat fitur search data secara asynchronous pada modal history export
+=> Pada file excel hasil export data, yang di freeze horizontal itu sampe kolom yang SKU Code
+
+=> Permasalahan semantic queue saat melakukan export file data table summary stock transaction dengan modal
+----------------------------------
+Gagal Menjalankan Queue
+Worker selesai dengan status non-zero.
+----------------------------------
+Tapi file berhasil di export di data dan queue berhasil dijalankan \
+
+SOLVING x
+
+==== KONSEP DAN SKEMA MEMBUAT DAN MENJALANKAN QUEUE JOBS SCHEDULER EXPORT ====
+
+--- ABSTRAK PROCESS ---
+Jadi ketika export button di klik maka dia akan mengirimkan business class dan method service ke ProcessAsync. Yang dimana proses pada method service tersebut akan di masukan behaviornya ke queue karena ProsesAsync termasuk ke class yang implement queue. Nah proses yang masuk tersebut itu hanya ada di queue belu dijalankan. Untuk dijalankan harus menjalankan atau mentriger command tertntu. CMIIW
+
+Kemudian queueing tersebut akan dijalankan sacara scheduler automation pada Kernel.php pada method schedule
+
+
+-- CONCLUSION PROCESS ---
+  
+=> Tombol Export Excel → Controller → InventoryReconciliationFacade → mengirim nama Business Class (InventoryReconciliationService), DTO/payload, dan nama method (EXEC_SP_Get_SND_ZH_SummaryStockRecon_transaksi_Export_Background) ke ProcessAsync.
+=> Karena ProcessAsync mengimplementasikan ShouldQueue (dan diarahkan ke connection 'database' + queue 'recon-exports'), Laravel men-serialize job tersebut ke tabel [SDNDWH].[dbo].[jobs] — jadi prosesnya baru parkir di antrean, belum dieksekusi.
+=> kemudian saat jobs queue itu dijalankan , maka itu akan masukkan ke 2 table utama
+=> Untuk mengeksekusinya, harus ada worker yang dijalankan lewat command:
+  
+
+php artisan queue:work database --queue=recon-exports,default --sleep=3 --tries=1 --timeout=300
+
+atau bisa juga command 
+
+php artisan run:queue-recon-export
+
+INGAT! run:queue-recon-export itu menjalankan php artisan queue:work database --queue=recon-exports,default --sleep=3 --tries=1 --timeout=300
+karena itu adalah command alias agar singkat 
+
+
+=> Kemudian queueing tersebut akan dijalankan sacara scheduler automation pada Kernel.php pada method schedule() dengan syntax 
+
+$schedule->command('queue:work database --queue=recon-exports,default --stop-when-empty --tries=1 --timeout=300')
+    ->everyMinute()
+    ->withoutOverlapping(10)
+    ->appendOutputTo(storage_path('logs/recon-export-worker.log'));
+
+atau bisa juga : 
+
+$schedule->command('run:queue-recon-export')
+    ->everyMinute()
+    ->withoutOverlapping(10)
+    ->appendOutputTo(storage_path('logs/recon-export-worker.log'));
+
+Queue -> Jobs -> Worker -> Scheduler -> RUN IN KERNEL SCHDULER
+
+SCHEDULE( QUEUE( JOBS ) )
+
+- Jobs itu method atau function yang akan dijalankan yang ada di queue
+- Worker itu yang menjalankan skema queue untuk jobs pada queue
+- Untuk mengatur konfigurasi penyimpnanan database koneksi untuk queue itu adanya di queue.php di key 'database'
+- php artisan queue:work  ->  perintah untuk menjalankan semua jobs pada queue
+- php artisan schdule:work -> perintah untuk menjalankan semua semua schedule pada kernel.php 
+
+===== END OF  KONSEP DAN  SKEMA EXPORT MEMBUAT DAN MENJALANKAN QUEUE JOBS SCHEDULER EXPORT =====
+
+===== KONSEP DAN SKEMA LOOKUP MEMBUAT DAN MENJALANKAN QUEUE JOBS SCHEDULER EXPORT =====
+
+=> Alur lookup status pada data `RECON_export_results` sudah berjalan melalui [ReconExportResult::syncWithQueueTables('database')](file:///c:/xampp/htdocs/My_Script/sdnportal/app/Models/Recon_SND_ZH/ReconExportResult.php#L162-L250):
+
+=> Kapan Lookup Dijalankan?
+- Saat **Modal Riwayat Export** dibuka atau tombol **Refresh** diklik (`exportStockTransaksiHistory()`).
+- Saat halaman **Dashboard Export Results** dibuka/di-filter (`ReconExportResultController::index()` & `index_async()`).
+
+=> Logika Pencocokan (`transaction_id` sebagai kunci)
+1.Cek awal Query `RECON_export_results` yang masih`QUEUED`atau`PROCESSING`. (Jika kosong, lookup langsung berhenti tanpa menyentuh tabel `jobs`.)
+2.Cek tabel `[SDNDWH].[dbo].[jobs]`(`payload LIKE %transaction_id%`):
+   - Ada & `reserved_at IS NOT NULL` → pastikan status`PROCESSING`.
+   - Ada & `reserved_at IS NULL` → tetap`QUEUED`.
+3.Cek tabel `[SDNDWH].[dbo].[failed_jobs]`(`payload LIKE %transaction_id%`):
+   - Ditemukan → update `RECON_export_results` ke`FAILED`dan ambil pesan error dari `failed_jobs.exception`.
+4.Tidak ada di `jobs` maupun `failed_jobs` (kasus orphan / server mati)
+   - Re-check `$row->fresh()` terlebih dahulu (mencegah race condition bila worker baru saja menyelesaikan job).
+   - Jika masih `QUEUED` / `PROCESSING` → otomatis ditandai`FAILED`("Job tidak ditemukan di antrean queue...").
+
+*(Untuk status `COMPLETED`, saat dibaca ke UI lewat `$row->resolved_status`, sistem juga mengecek keberadaan file fisik `.xlsx` di storage — jika sudah terhapus/>24 jam otomatis tampil sebagai `EXPIRED`.)*
+
+=> Melakukan perbaikan query untuk kolom kolom terkait select data untuk export pada SP_Get_SND_ZH_SummaryStockRecon_transaksiGroupingBranch 
+
+===== END OF KONSEP DAN SKEMA  LOOKUP MEMBUAT DAN MENJALANKAN QUEUE JOBS SCHEDULER EXPORT ====
+
+
+++++++++++++++++ END OF ENHANCE FITUR EXPORT TABLE SUMMARY STOCK TRANSACTION ++++++++++++++++
+
+
+
+
+++++++++++ ENHACANCE PERAPIHAN DAN EXPORT DATA RAW SND UPLOAD ++++++++++++++++
+
+ 
+=> Menambahkan efek shimmer pada load table view x
+=> Membuat filter branch   <-> sdndwh.dbo.mst_branches	x
+=> Membuat filter region   <-> sdndwh.dbo.mst_branches_region x
+
+
+=> Membuat fitur untuk melakukan export file excel berbasis queue background processing dengan paradigma kode dan table yang sama seperti yang ada di fitur export yaitu tabel RECON_export_results x
+- Kemudian file excel yang ter extract tersebut harus sesuai dengan filter yang sedang di pilih atau berjalan 
+- Tapi jangan libatkan paginationnya
+
+=> Membuat modal export history sama seperti modal yang ada di modal history export pada dashboard rekonsil  x
+
+
+=> Melakukan perapihan dan cleansing ( preprocessing ) raw data SND Upload di sdndwh.dbo.RECON_stock_raw_records terkait kolom kolom branch relation
+
+=> Melakukan analisa kira kira antara modal export history pada dashboard rekonsil dengan modal export history di raw data snd, itu dibedakan dari kolom apa ? X 
+- JABAWAN : DIBEDAKAN DARI KOLOM module_name 
+
+=> Melakukan perbaikan processing upload data raw data SND ketika melakukan mapping terkait kolom kolom branch relation 
+- Planningnya melakukan raw query di services 
+- Mengarahkannya ke mapping di tabel sdncustom.wms_mst_SalesOffice dan juga ke sdndwh.dbo.mst_branch dan juga ke sdndwh.dbo.mst_branch_region
+
+
+=> Membuat fitur filter cabang itu menjadi multi cabang dengan input UI nya adalah checkbox 
+=> Membuat fitur filter region itu menjadi multi cabang dengan input UI nya adalah checkbox 
+=> Membuat ui filter bulan ( reconciliation date ) itu tampilan pilihan bulannya sama seperti ui component pilihan bulan yang ada di dashboard rekonsil 
+=> Membuat section yang isinya card card yang menunjukkan total SKU dari setiap Bulannya dengan basis query :
+select  
+	period = period,
+	[BANYAK SKU] = count( distinct pcode )
+
+from RECON_stock_raw_records snd
+inner join sdncustom.dbo.wms_mst_SalesOffice wms
+	on snd.dt_code = wms.ExternalCode
+where 0=0
+group by period
+
+
+
+
+
+ 
+++++++++++ END OF ENHACANCE PERAPIHAN DAN EXPORT DATA RAW SND UPLOAD ++++++++++++++++                                                
+
+
+
+
+
+=> Kalo missal pada bulan Agustus dipilih ternnyata pada suatu document dan SKU tersebut ada kejadian SND sudah terposting bulan tersebut tapi ZH terposting di bulan selanjutnya atau di September. Nah POV 
+
+=> Menjalankan ETL Rollup ulang untuk Begining dan Closing SP_ETL_RollUp_RECON_BeginingClosing pada bulan Juli ( Menunggu Updatan dari pak jun ) x
+
+=> Odoo Card x
+=> Mappingan branch Source SND dengan Rollup Begining Closing pada proses SP ETL x
+=> Buat title table dari row title yang SND dan ZH itu jadiin freeze Ketika di scroll vertical broo ( Ini beda dengan scroll horizontal ) x
+
+=> Card data sync monitor itu dihapus  x
+=> Card multi period itu dihapus  x
+=> Card Top 5 Branches itu tolong dijadikan grid kolom horizontal overflow dengan efek  x
+=> Card Indicator itu tolong dibuat lebih simple lagi dengan hanya menampilkan qty dan value ( kalo odoo berarti hanya value ). Hilangkan keterengan seperti "Stok Opname Fisik" dan keterangan lainnya di Card lain x
+
+=> Filter yang Periode Cutt Off itu tolong ubah dan buatkan seperti box filter period yang ada di view monitoring-dashboard/emp_activities_v2/partials/performance_pane.blade dengan route dashboard/emp-activities-v2 x 
+
+=> Hilangkan efek hover ke card
+=> Membuat filter yang di atas card dengan dibalut box card Panjang ( Jangan hilangkan filter yang sidebar )
+
+=> Menaikkan ulang data Begining dan Closing untuk bulan Oktober x
+ 
+=> Memperjelas tampilan label mata uang (currency) tidak hanya disingkat menjadi 'M' untuk satuannya pada stock balance dan jadikan untuk konsiten untuk satuan X
+
+=> Melakukan upload untuk file stock adjustment untuk bulan oktober x
+
+=> Pada tabel summary stock transaction, untuk section data Adjusment Stock  yang kolom SND itu nilai nya 0 dan untuk yang ZH diisi dengan file yang diupload atau yang ada di database rollup stock adjustment. Ubah itu di SP_ETL_RollUp_RECON_StockAdjustment X
+
+=> Total Record pada box Status Breakdown dan Total record pada filter Semua Data yang berbeda. Contoh Filter Agustus 2026 dengan Business Type ULI itu untuk Status Breakdown total recordnya 42,371, tapi untuk filter Semua data total recordnya 42,734. Lakukan deploy di SP_Get_SND_ZH_SummaryStockRecon_saldo_chart  x
+
+=> Melakukan penyelearasan logic yang stock balance untuk yang Stock Break Down dan Tabel berikut dengan filternya sudah selaras bahwa : x
+
+
+- MATCH (Hijau)  | Table Filter Balanced 
+   + Logic     : GAP QTY = 0
+   + Definisi  : Kuantitas stok SND dan zH sesuai (balance).
+
+- QUANTITY MISMATCH (Merah) | Tab Tabel : Discrepancies
+   + Logic     : GAP QTY != 0
+                  AND SND > 0
+                  AND zH > 0
+   + Definisi  : Kedua sistem memiliki stok, tetapi terdapat
+                  perbedaan jumlah kuantitas.
+
+- SKU ONLY IN SND (Oranye)  | Tab Tabel : SND Only
+   + Logic     : SND > 0
+                  AND zH = 0
+   + Definisi  : SKU hanya memiliki stok pada SND,
+                  sedangkan zH tidak memiliki stok.
+
+- SKU ONLY IN zH (Kuning) | Tab Tabel : zH Only
+   + Logic     : zH > 0
+                  AND SND = 0
+   + Definisi  : SKU hanya memiliki stok pada zH,
+                  sedangkan SND tidak memiliki stok.
+
+
+=> Mengubah sekarang yang freze vertical itu di row header TOTAL KESELURUHAN
+pada table summary stock transaction 
+
+=> Menambahkan 1 kolom baru bernama 'Reason' pada tabel rekonsiliasi untuk mencatat alasan/note jika ditemukan gap.
+
+
+=> Di UI Portal Dev SDN itu carry over document muncul tapi di raw data yang dikirim ke logistic itu carry over documentnya gak ada. Lakukan crosscheck dan validasi 
+
+=> Kenapa untuk yang carry over ada document yang nomor SND dan ZH keduanya ada, tapi data carry over yang nomor SND nya gak ada ?
+
+
+
+=> Membuat UI modal document untuk drilldown document inbound dan melakukan load asynchronous SP drilldown document inbound 
+=> Membuat UI modal document untuk drilldown document outbound dan melakukan load asynchronous SP drilldown document outbound
+=> Membuat UI modal document untuk drilldown document transaction gap dan melakukan load asynchronous SP drilldown document transaction gap
+=> Buatkan implementation plan  
+
+
+=> Membuat Table RECON Rollup untuk drilldown Outbound
+
+
+
+=> KESEPAKATAN RUMUS OUTBOUND 
+
+
+- Berdasarkan kesepakatan kemarin Data GRR itu dikali -1 untuk ZH dan SND agar terjadinya normalisasi rumus
+
+- Rumus QTY
+
+SND_OUTBOUND_QTY = SND_OUTBOUND_GI_QTY + (SND_OUTBOUND_GRR_QTY * -1)
+ZH_OUTBOUND_QTY = ZH_OUTBOUND_GI_QTY + (ZH_OUTBOUND_GRR_QTY * -1)
+GAP_OUTBOUND_QTY = SND_OUTBOUND_QTY - ZH_OUTBOUND_QTY
+
+- Rumus Value
+
+SND_OUTBOUND_VALUE = SND_OUTBOUND_GI_VALUE + (SND_OUTBOUND_GRR_VALUE * -1)
+ZH_OUTBOUND_VALUE = ZH_OUTBOUND_GI_VALUE + (ZH_OUTBOUND_GRR_VALUE * -1)
+GAP_OUTBOUND_QTY = SND_OUTBOUND_VALUE - ZH_OUTBOUND_VALUE
+
+
+s
+
+======================================================================================================================================================================================================================== END OF CATATAN TO DO ===============================================================================================
+
+
++++++++++++++++++++ ALUR LOGIC SETIAP SP +++++++++++++++++++
+
+=> Alur Core Logic SP SP_Get_SND_ZH_SummaryStockRecon_saldo 
+
+jadi itu tuh di grouping dulu per bulan yaa   kemudian setelah itu di lakukan filter tanggal kalo ada kemudian dari masing masing grouping bulan itu diambil closing qty dan value di tanggal terakhir. Baik itu untuk SND pada tabel sumber RECON_stock_raw_records ataupun ZH pada tabel zesthub_stock_posting_date yang dikumpulkan pada tabel rollup  SDNDWH.dbo.RECON_BeginingClosing_rollup  yang di tabel roll up tersebut menyimpan summary record untuk summary di setiap 1 SKU di suatu Tanggal di suatu territory code atau branch dari setiap tabel sumber tadi. Jadi di SP Get hanya mensummary based on logic tersebut menjadi periode dengan logic tadi
+
+=> eeh berarti ini yang di summary SP_Get_SND_ZH_SummaryStockRecon_transaksi selain untuk begining dan closing stock untuk yang : 
+
+- Inbound GR Summary QTY dan Value Berdasarkan filter rentang tanggal yang diambil dari roll up RECON_InboundGR_rollup
+- Inbound GIR Summary QTY dan Value Berdasarkan filter rentang tanggal yang diambil dari roll up RECON_InboundGIR_rollup
+- Outbound GI Summary QTY dan Value Berdasarkan filter rentang tanggal yang diambil dari roll up RECON_OutboundGR_rollup
+- Outbound GI Summary QTY dan Value Berdasarkan filter rentang tanggal yang diambil dari roll up RECON_OutboundGRR_rollup 
+
++++++++++++++++++++++++++++++++++
+
+
+=> Mengubah Semua SP Get untuk summary stock transaction ke table roll up drilldown untuk drilldown dan summary stock transaksi  ( header dan detail )
+
+
+++++++++++++++++++++++++++++++++++++++++++++ CATATAN PEDOMAN +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+=> Begining dan Closing Stock adalah Stok awal dan Akhir dari setiap transaksi. Pada SDN karena diterapkan daily transaksi, artinya Begining dan Closing itu diambil setiap 1 hari
+=> Inbound adalah segala bentuk macam transaksi yang masuk 
+=> Inbound terbagi menjadi 2 yaitu Inbound dari GR ( PO ) dan Inbound dari GIR ( SO Return )
+=> Outbound adalah segala bentuk macam transaksi yang keluar
+=> Inbound terbagi menjadi 2 yaitu Outbound GI ( SO ) dan Outbound GRR ( PO Return ) 
+
+=> Begining dan Closing stock diambil dari data begining dan closing stock transaksi, dengan sumbernya : 
+
+- SND : RECON_stock_raw_records ( upload file SND dari )
+- Zesthub : Zesthub_stock_posting_date ( scraping hack zesthub )
+- Tabel Rollup Keduanya : RECON_BeginingClosing_Rollup
+
+=> Inbound GR adalah inbound stock diambil dari data stok transaksi PO, dengan sumbernya :
+
+- SND : ULI_PrincipalInvoice   
+- Zesthub : ZH_GR_PO_Trade     
+- Tabel RollUp Keduanya : RECON_InboundGR_Rollup 
+
+=> Inbound GIR adalah inbound stock diambil dari data stok transaksi SO Return, dengan sumbernya :
+- SND : Fact_Sales_ULI dengan kondisi NOT IN 'Cashmemo Normal', 'B2B Order' Digbungkan rownya ( UNION ALL )  dengan sndinv_adjusment dengan kondisi 
+- Zesthub : ZH_SalesReturn
+- Tabel RollUp Keduanya : RECON_InboundGIR_Rollup
+
+=> 0utbound GI adalah outbound stock yang diambil dari data stok transaksi dari SO, dengan sumbernya :
+- SND : Fact_Sales_ULI dengaan kondisi IN 'Cashmemo Normal', 'B2B Order'  
+- Zesthub : ZH_Billorder
+- Tabel RollUp Keduanya : RECON_OutboundGI_Rollup
+
+=> Outbound GRR adalah outbound stock yang diambil dari data stok transaksi dari PO Return, dengan sumbernya BELUM DIKETAHUI
+
+=> Tabel Summary Saldo : Mengambil closing stock untuk qty dan value pada tanggal @EndDate dari table roll up BeginingClosing
+=> Tabel Summary Transaksi :
+- Begining : Mengambil opening stock untuk qty dan value pada tanggal @StartDate dari tabel roll up BeginingClosing untuk SKU pada suatu cabang ( Grouping By Territory + SKU )      @StartDate <= MAX(OPENING_STOCK) <= @StartDate
+- Closing : Mengambil closing stock untuk qty dna value pada tanggal @EndDate dari tabel roll up BeginingClosing untuk SKU pada suatu cabang ( Grouping By Territory + SKU )   @StartDate <= MAX(CLOSING_STOCK) <= @StartDate
+- Inbound GR : Mengambil nilai sum untuk qty dan value dari rentang tanggal @StartDate sampai dengan @EndDate dari tabel roll up InboundGR untuk SKU pada suatu cabang ( Grouping By Territory + SKU )   @StartDate <= SUM( qty ) dan SUM( value ) <= @EndDate
+- Inbound GR : Mengambil nilai sum untuk qty dan value dari rentang tanggal @StartDate sampai dengan @EndDate dari tabel roll up InboundGIR untuk SKU pada suatu cabang ( Grouping By Territory + SKU )   @StartDate <= SUM( qty ) dan SUM( value ) <= @EndDate
+- Outbound GI : Mengambil nilai sum untuk qty dan value dari rentang tanggal @StartDate sampai dengan @EndDate dari tabel roll up OutboundGI untuk SKU pada suatu cabang ( Grouping By Territory + SKU )   @StartDate <= SUM( qty ) dan SUM( value ) <= @EndDate
+- Outbound GRR : Mengambil nilai sum untuk qty dan value dari rentang tanggal @StartDate sampai dengan @EndDate dari tabel roll up OutboundGRR untuk SKU pada suatu cabang ( Grouping By Territory + SKU ) @StartDate <= SUM( qty ) dan SUM( value ) <= @EndDate
+
+=> Detail Document Inbound : 
+- Detail Document Inbound GR : Mengambil data document dari SKU dan Territory yang dipilih dengan sumber GR berdasarkan filter rentan Waktu dan lainnya yang sedang berjalan 
+- Detail Document Inbound GIR : Mengambil data document dari SKU dan Territory yang dipilih dengan sumber GIR berdasarkan filter rentan Waktu dan lainnya yang sedang berjalan 
+
+=> Detail Document Outbound : 
+- Detail Document Outbound GI : Mengambil data document dari SKU dan Territory yang dipilih dengan sumber GI berdasarkan filter rentan Waktu dan lainnya yang sedang berjalan 
+- Detail Document Outbound GRR : Mengambil data document dari SKU dan Territory yang dipilih dengan sumber GRR berdasarkan filter rentan Waktu dan lainnya yang sedang berjalan 
+
+=> Flow Query Logic
+1.Where filter dulu 
+2.Grouping By Identity yang ditentukan 
+3.Baru melakukan agregasi fungsi
+
+=> Validasi Summary Transaksi :
+1. Cek dulu dari SP Get SND ZH Summary Transaksi dengan table rollup dari nilai section data terkait dari filter yang berlaku
+2. Kemudian seteloh itu, lakukan pengecekan dari masing masing Tabel Roll Up dengan ETL untuk source data terkait dari filter yang berlaku 
+3. Buatkan kesimpulan
+
+
+=> SP Data ETL dan Tabel Roll Up Mencerminkan Record SND dan ZH  1 hari karena daily closing untuk setiap SKU + Territory + Date 
+=> SP Get Summary Transaksi dan SP Get Summary Saldo Mencerminkan data Record Result yang mencerminkan grouping by SKU + Territory 
+
+
+
+------ PROBLEM BEGINING DAN CLOSING AVAILABLE DATA ( CASE CLOSED TANGGAL 29/10/2026 ) -------------
+
+=> Kalo misalnya user milih start date dan endate yang ternyata :
+- Data SND pada start date dan end date belum diupload 
+- Data ZH pada start date dan end date belum turun 
+- Solusi? 
+
+=> Kalo misalnya user milih start date  yang ternyata :
+- Data SND pada start date tersebut belum di upload. 
+- Data ZH pada start date tersebut belum turun 
+- Solusi : Dicari data di tanggal setelahnya yang ada dan ambil itu sebagai openingnya 
+
+=> Kalo misalnya user milih end date  yang ternyata :
+- Data SND pada end date tersebut belum di upload. 
+- Data ZH pada end date tersebut belum turun 
+- Solusi : Dicari data di tanggal sebelumnya yang ada dan ambil itu sebagai closingnya
+
+=> KESIMPULAN : BERDASARKAN DISKUSI 29/10/2026 Ketika SP Get Mengmabil data Begining dan Closing Dengan Filter Date dengan case diatas, maka JIKA DATA PADA TANGGAL YANG DIPILIH TIDAK ADA ( BELUM DIUPLOAD UNTUK DATA SND ATAU BELUM DITURUNKAN DATANYA UNTUK DATA ZESTHUB ) MAKA SP GET AKAN MENGANGGAP DAN MENAMPILKAN NILAI 0 
+
+
+
+------ END OF PROBLEM BEGINING DAN CLOSING AVAILABLE DATA -------------
+
+
+++++++++++++++++++++++++++++++++ END CATATAN PEDOMAN OF KONSEP ++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+
+
+
+
+
+======= CATATAN ENHANCE SP 16/10/2026
+=> SP_Get_SND_ZH_SummaryStockRecon_transaksi hanya mengambil data dari table RECON_stock_transaksi_summary_rollup based on filter  
+=> SP_ETL_SND_ZH_SummaryStockRecon_transaksi_rollup yang mendefine dan menginject data yang terbentuk ke table RECON_stock_transaksi_summary_rollup berdasarkan rumus dan sumber yang sudah di tetapkan. Jadi segala bentuk nilai di table RECON_stock_transaksi_summary_rollup itu asalnya dari sp tersebut
+=> Kolom GR dan GRR pada Inbound untuk saat ini sudah di tambahkan secara dinamis baik pada table rollup ataupun SP ETL dan GET Transaksi. Tapi nilainya ditetapkan sebagai null dan itu di tentukan atau di define di SP ETL Transaksi.
+
+
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++ SOURCE DATA ETL DASHBOARD REKONSILE +++++++++++++++++++++++++++++++++++++++++
+
+
+=> INGAT YANG DIAMBIL ITU ADALAH 1 SKU DI 1 BRANCH DAN DI 1 TANGGAL. ARTINYA Grouping By SKU, Branch, dan Date yang disesuaikan dengan kriteria kolom masing masing
+
+Listed directory 03_RECON_BEGINING_CLOSING
+Viewed SP_ETL_RollUp_RECON_BeginingClosing_rollup.sql:1-120
+
+Berikut adalah penyesuaian catatan dokumentasi yang sudah diselaraskan 100% dengan Stored Procedure ETL yang ada saat ini (dengan **INBOUND GIR** dan **OUTBOUND GRR** dikosongkan namun tetap mempertahankan struktur format aslinya):
+
+
+============= SOURCE OPENING STOCK ============= ( VALIDATED )
+
+=> ETL SP : SP_ETL_RollUp_BeginingClosing_Stock
+=> Target Rollup : [SDNDWH].[dbo].[RECON_BeginingClosing_rollup]
+
+=> SND : SDNDWH.dbo.RECON_stock_raw_records 
+- QTY : SUM(ISNULL(opening_stock_snd, 0))
+- VALUE : SUM(ISNULL(opening_value_snd, 0))
+- Relasi : COALESCE(branch_code, dt_code) = sdncustom.dbo.wms_mst_salesoffice.TerritoryCode
+- Group By : pcode (Replace ULI) + CAST(reconciliation_date AS DATE) + TerritoryCode
+
+=> ZH : db_sdndev.dbo.zesthub_stock_posting_date 
+- QTY : SUM(ISNULL(opening_stock, 0))
+- VALUE : SUM(ISNULL(opening_value, 0))
+- Relasi : branch_code = sdncustom.dbo.wms_mst_salesoffice.TerritoryCode
+- Group By : material (Replace ULI) + CAST(to_date AS DATE) + TerritoryCode
+
+
+============= SOURCE CLOSING STOCK ============= ( VALIDATED )
+
+=> ETL SP : SP_ETL_RollUp_BeginingClosing_Stock
+=> Target Rollup : [SDNDWH].[dbo].[RECON_BeginingClosing_rollup]
+
+=> SND : SDNDWH.dbo.RECON_stock_raw_records  
+- QTY : SUM(ISNULL(closing_stock_snd, 0))
+- VALUE : SUM(ISNULL(closing_value_snd, 0))
+- Relasi : COALESCE(branch_code, dt_code) = sdncustom.dbo.wms_mst_salesoffice.TerritoryCode
+- Group By : pcode (Replace ULI) + CAST(reconciliation_date AS DATE) + TerritoryCode 
+
+=> ZH : db_sdndev.dbo.zesthub_stock_posting_date  
+- QTY : SUM(ISNULL(closing_stock, 0))
+- VALUE : SUM(ISNULL(closing_value, 0))
+- Relasi : branch_code = sdncustom.dbo.wms_mst_salesoffice.TerritoryCode
+- Group By : material (Replace ULI) + CAST(to_date AS DATE) + TerritoryCode  
+
+
+============= SOURCE INBOUND GR STOCK ( PO ) ============= ( UPDATED & VALIDATED )
+
+=> ETL SP : SP_ETL_RollUp_RECON_InboundGR
+=> Target Rollup : [SDNDWH].[dbo].[RECON_InboundGR_rollup]
+
+=> SND : SDNDWH.dbo.ULI_PrincipalInvoice (Murni 1 Sumber: Faktur Pembelian/Principal Masuk)
+   - CATATAN PERUBAHAN: Fact_Sales_ULI telah DIKELUARKAN dan dipindahkan ke Inbound GIR.
+   - QTY : SUM(ISNULL(sdncustom.dbo.fnConverionUOMBigToSmall('ULI' + PCode, '', Karton), 0))
+   - VALUE : SUM(CAST(ISNULL(HargaNet, 0) AS DECIMAL(18,2)))
+   - Relasi : DistributorID = sdncustom.dbo.wms_Mst_SalesOffice.ExternalCode
+   - Group By : PCode (Replace ULI) + CAST(TglFaktur AS DATE) + TerritoryCode
+
+=> ZH : [zHInterface].[dbo].[ZH_GR_PO_Trade]  
+- QTY : SUM(ISNULL(grqty, 0))
+- VALUE : SUM(ISNULL(grvalue, 0))
+- Relasi : warehousecode = sdncustom.dbo.wms_Mst_SalesOffice.WarehouseCode
+- Group By : skucode (Replace ULI) + CAST(postingdate AS DATE) + sdncustom.dbo.wms_Mst_SalesOffice.TerritoryCode 
+
+
+============= SOURCE INBOUND GIR STOCK ( SO RETURN ) ============= ( UPDATED & VALIDATED )
+
+=> ETL SP : SP_ETL_RollUp_RECON_InboundGIR
+=> Target Rollup : [SDNDWH].[dbo].[RECON_InboundGIR_rollup]
+
+=> SND : (UNION ALL 2 Sumber)
+1. SDNDWH.dbo.sndinv_adjustment (Tukar Guling Masuk)
+   - QTY : SUM(
+               ISNULL(sdncustom.dbo.fnConverionUOMBigToSmall(sku_code, '', qty_carton), 0)
+             + ISNULL(qty_dozen, 0) * 12
+             + ISNULL(qty_pcs, 0)
+           )
+   - VALUE : SUM(ISNULL(total_amount, 0))
+   - Relasi : a.company = c.ExternalCode OR a.location = c.WarehouseCode (Fallback: b.branch_code)
+   - Group By : sku_code (Replace ULI) + CAST(document_date AS SMALLDATETIME) + TerritoryCode
+   - Kondisi Khusus:
+     + comments : 'TUKAR GULING' OR comments LIKE 'TUKAR GULING%'
+     + reason : 'SAN Receiver'
+     + document_type IN ('Stock Adjustment', 'Stock Adjusment')
+
+2. SDNDWH.dbo.Fact_Sales_ULI (Retur Penjualan Toko / Non-Normal)
+   - CATATAN PERUBAHAN: Ditambahkan ke Inbound GIR karena retur penjualan toko adalah barang masuk kembali ke gudang.
+   - QTY : SUM(ABS(ISNULL(TotalQuantityPCS, 0)))
+   - VALUE : SUM(CAST(ABS(ISNULL(Net, 0)) AS DECIMAL(18,2)))
+   - Relasi : DistID = sdncustom.dbo.wms_Mst_SalesOffice.ExternalCode
+   - Group By : SKUCode (Replace ULI) + CAST(INVDate AS DATE) + TerritoryCode
+   - Kondisi Khusus:
+     + IsActive = 1
+     + BillingType NOT IN ('Cashmemo Normal', 'B2B Order')
+
+=> ZH : zHInterface.dbo.ZH_SalesReturn
+- QTY : SUM(ISNULL(a.srqty, 0))
+- VALUE : SUM(ISNULL(a.srnettamount, 0))
+- Relasi : salesoffice = sdncustom.dbo.wms_Mst_SalesOffice.TerritoryCode
+- Group By : materialcode (Replace ULI) + CAST(a.girdate AS SMALLDATETIME) + TerritoryCode
+- CATATAN KHUSUS: Filter BusinessType NOT LIKE '%ULI%' sudah dinonaktifkan (0=0), mencakup seluruh Sales Return.
+
+
+============= SOURCE OUTBOUND GI STOCK ( SO ) ============= ( UPDATED & VALIDATED )
+
+=> ETL SP : SP_ETL_RollUp_RECON_OutboundGI
+=> Target Rollup : [SDNDWH].[dbo].[RECON_OutboundGI_rollup]
+
+=> SND : SDNDWH.dbo.Fact_Sales_ULI (Murni Penjualan Invoiced Customer)
+   - CATATAN PERUBAHAN: ULI_PrincipalInvoice telah DIHAPUS karena merupakan faktur barang masuk (PO), bukan penjualan keluar.
+   - QTY : SUM(ABS(ISNULL(TotalQuantityPCS, 0)))
+   - VALUE : SUM(CAST(ABS(ISNULL(Net, 0)) AS DECIMAL(18,2)))
+   - Relasi : DistID = sdncustom.dbo.wms_Mst_SalesOffice.ExternalCode
+   - Group By : SKUCode (Replace ULI) + CAST(INVDate AS DATE) + TerritoryCode
+   - Kondisi Khusus:
+     + IsActive = 1
+     + BillingType IN ('Cashmemo Normal', 'B2B Order')
+
+=> ZH : SDNDWH.dbo.ZH_Billorder
+- QTY : SUM(ISNULL([Bill Qty], 0))
+- VALUE : SUM(ISNULL([Bill Net Value], 0))
+- Relasi : [Sales Office] = sdncustom.dbo.wms_Mst_SalesOffice.OUCode
+- Group By : [Material Code] (Replace ULI) + CAST([Billing Posting Date] AS DATE) + TerritoryCode
+- Kondisi Khusus:
+  + [Billing Type] = 'Customer Invoice'
+
+
+============= SOURCE OUTBOUND GRR STOCK ( VENDOR RETURN ) ============= ( READY / TERSEDIA )
+
+=> ETL SP : SP_ETL_RollUp_RECON_OutboundGRR
+=> Target Rollup : [SDNDWH].[dbo].[RECON_OutboundGRR_rollup]
+=> SND : - 
+=> ZH : -
+
+
+
+
+
+
+
+
+
+
+sp_helptext SP_ETL_RollUp_RECON_BeginingClosing x
+sp_helptext SP_ETL_RollUp_RECON_InboundGR x  
+sp_helptext SP_ETL_RollUp_RECON_InboundGIR x
+sp_helptext SP_ETL_RollUp_RECON_OutboundGI  x
+sp_helptext SP_Get_SND_ZH_Drilldown_Inbound x
+sp_helptext SP_Get_SND_ZH_Drilldown_Outbound x
+sp_helptext SP_Get_SND_ZH_Drilldown_TransactionGap x
+sp_helptext SP_Get_SND_ZH_SummaryStockRecon_saldo x
+sp_helptext SP_Get_SND_ZH_SummaryStockRecon_saldo_chart  x
+sp_helptext SP_Get_Cards_Executive_SND_ZH_Odoo x
+sp_helptext SP_Get_SND_ZH_SummaryStockRecon_transaksi x
+sp_helptext SP_Get_SND_ZH_SummaryStockRecon_transaksi_GroupingBranch x
+
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++ END OF SOURCE DATA ETL DASHBOARD REKONSILE +++++++++++++++++++++++++++++++++++++++++
+
+
+
+
+++++++++++++++++++++++++++++++++++++++ CATATAN KONSEP APLIKASI DAN BUSINESS FLOW FITUR ++++++++++++++++++++++++++++++++++++++
+
+
+
+
+============================ KONSEP SUMMARY UNTUK REKONSIL SALDO / STOCK BALANCE  ============================
+
+=> Konsep Dasar
+- Melakukan SUM untuk seluruh closing stock SKU yang setiap SKU nya diambil dari closing stock pada tanggal terakhir atau terbesar di antara rentang tanggal tersebut  
+
+=> Filter Rentang Tanggal 
+- Maka untuk 1 sku ambil row data dengan  ambil itu adalah row data sku di tanggal terbesar di antara filter tanggal tersebut, kemudian ambil closingnya kemudian Lakukan SUM untuk semua SKU nya
+
+============================ KONSEP DAN CERMINAN DATA PADA ETL TABEL ROLLUP TRANSAKSI  ============================
+
+Tabel roll up summary transaksi itu mencerminkan per sku di 1 hari atau 1 tanggal di 1 cabang dan ambil kolom opening dan closing nya. Yaa karena di 1 tanggal berarti gak usah di sum donk karena itu udah unik.
+
+
+=> berarti begining stock dan closing stock pada rekon saldo dan transaksi itu memiliki 1 tabel roll up source of truth yang sama yaitu dari tabel roll up transaksi yang tercatat daily 
+
+
+============================== KONSEP FILTER APLIKASI DASHBOARD REKONSIL ==============================
+
+
+=> Untuk yang card executive
+
+
+=> Periode :
+( Current ) Jika periodenya nya adalah periode yang sama dengan tanggal dia saat ini, maka dia akan mengambil opening stock di tanggal 1 dan diambil closing stock di tanggal dia saat ini 
+
+( Back Date ) Jika periode nya adalah periode yag lalu dengan periode pada tanggal dia saat ini, maka dia akan mengambil opening stock di tanggal 1 periode tersebut dan closing stock di akhir bulan 
+
+
+=> Rentang Tanggal : 
+
+( Current ) Jika rentang tanggal nya itu di bulan yang sama dengan tanggal di saat ini. Maka 
+ 
+
+
+berarti jika periode filternya dari tanggal 1 sampai dengan 12.
+
+
+- Melakukan SUM untuk seluruh closing stock SKU yang setiap SKU nya diambil dari closing stock pada tanggal terakhir atau terbesar di antara rentang tanggal tersebut 
+
+
+Primary Sales Return -> PO Return -> GRR 
+ 
+
+=> Cara 
+
+total_issue	-> Total Outbound
+total_receipt 	-> Total Inbound
+
+============================ HUBUNGAN INBOUND DAN OUTBOUND DENGAN BEGINNING  DAN CLOSING STOCK ============================
+
+=> ohhhh jadi ini buat audit misal di untuk SKU ABC tanggal 1 ada begining 10 dan closing 20. 
+=> Nah Inbound dan Outbound itu menjelaskan pencatatan detailing kenapa sku di cabang dan di tanggal tersebut di beginingnya itu ada 10 stock tapi di closing nya ada 20 stock pada tanggal tersebut 
+
+
+
+
+
+++++++++++++++++++++++++++++++++++++++ END OF CATATAN KONSEP APLIKASI DAN BUSINESS FLOW FITUR ++++++++++++++++++++++++++++++++++++++
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+============================ CATATAN PERMASALAHAN UI/UX DAN PERFORMA GROUPING TRANSAKSI ============================
+
+++++ 1. Ambiguitas Summary Total terhadap Detail Row (UI/UX)
+
+=> Summary Total Qty dan Rupiah pada header grouping cabang merepresentasikan akumulasi seluruh data transaksi pada cabang selama periode yang dipilih.
+=> Data detail SKU di dalam grouping menggunakan pagination, misalnya 10 row per halaman, sehingga nilai agregat pada header tidak selalu dapat diverifikasi berdasarkan detail yang sedang ditampilkan.
+
+CONTOH 1: Perbedaan Summary Total dengan Akumulasi Detail pada Halaman Aktif
+
+=> Branch Bengkulu Kota memiliki 25 row transaksi SKU dengan Summary Total Qty sebesar 15.000 PCS.
+=> Pagination membatasi tampilan menjadi 10 row per halaman, dengan total Qty pada halaman pertama sebesar 2.700 PCS.
+=> Header grouping tetap menampilkan Summary Total sebesar 15.000 PCS karena perhitungan mencakup seluruh 25 row transaksi.
+
+Ilustrasi:
+
+Header Grouping Branch Bengkulu Kota:
+
+Total Detail: 25 row
+
+Summary Total Qty: 15.000 PCS
+
+Detail SKU — Halaman 1 dari 3:
+
+SKU    Qty
+
+SKU-001 500
+SKU-002 700
+SKU-003 300
+SKU-004 800
+SKU-005 400
+
+Total 5 Row
+
+2.700 PCS
+
+=> Terdapat selisih sebesar antara Summary Total pada header dan akumulasi Qty dari 5 row yang sedang ditampilkan.
+=> Selisih tersebut bukan kesalahan perhitungan, melainkan karena Summary Total mencakup seluruh 25 row transaksi, sedangkan detail yang ditampilkan hanya 5 row pada halaman aktif.
+
+CONTOH 2: Summary Total Tidak Tercermin pada Detail di Halaman Aktif
+
+=> Branch Bengkulu Kota memiliki 25 row transaksi SKU dengan Summary Total Qty sebesar 16.000 PCS.
+=> Pagination membatasi tampilan menjadi 10 row per halaman, sedangkan 15 row lainnya berada pada halaman berikutnya.
+=> Pada halaman pertama, seluruh 10 row SKU yang ditampilkan memiliki Qty sebesar 0 PCS, sementara header grouping tetap menampilkan Summary Total sebesar 16.000 PCS.
+
+Ilustrasi:
+
+Header Grouping Branch Bengkulu Kota:
+
+Total Detail: 25 row
+
+Summary Total Qty: 16.000 PCS
+
+Detail SKU — Halaman 1 dari 3:
+
+SKU |  Qty
+
+SKU-001 0
+SKU-002 0
+SKU-003 0
+SKU-004 0
+SKU-005 0
+SKU-006 0
+SKU-007 0
+SKU-008 0
+SKU-009 0
+SKU-010 0
+Total 10 Row
+
+0 PCS
+
+=> Pengguna melihat Summary Total sebesar 16.000 PCS pada header, tetapi seluruh detail yang terlihat menunjukkan Qty sebesar 0 PCS.
+=> Kondisi ini berpotensi menimbulkan kebingungan karena informasi ringkasan tidak tercermin pada detail yang sedang diamati pengguna.
+=> Meskipun Summary Total dapat benar secara perhitungan, pengguna akan kesulitan memverifikasi sumber nilai tersebut tanpa membuka halaman berikutnya.
+=> Hal ini dapat menimbulkan persepsi bahwa terdapat ketidaksesuaian data atau kesalahan perhitungan pada sistem.
+
+Alasan dan Dampak:
+
+=> Pagination membatasi jumlah detail yang terlihat sehingga row pada halaman aktif belum tentu merepresentasikan keseluruhan data yang berkontribusi terhadap Summary Total.
+=> Perbedaan nilai antara header grouping dan detail yang sedang ditampilkan dapat mengurangi kejelasan hubungan antara informasi ringkasan dan data transaksi.
+=> Pengguna berpotensi mempertanyakan validitas perhitungan karena nilai Summary Total tidak dapat langsung diverifikasi berdasarkan detail yang terlihat.
+=> Permasalahan ini bukan semata-mata kesalahan agregasi, melainkan ketidaksesuaian konteks antara total keseluruhan data dan detail pada halaman aktif.
+
+Hal yang Perlu Ditentukan:
+
+=> Menentukan apakah Summary Total pada header tetap merepresentasikan keseluruhan data transaksi yang memenuhi filter, terlepas dari pagination.
+=> Mengevaluasi apakah pagination pada detail SKU perlu dipertahankan atau menggunakan pendekatan lain agar hubungan antara ringkasan dan detail lebih mudah dipahami.
+=> Mempertimbangkan informasi tambahan seperti jumlah total row, indikator halaman aktif, atau label Total Keseluruhan untuk memperjelas cakupan Summary Total.
+=> Memastikan pengguna memahami bahwa nilai pada header mencakup seluruh data branch, termasuk row yang belum ditampilkan pada halaman aktif.
+=> Menentukan pendekatan penyajian yang menjaga konsistensi persepsi pengguna antara Summary Total dan detail transaksi tanpa harus merender seluruh data sekaligus.
+
+++++ Ambiguitas Periode Sinkronisasi pada Header Cabang (UI/UX)
+
+=> Kolom periode sinkronisasi pada header grouping cabang menggunakan nilai MAX(PeriodDateSinkronisasi) untuk merepresentasikan tanggal sinkronisasi terakhir.
+=> Ketika pengguna memfilter periode bulanan, misalnya 1–30 September, tanggal yang ditampilkan pada header dapat menimbulkan persepsi bahwa data hanya mencakup tanggal sinkronisasi terakhir.
+=> Perlu penegasan perbedaan antara periode transaksi yang difilter dan tanggal sinkronisasi terakhir agar informasi pada header tidak disalahartikan.
+
+
+++++ Kompleksitas Pengelolaan State Pagination pada Nested Grouping (Architecture & UX)
+
+=> Penerapan pagination secara terpisah di dalam setiap accordion grouping cabang berpotensi meningkatkan kompleksitas interaksi pengguna.
+=> Pengelolaan state pagination pada masing-masing cabang memerlukan mekanisme JavaScript yang konsisten agar perpindahan halaman tidak mengganggu state grouping lainnya.
+=> Perlu evaluasi pendekatan pagination yang paling sesuai, dengan mempertimbangkan kemudahan navigasi, konsistensi state, serta efisiensi rendering data.
+
+++++ TINDAK LANJUT
+
+=> Menentukan mekanisme pagination yang sesuai untuk detail transaksi pada setiap grouping cabang.
+=> Menetapkan aturan perhitungan Summary Total Qty, Rupiah, dan jumlah SKU berdasarkan keseluruhan data yang memenuhi filter.
+=> Mengevaluasi hubungan antara Summary Total pada header dan detail transaksi yang terlihat pada halaman aktif.
+=> Memperjelas penyajian periode transaksi dan tanggal sinkronisasi terakhir pada header grouping.
+=> Memvalidasi hasil agregasi data agar informasi pada parent row konsisten dengan detail transaksi.
+=> Mengevaluasi optimasi rendering tabel untuk menangani volume data besar tanpa mengorbankan responsivitas antarmuka.
+
+
+
+=> Melakukan perubahan sementara untuk source dari INBOUND GR Zesthub di ETL untuk yang tadinya di zhInterface.dbo.ZH_GR_PO_Trade menjadi di zhInterface.dbo.ZH_GR_PO_Trade yang ini sumber datanya dari tarikan data pak teguh untuk sementara x
+
+
+
+
+
+
+
+-
+
+
+=======================================
+
+
+
+=> Prinsip Tukar Guling di Stock 
+=========
+Oke klo gtu.
+Lo ambil contoh data dri snd dan zh buat stok bigining n closing.cek yg kiranya stok bigining zh sma znd agak mirip atau mirip.
+Trus,
+ambil 1 sku 1 cabang di tggal berapa.
+Dstu nnti biar kliatan untuk sku itu startnya ad brpa closing berapa.
+Nah klo dah kliatan gtu..baru cari inbound n outbound nya bner gak klo inbound - outbound sesuai sma nilai itu.hrusny sih gak..krn past ad aja selisih.tp senggaknya kliatan.
+Klo ad sinyal nnt gw bantu cek datanya
+=========
+
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++
+
+=> log->forModel( ClassLog::class )
+
+-
+-Inisiasi Object dari suatu modal Log  
+
+=> ObjectLog->logReceived( [] ) 
+
+- ObjectLog di hasilkan dari inisiasi dari method forModel
+- Disebut sebagai logContext
+- Insert Logging Pertama Kali Inisiasi Model Log dan Insert Logging Pertama Kali
+- Mengembalikan strukur data log dan id row log yang pertama kali di insert atau di buat
+
+
+=> ObjectLog->logFailed(  ResultObjectLog )
+
+
+
+======================== PEMBUKTIAN VALIDASI ==============
+
+
+=> SKU 065490987 dengan territory code ULI Bengkulu Kota itu SND nya bernilai 0 karena data uploadnya tidak ada, ini dibuktikan dengan query pada periode agustus 
+
+
+select * from RECON_stock_raw_records snd
+	where
+	snd.pcode = '065490987'
+	and
+	snd.reconciliation_date >= '2026-08-01'  AND snd.reconciliation_date <= '2026-08-30' 
+
+yang datanya tidak ada
+
+
+
+===========================================================================
+
+
+
+
+
+=> List File Yang Gagal Upload Karena format row dan kolom pada sheet selected parameter tidak sesuai 
+
+[1] UID Physical Stock Take Form SAN.xlsx (Folder: ULI 11082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\ULI 11082026\UID Physical Stock Take Form SAN.xlsx
+[2] UID Physical Stock Take Form SAN.xlsx (Folder: Tarikan SND Daniel Bulan Agustus\ULI 11082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\UPLOAD_FILE_SND\Tarikan SND Daniel Bulan Agustus\ULI 11082026\UID Physical Stock Take Form SAN.xlsx
+
+
+[1] UID Audit Trail Stock Report.xlsx (Folder: ULI 20082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\ULI 20082026\UID Audit Trail Stock Report.xlsx
+[2] UID Audit Trail Stock Report.xlsx (Folder: Tarikan SND Daniel Bulan Agustus\ULI 20082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\UPLOAD_FILE_SND\Tarikan SND Daniel Bulan Agustus\ULI 20082026\UID Audit Trail Stock Report.xlsx
+
+
+=> List File Yang Gagal Upload Karena Konversi Tipe Data Numerik Gagal (nvarchar to numeric)
+
+- Error Message : SQLSTATE[42000]: [Microsoft][ODBC Driver 17 for SQL Server][SQL Server]Error converting data type nvarchar to numeric saat operasi MERGE ke tabel RECON_stock_raw_records.
+- Root Couse : Terdapat sel pada baris Excel yang berisi nilai non-numerik (seperti string "Multiple", tanda tanya "?", formula #VALUE!, atau spasi kosong) yang dipaksa masuk ke kolom target bertipe DECIMAL / NUMERIC saat perintah SQL MERGE.
+
+
+[1] UID Distributor Stock Report Jonggol.xlsx (Folder: Data ULI 29082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 29082026\UID Distributor Stock Report Jonggol.xlsx
+[2] UID Distributor Stock Report Depok GT.xlsx (Folder: Data ULI 18082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 18082026\UID Distributor Stock Report Depok GT.xlsx
+[3] UID Distributor Stock Report Jonggol.xlsx (Folder: Data ULI 15082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 15082026\UID Distributor Stock Report Jonggol.xlsx
+[4] UID Distributor Stock Report Jonggol.xlsx (Folder: Data ULI 14082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 14082026\UID Distributor Stock Report Jonggol.xlsx
+[5] UID Distributor Stock Report Jonggo.xlsx (Folder: Data ULI 13082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 13082026\UID Distributor Stock Report Jonggo.xlsx
+[6] UID Distributor Stock Report Jonggol.xlsx (Folder: Data ULI 12082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 12082026\UID Distributor Stock Report Jonggol.xlsx
+[7] UID Distributor Stock Report Jonggol.xlsx (Folder: Data ULI 11082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 11082026\UID Distributor Stock Report Jonggol.xlsx
+[8] UID Distributor Stock Report Jonggol.xlsx (Folder: Data ULI 10082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 10082026\UID Distributor Stock Report Jonggol.xlsx
+[9] UID Distributor Stock Report Sentul GT.xlsx (Folder: Data ULI 08082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 08082026\UID Distributor Stock Report Sentul GT.xlsx
+[10] UID Distributor Stock Report Jonggol.xlsx (Folder: Data ULI 08082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 08082026\UID Distributor Stock Report Jonggol.xlsx
+[11] UID Distributor Stock Report Sentul GT.xlsx (Folder: Data ULI 07082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 07082026\UID Distributor Stock Report Sentul GT.xlsx
+[12] UID Distributor Stock Report Jonggol.xlsx (Folder: Data ULI 07082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 07082026\UID Distributor Stock Report Jonggol.xlsx
+[13] UID Distributor Stock Report Solo East.xlsx (Folder: Data ULI 06082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 06082026\UID Distributor Stock Report Solo East.xlsx
+[14] UID Distributor Stock Report Sentul GT.xlsx (Folder: Data ULI 06082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 06082026\UID Distributor Stock Report Sentul GT.xlsx
+[15] UID Distributor Stock Report Jonggol.xlsx (Folder: Data ULI 06082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 06082026\UID Distributor Stock Report Jonggol.xlsx
+[16] UID Distributor Stock Report Solo East 05082026.xlsx (Folder: Data ULI 05082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 05082026\UID Distributor Stock Report Solo East 05082026.xlsx
+[17] UID Distributor Stock Report Sentul GT 05082026.xlsx (Folder: Data ULI 05082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 05082026\UID Distributor Stock Report Sentul GT 05082026.xlsx
+[18] UID Distributor Stock Report Jonggol 05082026.xlsx (Folder: Data ULI 05082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 05082026\UID Distributor Stock Report Jonggol 05082026.xlsx
+[19] UID Distributor Stock Report Solo East 04082026.xlsx (Folder: Data ULI 04082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 04082026\UID Distributor Stock Report Solo East 04082026.xlsx
+[20] UID Distributor Stock Report Jonggol 04082026.xlsx (Folder: Data ULI 04082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 04082026\UID Distributor Stock Report Jonggol 04082026.xlsx
+[21] UID Distributor Stock Report Solo East 03082026.xlsx (Folder: Data ULI 03082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 03082026\UID Distributor Stock Report Solo East 03082026.xlsx
+[22] UID Distributor Stock Report Jonggol 03082026.xlsx (Folder: Data ULI 03082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 03082026\UID Distributor Stock Report Jonggol 03082026.xlsx
+[23] UID Distributor Stock Report Jonggol.xlsx (Folder: Data ULI Agustus 2026\Data ULI 15082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\UPLOAD_FILE_SND\Data ULI Agustus 2026\Data ULI 15082026\UID Distributor Stock Report Jonggol.xlsx
+[24] UID Distributor Stock Report Jonggol.xlsx (Folder: Data ULI Agustus 2026\Data ULI 14082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\UPLOAD_FILE_SND\Data ULI Agustus 2026\Data ULI 14082026\UID Distributor Stock Report Jonggol.xlsx
+[25] UID Distributor Stock Report Jonggo.xlsx (Folder: Data ULI Agustus 2026\Data ULI 13082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\UPLOAD_FILE_SND\Data ULI Agustus 2026\Data ULI 13082026\UID Distributor Stock Report Jonggo.xlsx
+[26] UID Distributor Stock Report Jonggol.xlsx (Folder: Data ULI Agustus 2026\Data ULI 12082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\UPLOAD_FILE_SND\Data ULI Agustus 2026\Data ULI 12082026\UID Distributor Stock Report Jonggol.xlsx
+[27] UID Distributor Stock Report Jonggol.xlsx (Folder: Data ULI Agustus 2026\Data ULI 11082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\UPLOAD_FILE_SND\Data ULI Agustus 2026\Data ULI 11082026\UID Distributor Stock Report Jonggol.xlsx
+[28] UID Distributor Stock Report Jonggol.xlsx (Folder: Data ULI Agustus 2026\Data ULI 10082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\UPLOAD_FILE_SND\Data ULI Agustus 2026\Data ULI 10082026\UID Distributor Stock Report Jonggol.xlsx
+[29] UID Distributor Stock Report Jonggol.xlsx (Folder: Data ULI Agustus 2026\Data ULI 08082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\UPLOAD_FILE_SND\Data ULI Agustus 2026\Data ULI 08082026\UID Distributor Stock Report Jonggol.xlsx
+[30] UID Distributor Stock Report Jonggol.xlsx (Folder: Data ULI Agustus 2026\Data ULI 07082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\UPLOAD_FILE_SND\Data ULI Agustus 2026\Data ULI 07082026\UID Distributor Stock Report Jonggol.xlsx
+[31] UID Distributor Stock Report Jonggol.xlsx (Folder: Data ULI Agustus 2026\Data ULI 06082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\UPLOAD_FILE_SND\Data ULI Agustus 2026\Data ULI 06082026\UID Distributor Stock Report Jonggol.xlsx
+[32] UID Distributor Stock Report Jonggol 05082026.xlsx (Folder: Data ULI Agustus 2026\Data ULI 05082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\UPLOAD_FILE_SND\Data ULI Agustus 2026\Data ULI 05082026\UID Distributor Stock Report Jonggol 05082026.xlsx
+[33] UID Distributor Stock Report Jonggol 04082026.xlsx (Folder: Data ULI Agustus 2026\Data ULI 04082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\UPLOAD_FILE_SND\Data ULI Agustus 2026\Data ULI 04082026\UID Distributor Stock Report Jonggol 04082026.xlsx
+[34] UID Distributor Stock Report Jonggol 03082026.xlsx (Folder: Data ULI Agustus 2026\Data ULI 03082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\UPLOAD_FILE_SND\Data ULI Agustus 2026\Data ULI 03082026\UID Distributor Stock Report Jonggol 03082026.xlsx
+[35] UID Distributor Stock Report Jonggol 01082026.xlsx (Folder: Data ULI Agustus 2026\Data ULI 01082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\UPLOAD_FILE_SND\Data ULI Agustus 2026\Data ULI 01082026\UID Distributor Stock Report Jonggol 01082026.xlsx
+[36] UID Distributor Stock Report Jonggol 01082026.xlsx (Folder: Data ULI 01082026)
+    Path: C:\xampp\htdocs\My_Script\sdnportal\storage\app\RAW_DATA_SND_IMPORT\Data ULI 01082026\UID Distributor Stock Report Jonggol 01082026.xlsx
+
+
+
+
+1
+2
+3
+
+
+
+3    7
+
+
++++ Begining Stock +++++
+
+=> Apakah di 1 SKU yang sama akan tanggal form date nya Akan ada 2 row atau lebih yang form date nya itu sama tapi to datenya itu beda beda 
+
+Contoh :
+
+A   03-08-2026  08-08-2026  
+A   03-08-2026  09-08-2026
+A   03-08-2026	10-08-2026
+
+=> Kemudian kalo terjadi seperti itu apakah nilai openingnya akan selalu sama 
+
+
+Contoh :
+
+A   03-08-2026  08-08-2026  500   300
+A   03-08-2026  09-08-2026  500   200
+A   03-08-2026	10-08-2026  500   100
+
+- Kalo jadinya seperti itu artinya nilai tanggal 03-08-2026 itu untuk SKU A nilai nya 500
+
+
++++  Closing Stock +++++
+
+=> Apakah di 1 SKU yang sama akan tanggal to date nya Akan ada 2 row atau lebih yang to date nya itu sama tapi form datenya itu beda beda 
+
+Contoh :
+
+A   04-08-2026  08-08-2026  
+A   05-08-2026  08-08-2026
+A   06-08-2026	08-08-2026
+
+=> Kemudian kalo terjadi seperti itu apakah nilai openingnya akan selalu sama 
+
+
+Contoh :
+
+
+A   04-08-2026  08-08-2026  100   300
+A   05-08-2026  08-08-2026  200   300
+A   06-08-2026	08-08-2026  50	  300
+
+
+- Kalo jadinya seperti itu artinya nilai tanggal 03-08-2026 itu untuk SKU A nilai nya 500 
+============================================================================
+
+
+=> Dashboard Stock Balance 
+=> Dashboard Stock Transaction POV SKU 
+=> Dashboard Stock Transaction POV Document 
+=> Audit Lintas Bulan Document SND ataupun ZH di bulan lain
+=> Problem perbedaan bentuk SKU di beberapa Sumber data 
+=> Problem perbedaan karakterisik 
+=> Perubahan sumber data untuk setiap dashboard di transaction 
+=> Problem data source yang dependency dengan user upload 
+=> Optimalisasi proses asynchronous di setiap dashboard 
+=> Optimalisasi Query dengan implementasi konsep table rollup
+
+
+
+
+
+
+SND Upload -> ZH Terbentuk 
+
+
+=> Kalo gak ada nomor document di SND berarti itu disebut atau dianggap sebagai CARRY OVER, artinya bisa aja ada nomor dokumen SNDnya baru terposting di bulan lain dalam hal ini bulan sebelumnya dari periode yang dipilih 
+
+=> Kalo gak ada nomor document di ZH berarti itu disebut atau dianggap sebagai 
+UNPOSTED, artinya bisa aja ada nomor dokumen ZH nya baru terposing dibulan lain dalam hal ini bulan selanjutnya dari periode yang dipilih 

@@ -5,7 +5,14 @@ declare(strict_types=1);
 namespace App\Services\WorkspaceServices\BusinessClass;
 
 use App\Models\User;
+use App\Models\WorkspaceBoardLink;
+use App\Models\WorkspaceDocument;
+use App\Models\WorkspaceMessage;
 use App\Models\WorkspaceProject;
+use App\Models\WorkspaceProjectGithubConfig;
+use App\Models\WorkspaceProjectModelHasRole;
+use App\Models\WorkspaceSlaPolicy;
+use App\Models\WorkspaceTask;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
@@ -173,7 +180,57 @@ class ProjectService extends BaseBusinessService
     }
 
     /**
-     * Menghapus (Soft Delete) proyek jika belum memiliki task aktif.
+     * Menghitung ringkasan dampak relasi (cascade delete & set null) sebelum proyek dihapus.
+     */
+    public function get_delete_impact(): array
+    {
+        $projectId = (int) $this->getPayloadValue('project_id', 0);
+        $project = WorkspaceProject::find($projectId);
+
+        if (! $project) {
+            return ResponseContract::not_found('Proyek tidak ditemukan.');
+        }
+
+        $taskIds = WorkspaceTask::where('project_id', $projectId)->pluck('id')->all();
+
+        $boardLinksCount = WorkspaceBoardLink::where('project_id', $projectId)
+            ->when(! empty($taskIds), fn ($q) => $q->orWhereIn('task_id', $taskIds))
+            ->count();
+
+        $messagesCount = WorkspaceMessage::where('project_id', $projectId)
+            ->when(! empty($taskIds), fn ($q) => $q->orWhereIn('task_id', $taskIds))
+            ->count();
+
+        $membersCount = ProjectAuthorizationService::hasModelHasRoleTable()
+            ? WorkspaceProjectModelHasRole::where('project_id', $projectId)->count()
+            : 0;
+
+        $githubConfigsCount = ProjectAuthorizationService::hasProjectTable('workspace_project_github_configs')
+            ? WorkspaceProjectGithubConfig::where('project_id', $projectId)->count()
+            : 0;
+
+        return ResponseContract::success_ok('Ringkasan dampak penghapusan proyek dimuat.', [
+            'project' => [
+                'id' => (int) $project->id,
+                'code' => (string) $project->code,
+                'title' => (string) $project->title,
+            ],
+            'cascade' => [
+                'tasks' => count($taskIds),
+                'sla_policies' => WorkspaceSlaPolicy::where('project_id', $projectId)->count(),
+                'members' => $membersCount,
+                'github_configs' => $githubConfigsCount,
+            ],
+            'detached' => [
+                'documents' => WorkspaceDocument::where('project_id', $projectId)->count(),
+                'messages' => $messagesCount,
+                'board_links' => $boardLinksCount,
+            ],
+        ]);
+    }
+
+    /**
+     * Menghapus proyek workspace dari database.
      */
     public function destroy(): array
     {
