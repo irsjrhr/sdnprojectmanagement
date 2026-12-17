@@ -1,181 +1,191 @@
 @extends('layouts.app')
 
 @php
-    $pageTitle = 'Project Domain Traffic & Network Load - Syncboard';
+    $pageTitle = 'Project Domain Traffic & Network IO - Syncboard';
     $currentPage = 'monitoring-traffic';
     $currentModule = 'monitoring';
 @endphp
 
 @section('content')
-<!-- Page Header -->
-            <section class="project-header p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <div class="project-title-area d-flex align-items-center gap-3">
-                    <div class="project-icon-badge rounded-3 d-flex align-items-center justify-content-center text-white bg-primary shadow-sm" style="width: 48px; height: 48px;">
-                        <i class="fa-solid fa-chart-line fs-4"></i>
-                    </div>
-                    <div>
-                        <h1 class="project-title h3 fw-extrabold mb-0">Project Domain Traffic & Network IO</h1>
-                        <span class="text-muted fs-7">Real-time HTTP request throughput, response times, error codes, and bandwidth usage per project domain</span>
-                    </div>
+<section class="project-header p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="project-title-area d-flex align-items-center gap-3">
+        <div class="project-icon-badge rounded-3 d-flex align-items-center justify-content-center text-white bg-primary">
+            <i class="fa-solid fa-wave-square fs-4"></i>
+        </div>
+        <div>
+            <h1 class="project-title h3 fw-extrabold mb-0">Project Domain Traffic &amp; Network IO</h1>
+            <span class="text-muted fs-7">Distribusi status HTTP (2xx/4xx/5xx), latensi endpoint, dan bandwidth per domain proyek</span>
+        </div>
+    </div>
+    @can('monitoring.traffic.create')
+        <button type="button" class="btn btn-primary fs-7 rounded-3 fw-semibold px-3 py-2 d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#addTrafficModal">
+            <i class="fa-solid fa-plus"></i> Tambah Endpoint
+        </button>
+    @endcan
+</section>
+
+<div class="view-wrapper flex-grow-1 p-4">
+    @include('monitoring.partials.domain-selector', ['domains' => $domains])
+
+    <div id="monitoringTrafficAsyncContainer">
+        <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
+            <div class="spinner-border spinner-border-sm text-primary mx-auto mb-2" role="status"></div>
+            <div class="fs-7">Memuat metrik trafik endpoint...</div>
+        </div>
+    </div>
+</div>
+
+@can('monitoring.traffic.create')
+    <div class="modal fade" id="addTrafficModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-bottom px-4 py-3">
+                    <h5 class="modal-title fw-bold mb-0">Tambah Traffic Endpoint</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-            </section>
-
-            <!-- Content -->
-            <div class="view-wrapper flex-grow-1 p-4">
-
-                <!-- Domain Context Selector Bar -->
-                @include('monitoring.partials.domain-selector')
-
-                <!-- Top Metric Cards -->
-                <div class="row g-3 mb-4">
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card shadow-sm border rounded-4 p-3 bg-white h-100">
-                            <span class="fs-8 text-uppercase fw-bold text-muted d-block mb-1">HTTP 2xx Success Rate</span>
-                            <h3 class="h4 fw-extrabold text-success mb-0">99.82%</h3>
-                            <span class="fs-8 text-muted mt-1 d-block">2,395,680 successful requests</span>
-                        </div>
-                    </div>
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card shadow-sm border rounded-4 p-3 bg-white h-100">
-                            <span class="fs-8 text-uppercase fw-bold text-muted d-block mb-1">HTTP 4xx Client Errors</span>
-                            <h3 class="h4 fw-extrabold text-warning mb-0">0.16%</h3>
-                            <span class="fs-8 text-muted mt-1 d-block">3,840 404/401 rate</span>
-                        </div>
-                    </div>
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card shadow-sm border rounded-4 p-3 bg-white h-100">
-                            <span class="fs-8 text-uppercase fw-bold text-muted d-block mb-1">HTTP 5xx Server Errors</span>
-                            <h3 class="h4 fw-extrabold text-danger mb-0">0.02%</h3>
-                            <span class="fs-8 text-muted mt-1 d-block">480 total incidents</span>
-                        </div>
-                    </div>
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card shadow-sm border rounded-4 p-3 bg-white h-100">
-                            <span class="fs-8 text-uppercase fw-bold text-muted d-block mb-1">Egress Bandwidth</span>
-                            <h3 class="h4 fw-extrabold text-primary mb-0">48.2 GB / 24h</h3>
-                            <span class="fs-8 text-muted mt-1 d-block">Peak throughput: 84 Mbps</span>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Top Monitored Endpoints & Domain Routes -->
-                <div class="card shadow-sm border rounded-4 bg-white overflow-hidden mb-4">
-                    <div class="card-header bg-white p-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <form id="addTrafficForm" action="{{ route('monitoring.traffic.store') }}" method="POST">
+                    @csrf
+                    <div class="modal-body p-4 d-flex flex-column gap-3">
                         <div>
-                            <h2 class="h6 fw-bold mb-0">Top Active Endpoints & Routes per Project Domain</h2>
-                            <span class="text-muted fs-8">Request volume, HTTP methods, average latency, and status rates</span>
+                            <label class="form-label fs-7 fw-semibold">Domain <span class="text-danger">*</span></label>
+                            <select name="domain_id" class="form-select fs-7" required>
+                                @foreach ($domains as $dom)<option value="{{ $dom->id }}">{{ $dom->fqdn }}</option>@endforeach
+                            </select>
                         </div>
-                        <span class="badge bg-success-subtle text-success fs-8"><i class="fa-solid fa-bolt me-1"></i> Live Edge Ingestion</span>
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label fs-7 fw-semibold">Method</label>
+                                <select name="method" class="form-select fs-7">
+                                    <option value="GET">GET</option>
+                                    <option value="POST">POST</option>
+                                    <option value="PUT">PUT</option>
+                                    <option value="DELETE">DELETE</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8"><label class="form-label fs-7 fw-semibold">Endpoint Path <span class="text-danger">*</span></label><input type="text" name="endpoint_path" class="form-control fs-7 font-monospace" placeholder="/api/v1/orders" required></div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">Req / 24h</label><input type="number" name="requests_24h" class="form-control fs-7" value="10000" required></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">Avg Latency (ms)</label><input type="number" name="avg_latency_ms" class="form-control fs-7" value="25" min="1" required></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">BW (GB/24h)</label><input type="number" step="0.1" name="bandwidth_gb_24h" class="form-control fs-7" value="2.5" required></div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">2xx %</label><input type="number" step="0.01" name="status_2xx_pct" class="form-control fs-7" value="99.80" required></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">4xx %</label><input type="number" step="0.01" name="status_4xx_pct" class="form-control fs-7" value="0.18" required></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">5xx %</label><input type="number" step="0.01" name="status_5xx_pct" class="form-control fs-7" value="0.02" required></div>
+                        </div>
                     </div>
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0 fs-7">
-                            <thead class="table-light fs-8 text-uppercase text-muted fw-bold">
-                                <tr>
-                                    <th class="ps-4">Target Project & Domain</th>
-                                    <th>Method</th>
-                                    <th>Route / URI Endpoint</th>
-                                    <th>24h Hits</th>
-                                    <th>Avg Response Latency</th>
-                                    <th>2xx Success</th>
-                                    <th>Error Rate</th>
-                                    <th class="pe-4 text-end">Health</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <!-- 1. Middleware Project -->
-                                <tr data-domain-item="api-core">
-                                    <td class="ps-4">
-                                        <span class="badge bg-primary-subtle text-primary d-block mb-1">Middleware Project</span>
-                                        <span class="fw-bold text-dark fs-8">api-core.enterprise.internal</span>
-                                    </td>
-                                    <td><span class="badge bg-primary">POST</span></td>
-                                    <td><code>/api/v2/transactions/sync</code></td>
-                                    <td><strong>1,240,500</strong></td>
-                                    <td><span class="badge bg-success-subtle text-success">24ms</span></td>
-                                    <td>99.94%</td>
-                                    <td><span class="badge bg-success-subtle text-success">0.06%</span></td>
-                                    <td class="pe-4 text-end"><span class="badge bg-success">Optimal</span></td>
-                                </tr>
-                                <tr data-domain-item="api-core">
-                                    <td class="ps-4">
-                                        <span class="badge bg-primary-subtle text-primary d-block mb-1">Middleware Project</span>
-                                        <span class="fw-bold text-dark fs-8">api-core.enterprise.internal</span>
-                                    </td>
-                                    <td><span class="badge bg-success">GET</span></td>
-                                    <td><code>/api/v2/health/check</code></td>
-                                    <td><strong>580,200</strong></td>
-                                    <td><span class="badge bg-success-subtle text-success">8ms</span></td>
-                                    <td>100.0%</td>
-                                    <td><span class="badge bg-success-subtle text-success">0.00%</span></td>
-                                    <td class="pe-4 text-end"><span class="badge bg-success">Optimal</span></td>
-                                </tr>
-
-                                <!-- 2. Company Website -->
-                                <tr data-domain-item="company-org">
-                                    <td class="ps-4">
-                                        <span class="badge bg-info-subtle text-info d-block mb-1">Company Website</span>
-                                        <span class="fw-bold text-dark fs-8">company.org</span>
-                                    </td>
-                                    <td><span class="badge bg-success">GET</span></td>
-                                    <td><code>/products/enterprise-solutions</code></td>
-                                    <td><strong>342,800</strong></td>
-                                    <td><span class="badge bg-success-subtle text-success">18ms</span></td>
-                                    <td>99.88%</td>
-                                    <td><span class="badge bg-warning-subtle text-warning">0.12%</span></td>
-                                    <td class="pe-4 text-end"><span class="badge bg-success">Optimal</span></td>
-                                </tr>
-
-                                <!-- 3. Landing Campaign -->
-                                <tr data-domain-item="promo-campaign">
-                                    <td class="ps-4">
-                                        <span class="badge bg-warning-subtle text-warning d-block mb-1">Landing Campaign</span>
-                                        <span class="fw-bold text-dark fs-8">promo.campaign.io</span>
-                                    </td>
-                                    <td><span class="badge bg-primary">POST</span></td>
-                                    <td><code>/api/leads/submit-q4</code></td>
-                                    <td><strong>185,400</strong></td>
-                                    <td><span class="badge bg-success-subtle text-success">32ms</span></td>
-                                    <td>99.75%</td>
-                                    <td><span class="badge bg-warning-subtle text-warning">0.25%</span></td>
-                                    <td class="pe-4 text-end"><span class="badge bg-success">Optimal</span></td>
-                                </tr>
-
-                                <!-- 4. Mobile CRM App -->
-                                <tr data-domain-item="api-mobile">
-                                    <td class="ps-4">
-                                        <span class="badge bg-secondary-subtle text-secondary d-block mb-1">Mobile CRM App</span>
-                                        <span class="fw-bold text-dark fs-8">api-mobile.enterprise.internal</span>
-                                    </td>
-                                    <td><span class="badge bg-primary">POST</span></td>
-                                    <td><code>/v1/auth/device-tokens</code></td>
-                                    <td><strong>98,200</strong></td>
-                                    <td><span class="badge bg-success-subtle text-success">42ms</span></td>
-                                    <td>99.80%</td>
-                                    <td><span class="badge bg-success-subtle text-success">0.20%</span></td>
-                                    <td class="pe-4 text-end"><span class="badge bg-success">Optimal</span></td>
-                                </tr>
-
-                                <!-- 5. Analytics Tool -->
-                                <tr data-domain-item="telemetry-hub">
-                                    <td class="ps-4">
-                                        <span class="badge bg-success-subtle text-success d-block mb-1">Analytics Tool</span>
-                                        <span class="fw-bold text-dark fs-8">telemetry-hub.internal</span>
-                                    </td>
-                                    <td><span class="badge bg-primary">POST</span></td>
-                                    <td><code>/v1/telemetry/ingest/batch</code></td>
-                                    <td><strong>4,890,200</strong></td>
-                                    <td><span class="badge bg-success-subtle text-success">14ms</span></td>
-                                    <td>100.0%</td>
-                                    <td><span class="badge bg-success-subtle text-success">0.00%</span></td>
-                                    <td class="pe-4 text-end"><span class="badge bg-success">Optimal</span></td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="modal-footer border-top px-4 py-3">
+                        <button type="button" class="btn btn-light border rounded-3 fs-7" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary px-4 fs-7 fw-semibold rounded-3">Simpan</button>
                     </div>
-                </div>
+                </form>
             </div>
+        </div>
+    </div>
+@endcan
+
+@can('monitoring.traffic.update')
+    <div class="modal fade" id="editTrafficModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-bottom px-4 py-3">
+                    <h5 class="modal-title fw-bold mb-0">Edit Traffic Endpoint</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editTrafficForm" method="POST">
+                    @csrf @method('PUT')
+                    <div class="modal-body p-4 d-flex flex-column gap-3">
+                        <div>
+                            <label class="form-label fs-7 fw-semibold">Domain</label>
+                            <select name="domain_id" id="editTrfDomainId" class="form-select fs-7" required>
+                                @foreach ($domains as $dom)<option value="{{ $dom->id }}">{{ $dom->fqdn }}</option>@endforeach
+                            </select>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4">
+                                <label class="form-label fs-7 fw-semibold">Method</label>
+                                <select name="method" id="editTrfMethod" class="form-select fs-7">
+                                    <option value="GET">GET</option><option value="POST">POST</option><option value="PUT">PUT</option><option value="DELETE">DELETE</option>
+                                </select>
+                            </div>
+                            <div class="col-md-8"><label class="form-label fs-7 fw-semibold">Endpoint Path</label><input type="text" name="endpoint_path" id="editTrfPath" class="form-control fs-7 font-monospace" required></div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">Req / 24h</label><input type="number" name="requests_24h" id="editTrfReq" class="form-control fs-7" required></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">Latency (ms)</label><input type="number" name="avg_latency_ms" id="editTrfLat" class="form-control fs-7" required></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">BW (GB/24h)</label><input type="number" step="0.1" name="bandwidth_gb_24h" id="editTrfBw" class="form-control fs-7" required></div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">2xx %</label><input type="number" step="0.01" name="status_2xx_pct" id="editTrf2xx" class="form-control fs-7" required></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">4xx %</label><input type="number" step="0.01" name="status_4xx_pct" id="editTrf4xx" class="form-control fs-7" required></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">5xx %</label><input type="number" step="0.01" name="status_5xx_pct" id="editTrf5xx" class="form-control fs-7" required></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top px-4 py-3">
+                        <button type="button" class="btn btn-light border rounded-3 fs-7" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary px-4 fs-7 fw-semibold rounded-3">Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endcan
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('assets/js/monitoring.js') }}"></script>
+<script>
+$(function () {
+    const asyncUrl = "{{ route('monitoring.traffic.async') }}";
+
+    function loadTrafficAsync() {
+        const slug = $('#projectDomainSelect').val() || 'all';
+        const label = $('#projectDomainSelect option:selected').text().trim();
+        $('#currentActiveDomainBadge').html('<i class="fa-solid fa-globe text-primary me-1"></i> ' + label);
+        AppApi.loadHtml(asyncUrl, { domain_slug: slug }, '#monitoringTrafficAsyncContainer');
+    }
+
+    loadTrafficAsync();
+    $('#projectDomainSelect').on('change', loadTrafficAsync);
+
+    AppApi.bindCrud({
+        addForm: '#addTrafficForm',
+        addModal: '#addTrafficModal',
+        editForm: '#editTrafficForm',
+        editModal: '#editTrafficModal',
+        onReload: loadTrafficAsync
+    });
+
+    $(document).on('click', '.btn-edit-traffic', function () {
+        const btn = $(this);
+        $('#editTrafficForm').attr('action', "{{ url('monitoring/api-data/traffic') }}/" + btn.data('id'));
+        $('#editTrfDomainId').val(btn.data('domain-id'));
+        $('#editTrfMethod').val(btn.data('method'));
+        $('#editTrfPath').val(btn.data('path'));
+        $('#editTrfReq').val(btn.data('req'));
+        $('#editTrfLat').val(btn.data('lat'));
+        $('#editTrfBw').val(btn.data('bw'));
+        $('#editTrf2xx').val(btn.data('s2xx'));
+        $('#editTrf4xx').val(btn.data('s4xx'));
+        $('#editTrf5xx').val(btn.data('s5xx'));
+    });
+
+    $(document).on('submit', '.form-monitoring-action', function (e) {
+        e.preventDefault();
+        const form = $(this);
+        const msg = form.data('confirm') || 'Lanjutkan aksi ini?';
+        const exec = () => $.ajax({
+            url: form.attr('action'),
+            method: 'POST',
+            data: form.serialize(),
+            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            success: (res) => { loadTrafficAsync(); if (window.showAppToast) window.showAppToast(res.message || 'Berhasil.', 'success'); },
+            error: (xhr) => { if (window.showAppToast) window.showAppToast(xhr.responseJSON?.message || 'Gagal.', 'danger'); }
+        });
+        if (typeof window.appConfirm === 'function') {
+            window.appConfirm(msg, { title: form.data('title') || 'Konfirmasi', confirmText: form.data('confirm-text') || 'Ya' }).then((ok) => { if (ok) exec(); });
+        } else if (confirm(msg)) { exec(); }
+    });
+});
+</script>
 @endpush

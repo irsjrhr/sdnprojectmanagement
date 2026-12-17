@@ -30,7 +30,7 @@ class SlaTierService extends BaseBusinessService
             $perPage = 10;
         }
 
-        $tiers = WorkspaceSlaTier::withTrashed()
+        $tiers = WorkspaceSlaTier::query()
             ->withCount(['policies', 'tasks'])
             ->when($search !== '', function ($q) use ($search) {
                 $q->where(function ($sub) use ($search) {
@@ -38,9 +38,8 @@ class SlaTierService extends BaseBusinessService
                         ->orWhere('name', 'like', "%{$search}%");
                 });
             })
-            ->when($status === 'active', fn ($q) => $q->whereNull('deleted_at')->where('is_active', true))
-            ->when($status === 'inactive', fn ($q) => $q->whereNull('deleted_at')->where('is_active', false))
-            ->when($status === 'deleted', fn ($q) => $q->onlyTrashed())
+            ->when($status === 'active', fn ($q) => $q->where('is_active', true))
+            ->when($status === 'inactive', fn ($q) => $q->where('is_active', false))
             ->orderBy('sort_order')
             ->orderBy('id')
             ->paginate($perPage)

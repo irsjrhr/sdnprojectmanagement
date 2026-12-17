@@ -27,7 +27,6 @@
             <option value="">Semua Status</option>
             <option value="active">Aktif</option>
             <option value="inactive">Nonaktif</option>
-            <option value="deleted">Terhapus</option>
         </select>
         <select id="filterSlaTierPerPage" class="form-select fs-7" style="width: 110px;">
             <option value="10">10 / hal</option>

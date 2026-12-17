@@ -5,7 +5,7 @@
                 <i class="fa-solid fa-network-wired fs-5"></i>
             </div>
             <div>
-                <span class="fs-8 text-uppercase fw-bold text-muted d-block">Target Scope & Domain Context</span>
+                <span class="fs-8 text-uppercase fw-bold text-muted d-block">Target Scope &amp; Domain Context</span>
                 <span id="currentActiveDomainBadge" class="fs-7 fw-bold text-dark">
                     <i class="fa-solid fa-globe text-primary me-1"></i> All Project Domains (Aggregate)
                 </span>
@@ -17,12 +17,12 @@
             <div class="input-group input-group-sm" style="min-width: 280px; max-width: 380px;">
                 <span class="input-group-text bg-white border-end-0 text-muted"><i class="fa-solid fa-link"></i></span>
                 <select id="projectDomainSelect" class="form-select form-select-sm border-start-0 ps-0 fw-semibold">
-                    <option value="all" selected>🌐 All Project Domains (Aggregate View)</option>
-                    <option value="api-core">🔗 api-core.enterprise.internal (Middleware Project)</option>
-                    <option value="company-org">🔗 company.org (Company Website)</option>
-                    <option value="promo-campaign">🔗 promo.campaign.io (Landing Campaign)</option>
-                    <option value="api-mobile">🔗 api-mobile.enterprise.internal (Mobile CRM App)</option>
-                    <option value="telemetry-hub">🔗 telemetry-hub.internal (Analytics Tool)</option>
+                    <option value="all" selected>All Project Domains (Aggregate View)</option>
+                    @foreach ($domains ?? [] as $dom)
+                        <option value="{{ $dom->slug }}">
+                            {{ $dom->fqdn }}{{ $dom->app_label ? ' (' . $dom->app_label . ')' : '' }}
+                        </option>
+                    @endforeach
                 </select>
             </div>
 

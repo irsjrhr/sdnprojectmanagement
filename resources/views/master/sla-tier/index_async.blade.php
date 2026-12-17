@@ -13,13 +13,12 @@
                     <th class="text-center">Target Compliance</th>
                     <th class="text-center">Dipakai (Policy / Task)</th>
                     <th class="text-center">Status</th>
-                    <th class="text-center">Deleted</th>
                     <th class="pe-4 text-end">Aksi</th>
                 </tr>
             </thead>
             <tbody class="fs-7">
                 @forelse ($tiers as $tier)
-                    <tr class="{{ $tier->trashed() ? 'opacity-60 bg-slate-50 dark:bg-slate-800/20' : '' }}">
+                    <tr>
                         <td class="ps-4 py-3">
                             <div class="d-flex align-items-center gap-2">
                                 <span class="badge bg-light text-dark border font-monospace">#{{ $tier->sort_order }}</span>
@@ -43,29 +42,8 @@
                                 <span class="badge bg-secondary-subtle text-secondary border">Nonaktif</span>
                             @endif
                         </td>
-                        <td class="text-center">
-                            @if ($tier->trashed())
-                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Deleted</span>
-                            @else
-                                <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
-                            @endif
-                        </td>
                         <td class="pe-4 text-end">
                             <div class="d-inline-flex align-items-center gap-1">
-                                @if ($tier->trashed())
-                                    @can('master.sla-tier.restore')
-                                        <form action="{{ route('master.sla-tier.restore', $tier->id) }}" method="POST"
-                                              class="d-inline-flex m-0 form-sla-tier-action"
-                                              data-title="Konfirmasi Restore"
-                                              data-confirm-text="Ya, Pulihkan"
-                                              data-confirm="Pulihkan Master SLA Tier {{ $tier->name }}?">
-                                            @csrf
-                                            <button type="submit" class="btn btn-sm btn-light border text-success d-inline-flex align-items-center justify-content-center" style="width: 32px; height: 32px; padding: 0;" title="Restore">
-                                                <i class="fa-solid fa-rotate-left"></i>
-                                            </button>
-                                        </form>
-                                    @endcan
-                                @else
                                     @can('master.sla-tier.update')
                                         <button type="button"
                                             class="btn btn-sm btn-light border btn-edit-sla-tier d-inline-flex align-items-center justify-content-center"
@@ -99,13 +77,12 @@
                                             </button>
                                         </form>
                                     @endcan
-                                @endif
                             </div>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="8" class="text-center py-5 text-muted">Belum ada data Master SLA Tier.</td>
+                        <td colspan="7" class="text-center py-5 text-muted">Belum ada data Master SLA Tier.</td>
                     </tr>
                 @endforelse
             </tbody>
@@ -116,7 +93,7 @@
             <div class="fs-8 text-muted">
                 Menampilkan {{ $tiers->firstItem() }}–{{ $tiers->lastItem() }} dari {{ $tiers->total() }} data
             </div>
-            <div>{{ $tiers->links() }}</div>
+            <div>{{ $tiers->links('pagination::bootstrap-5') }}</div>
         </div>
     @endif
 </div>

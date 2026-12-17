@@ -65,6 +65,24 @@
         color: #1e293b;
         font-size: 0.98rem;
         line-height: 1.85;
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: auto;
+        overflow-wrap: break-word;
+    }
+
+    .cms-document-body .brd-table-document {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+    }
+
+    .cms-document-body .table-responsive {
+        width: 100%;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
     }
 
     .cms-document-body h1 {
@@ -237,7 +255,7 @@
 @endpush
 
 @section('content')
-<div class="view-wrapper flex-grow-1 p-4">
+<div class="view-wrapper flex-grow-1 p-4" style="min-width: 0;">
     <!-- Top Action Bar -->
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3 cms-no-print">
         <a href="{{ $backRoute }}" class="btn btn-light border rounded-3 px-3 py-2 fs-7 fw-semibold">
@@ -298,10 +316,10 @@
         </div>
     </div>
 
-    <div class="row g-4">
+    <div class="row g-4 w-100 mx-0">
         <!-- Main Document Studio (Reader + Full-Width TinyMCE Editor) -->
-        <div class="col-12 col-lg-9">
-            <div class="card border-0 shadow-sm rounded-3 bg-white mb-4">
+        <div class="col-12 col-lg-9 ps-0 pe-lg-3 px-0" style="min-width: 0;">
+            <div class="card border-0 shadow-sm rounded-3 bg-white mb-4 overflow-hidden w-100">
                 @if ($canEditDoc)
                     <div class="card-header bg-white border-bottom px-4 pt-3 pb-0 cms-no-print">
                         <ul class="nav nav-tabs border-bottom-0 gap-2 fs-7 fw-semibold" id="docStudioTabs" role="tablist">

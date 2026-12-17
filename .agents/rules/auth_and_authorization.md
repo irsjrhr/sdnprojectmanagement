@@ -94,3 +94,9 @@ Model dan nama tabel pada `config/permission.php` **WAJIB** mengarah ke:
 - **Workspace CMS**: `workspace_cms_templates`
 - **Workspace Whiteboard**: `workspace_boards`, `workspace_project_boards`
 - **Catatan Tabel Lama (Legacy)**: `workspace_project_role_has_permissions` (dengan `s`), `workspace_project_members`, `workspace_documents_template`, `workspace_tasks`, `workspace_sla_policies`, dan `workspace_board_links` **tidak lagi dipakai** oleh aplikasi (digantikan oleh tabel terstandarisasi di atas).
+
+## 8. App Monitoring & System Logs (Terisolasi Tanpa FK ke Workspace)
+- **Tabel Monitoring (`07_monitoring/`)**: `monitoring_domains` (snapshot terisolasi `source_project_code`, `source_project_title`, `synced_at` via tombol **Sync dari Workspace** tanpa FK ke `workspace_projects`), `monitoring_servers`, `monitoring_databases`, `monitoring_traffic_endpoints`.
+- **Delete & Ping Domain**: `MonitoringDomainObserver::deleting()` melakukan cascade hard delete pada child resource (ditampilkan dulu via `#deleteDomainImpactModal`), sedangkan `MonitoringDomainService::ping()` selalu memperbarui `latency_ms`, `node_status`, dan `last_ping_at` serta mengembalikan error konteks jaringan bila host tidak terjangkau.
+- **System & Audit Logs (`/monitoring/logs/*`)**: 3 menu terpisah di sidebar (`Log Model` -> `log_models`, `Log Services` -> `log_services`, `Log Login` -> `log_logins` yang dicatat oleh `AuthService`), dilengkapi Chart.js (`chart.umd.min.js`), modal JSON diff, dan pagination Bootstrap 5 (`links('pagination::bootstrap-5')`).
+- **Hard Delete Policy**: `SoftDeletes` dinonaktifkan pada modul Monitoring & SLA (`WorkspaceSlaTier`, `WorkspaceSlaPolicy`); penghapusan bersifat permanen dan tetap tercatat di `log_models`.

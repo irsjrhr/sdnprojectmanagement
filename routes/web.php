@@ -15,6 +15,7 @@ use App\Http\Controllers\Master\UsersController;
 use App\Http\Controllers\Monitoring\DashboardController as MonitoringDashboardController;
 use App\Http\Controllers\Monitoring\DatabaseController;
 use App\Http\Controllers\Monitoring\DomainsController;
+use App\Http\Controllers\Monitoring\LogController as MonitoringLogController;
 use App\Http\Controllers\Monitoring\ServersController;
 use App\Http\Controllers\Monitoring\TrafficController;
 use App\Http\Controllers\Setting\AccountController;
@@ -316,13 +317,32 @@ Route::middleware('auth')->group(function () {
     // -------------------------------------------------------------------------
 
     // ++++++ MONITORING - INFRASTRUCTURE & ANALYTICS
-    // [FE - PAGE]
+    // [FE - PAGE] & [FE - ASYNC]
     Route::get('/monitoring', fn() => redirect()->route('monitoring.dashboard'))->name('monitoring.index');
-    Route::get('/monitoring/dashboard', [MonitoringDashboardController::class, 'index'])->name('monitoring.dashboard');
-    Route::get('/monitoring/servers', [ServersController::class, 'index'])->name('monitoring.servers');
-    Route::get('/monitoring/traffic', [TrafficController::class, 'index'])->name('monitoring.traffic');
-    Route::get('/monitoring/database', [DatabaseController::class, 'index'])->name('monitoring.database');
-    Route::get('/monitoring/domains', [DomainsController::class, 'index'])->name('monitoring.domains');
+    Route::get('/monitoring/dashboard', [MonitoringDashboardController::class, 'index'])->can('monitoring.dashboard.view')->name('monitoring.dashboard');
+    Route::get('/monitoring/dashboard/async', [MonitoringDashboardController::class, 'indexAsync'])->can('monitoring.dashboard.view')->name('monitoring.dashboard.async');
+
+    Route::get('/monitoring/servers', [ServersController::class, 'index'])->can('monitoring.servers.view')->name('monitoring.servers');
+    Route::get('/monitoring/servers/async', [ServersController::class, 'indexAsync'])->can('monitoring.servers.view')->name('monitoring.servers.async');
+
+    Route::get('/monitoring/traffic', [TrafficController::class, 'index'])->can('monitoring.traffic.view')->name('monitoring.traffic');
+    Route::get('/monitoring/traffic/async', [TrafficController::class, 'indexAsync'])->can('monitoring.traffic.view')->name('monitoring.traffic.async');
+
+    Route::get('/monitoring/database', [DatabaseController::class, 'index'])->can('monitoring.database.view')->name('monitoring.database');
+    Route::get('/monitoring/database/async', [DatabaseController::class, 'indexAsync'])->can('monitoring.database.view')->name('monitoring.database.async');
+
+    Route::get('/monitoring/domains', [DomainsController::class, 'index'])->can('monitoring.domains.view')->name('monitoring.domains');
+    Route::get('/monitoring/domains/async', [DomainsController::class, 'indexAsync'])->can('monitoring.domains.view')->name('monitoring.domains.async');
+
+    // ++++++ MONITORING - LOGS (LOG MODEL, LOG SERVICES, LOG LOGIN)
+    Route::get('/monitoring/logs/models', [MonitoringLogController::class, 'models'])->can('monitoring.logs.models.view')->name('monitoring.logs.models');
+    Route::get('/monitoring/logs/models/async', [MonitoringLogController::class, 'modelsAsync'])->can('monitoring.logs.models.view')->name('monitoring.logs.models.async');
+
+    Route::get('/monitoring/logs/services', [MonitoringLogController::class, 'services'])->can('monitoring.logs.services.view')->name('monitoring.logs.services');
+    Route::get('/monitoring/logs/services/async', [MonitoringLogController::class, 'servicesAsync'])->can('monitoring.logs.services.view')->name('monitoring.logs.services.async');
+
+    Route::get('/monitoring/logs/logins', [MonitoringLogController::class, 'logins'])->can('monitoring.logs.logins.view')->name('monitoring.logs.logins');
+    Route::get('/monitoring/logs/logins/async', [MonitoringLogController::class, 'loginsAsync'])->can('monitoring.logs.logins.view')->name('monitoring.logs.logins.async');
     //++++++ END OF MONITORING - INFRASTRUCTURE & ANALYTICS
 
     // -------------------------------------------------------------------------
@@ -475,7 +495,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/workspace/api-data/sla', [SlaController::class, 'store'])->name('workspace.sla.store');
     Route::put('/workspace/api-data/sla/{policy}', [SlaController::class, 'update'])->name('workspace.sla.update');
     Route::delete('/workspace/api-data/sla/{policy}', [SlaController::class, 'destroy'])->name('workspace.sla.destroy');
-    Route::post('/workspace/api-data/sla/{policy}/restore', [SlaController::class, 'restore'])->name('workspace.sla.restore');
     //++++++ END OF WORKSPACE - SLA TRACKER (API-DATA)
 
     // ++++++ WORKSPACE - BOARD WHITEBOARD (API-DATA)
@@ -492,6 +511,29 @@ Route::middleware('auth')->group(function () {
     // ++++++ WORKSPACE - SETTING (API-DATA)
     Route::put('/workspace/api-data/setting', [WorkspaceSettingController::class, 'update'])->name('workspace.setting.update');
     //++++++ END OF WORKSPACE - SETTING (API-DATA)
+
+    // -------------------------------------------------------------------------
+    // [App: Monitoring] (API-DATA)
+    // -------------------------------------------------------------------------
+    Route::post('/monitoring/api-data/sync-workspace', [MonitoringDashboardController::class, 'syncWorkspace'])->name('monitoring.sync-workspace');
+    Route::post('/monitoring/api-data/domains', [DomainsController::class, 'store'])->name('monitoring.domains.store');
+    Route::get('/monitoring/api-data/domains/{id}/delete-impact', [DomainsController::class, 'deleteImpact'])->name('monitoring.domains.delete-impact');
+    Route::put('/monitoring/api-data/domains/{id}', [DomainsController::class, 'update'])->name('monitoring.domains.update');
+    Route::delete('/monitoring/api-data/domains/{id}', [DomainsController::class, 'destroy'])->name('monitoring.domains.destroy');
+    Route::post('/monitoring/api-data/domains/{id}/ping', [DomainsController::class, 'ping'])->name('monitoring.domains.ping');
+    Route::post('/monitoring/api-data/domains/scan-ssl', [DomainsController::class, 'scanSsl'])->name('monitoring.domains.scan-ssl');
+
+    Route::post('/monitoring/api-data/servers', [ServersController::class, 'store'])->name('monitoring.servers.store');
+    Route::put('/monitoring/api-data/servers/{id}', [ServersController::class, 'update'])->name('monitoring.servers.update');
+    Route::delete('/monitoring/api-data/servers/{id}', [ServersController::class, 'destroy'])->name('monitoring.servers.destroy');
+
+    Route::post('/monitoring/api-data/database', [DatabaseController::class, 'store'])->name('monitoring.database.store');
+    Route::put('/monitoring/api-data/database/{id}', [DatabaseController::class, 'update'])->name('monitoring.database.update');
+    Route::delete('/monitoring/api-data/database/{id}', [DatabaseController::class, 'destroy'])->name('monitoring.database.destroy');
+
+    Route::post('/monitoring/api-data/traffic', [TrafficController::class, 'store'])->name('monitoring.traffic.store');
+    Route::put('/monitoring/api-data/traffic/{id}', [TrafficController::class, 'update'])->name('monitoring.traffic.update');
+    Route::delete('/monitoring/api-data/traffic/{id}', [TrafficController::class, 'destroy'])->name('monitoring.traffic.destroy');
 
     // -------------------------------------------------------------------------
     // [App: Workspace -> Documentation Suite]
@@ -612,7 +654,6 @@ Route::middleware('auth')->group(function () {
     Route::post('/master/api-data/sla-tier', [SlaTierController::class, 'store'])->name('master.sla-tier.store');
     Route::put('/master/api-data/sla-tier/{id}', [SlaTierController::class, 'update'])->name('master.sla-tier.update');
     Route::delete('/master/api-data/sla-tier/{id}', [SlaTierController::class, 'destroy'])->name('master.sla-tier.destroy');
-    Route::post('/master/api-data/sla-tier/{id}/restore', [SlaTierController::class, 'restore'])->name('master.sla-tier.restore');
     //++++++ END OF MASTER - SLA TIER (API-DATA)
 });
 

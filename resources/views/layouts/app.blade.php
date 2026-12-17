@@ -50,7 +50,7 @@
         @endif
 
         <!-- Main Content Area -->
-        <main class="main-content flex-grow-1 d-flex flex-column min-vh-100">
+        <main class="main-content flex-grow-1 d-flex flex-column min-vh-100" style="min-width: 0;">
             @if (!$hideNavbar)
                 @include('layouts.partials.navbar', [
                     'currentModule' => $currentModule,

@@ -7,7 +7,7 @@ Aplikasi manajemen proyek internal SDN berbasis Laravel 12 dengan arsitektur mod
    - `dashboard`, `kanban-project` (tab: `Kanban Board`, `Board & List View`, `Portofolio Dashboard`, `Calendar & Timeline`, `Role & Permission Project`), `kanban-task` (tab: `Kanban Board`, `Board & List View`, `Portofolio Dashboard`, `Sprint Analytics`, `Calendar & Timeline`, `Documentation`, `Teams`, `Board (Whiteboard)`, `Setting`, `GitHub Stream`, `Overview`), `calendar-timeline` (`timeline` redirect; tab: `Calendar & Timeline`, `Delivery Roadmap & Milestones`, `Lifecycle & Milestone Config`), `teams`, `sla`, `board`, `messages`, `category-status`, `setting`
    - **Documentation** (`/workspace/documentation/*`): `brd`, `fsd`, `prd`, `erd`, `blueprints`, `tracking-version`
 2. **Monitoring** (`/monitoring/*`)
-   - `dashboard`, `servers`, `traffic`, `database`, `domains`
+   - `dashboard` (agregasi live + **Sync dari Workspace** tanpa FK), `servers`, `traffic`, `database`, `domains` (Live Ping, Scan All SSL, `#deleteDomainImpactModal` + Cascade Hard Delete), serta **System & Audit Logs**: `logs/models` (`log_models`), `logs/services` (`log_services`), `logs/logins` (`log_logins`) lengkap dengan grafik Chart.js.
 3. **Master** (`/master/*`)
    - `dashboard` (Chart.js Analytics Dashboard), `role`, `permission`, `module`, `app`, `users`, `active-authorization`, `sla-tier` (**Master SLA Tier**), serta **Project RBAC**: `project-role`, `project-module`, `project-permission`, `project-active-authorization`
    - Pemisahan route di `routes/web.php`:
@@ -56,6 +56,8 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 - [SQL Update Concat `app.slug` ke `permissions.name` (`app.module.fiture`)](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_concat_app_slug_permissions.sql)
 - [SQL Seed Module & Permission App Workspace](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_workspace_modules_permissions_seed.sql)
 - [SQL DDL & Seed Master SLA Tier (`workspace_sla_tiers`) & `workspace_project_sla_tier`](../database/sql/06_master_sla/db_sdnprojectmanagement_sla_ddl.sql)
+- [SQL DDL & Seed App Monitoring (`monitoring_*` & `log_logins`)](../database/sql/07_monitoring/db_sdnprojectmanagement_monitoring_ddl.sql)
+- [SQL Seed CMS Templates Matrix (`BRD/FSD/PRD/ERD/Blueprint`)](../database/sql/05_cms_templates_seed/db_sdnprojectmanagement_recon_suite_templates_seed.sql)
 - [SQL Rename `workspace_project_tasks` & `workspace_project_boards`](../database/sql/02_workspace_projects/db_sdnprojectmanagement_rename_tasks_table.sql)
 - [SQL Alter Subtasks, Start Date & Tags pada `workspace_project_tasks`](../database/sql/02_workspace_projects/db_sdnprojectmanagement_task_subtasks_alter.sql)
 - [SQL Seed Project & Tasks: Rekonsiliasi SND vs ZestHub (`PRJ-RECON`)](../database/sql/02_workspace_projects/db_sdnprojectmanagement_recon_snd_zh_project_seed.sql)

@@ -7,171 +7,169 @@
 @endphp
 
 @section('content')
-<!-- Page Header -->
-            <section class="project-header p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <div class="project-title-area d-flex align-items-center gap-3">
-                    <div class="project-icon-badge rounded-3 d-flex align-items-center justify-content-center text-white bg-primary shadow-sm" style="width: 48px; height: 48px;">
-                        <i class="fa-solid fa-database fs-4"></i>
-                    </div>
-                    <div>
-                        <h1 class="project-title h3 fw-extrabold mb-0">Project Domain Database & Table Metrics</h1>
-                        <span class="text-muted fs-7">Real-time table sizes, row counts, storage engine, indexes, and read/write IOPS per project domain</span>
-                    </div>
+<section class="project-header p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="project-title-area d-flex align-items-center gap-3">
+        <div class="project-icon-badge rounded-3 d-flex align-items-center justify-content-center text-white bg-primary">
+            <i class="fa-solid fa-database fs-4"></i>
+        </div>
+        <div>
+            <h1 class="project-title h3 fw-extrabold mb-0">Project Domain Database &amp; Table Metrics</h1>
+            <span class="text-muted fs-7">Real-time table sizes, row counts, storage engine, indexes, and IOPS per project domain</span>
+        </div>
+    </div>
+    @can('monitoring.database.create')
+        <button type="button" class="btn btn-primary fs-7 rounded-3 fw-semibold px-3 py-2 d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#addDbModal">
+            <i class="fa-solid fa-plus"></i> Tambah Inventory Tabel
+        </button>
+    @endcan
+</section>
+
+<div class="view-wrapper flex-grow-1 p-4">
+    @include('monitoring.partials.domain-selector', ['domains' => $domains])
+
+    <div id="monitoringDbAsyncContainer">
+        <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
+            <div class="spinner-border spinner-border-sm text-primary mx-auto mb-2" role="status"></div>
+            <div class="fs-7">Memuat inventory database...</div>
+        </div>
+    </div>
+</div>
+
+@can('monitoring.database.create')
+    <div class="modal fade" id="addDbModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-bottom px-4 py-3">
+                    <h5 class="modal-title fw-bold mb-0">Tambah Inventory Tabel Database</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-            </section>
-
-            <!-- Content -->
-            <div class="view-wrapper flex-grow-1 p-4">
-
-                <!-- Domain Context Selector Bar -->
-                @include('monitoring.partials.domain-selector')
-
-                <!-- Top Database Metric Cards -->
-                <div class="row g-3 mb-4">
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card border rounded-4 shadow-sm p-3 bg-white h-100">
-                            <span class="text-muted fs-8 fw-bold text-uppercase">Production Databases</span>
-                            <h3 class="fw-bold my-2 text-dark"><span id="activeDomainCounter">5</span> Schemas</h3>
-                            <span class="text-success fs-8"><i class="fa-solid fa-circle-check me-1"></i>MySQL 8.0 & Timescale</span>
-                        </div>
-                    </div>
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card border rounded-4 shadow-sm p-3 bg-white h-100">
-                            <span class="text-muted fs-8 fw-bold text-uppercase">Total Monitored Tables</span>
-                            <h3 class="fw-bold my-2 text-primary">48 Tables</h3>
-                            <span class="text-muted fs-8">Across 5 Project Domains</span>
-                        </div>
-                    </div>
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card border rounded-4 shadow-sm p-3 bg-white h-100">
-                            <span class="text-muted fs-8 fw-bold text-uppercase">Total Data Volume</span>
-                            <h3 class="fw-bold my-2 text-warning">4.2 GB</h3>
-                            <span class="text-muted fs-8">3.6 GB Data &bull; 600 MB Index</span>
-                        </div>
-                    </div>
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card border rounded-4 shadow-sm p-3 bg-white h-100">
-                            <span class="text-muted fs-8 fw-bold text-uppercase">Read / Write IOPS</span>
-                            <h3 class="fw-bold my-2 text-success">1,420 IOPS</h3>
-                            <span class="text-success fs-8"><i class="fa-solid fa-bolt me-1"></i>0 Slow Queries</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card shadow-sm border rounded-4 bg-white overflow-hidden mb-4">
-                    <div class="card-header bg-white p-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <form id="addDbForm" action="{{ route('monitoring.database.store') }}" method="POST">
+                    @csrf
+                    <div class="modal-body p-4 d-flex flex-column gap-3">
                         <div>
-                            <h2 class="h6 fw-bold mb-0">Production Tables Inventory by Project Domain</h2>
-                            <span class="text-muted fs-8">Underlying storage tables, index allocation, and record counts</span>
+                            <label class="form-label fs-7 fw-semibold">Domain <span class="text-danger">*</span></label>
+                            <select name="domain_id" class="form-select fs-7" required>
+                                @foreach ($domains as $dom)<option value="{{ $dom->id }}">{{ $dom->fqdn }}</option>@endforeach
+                            </select>
                         </div>
-                        <span class="badge bg-primary-subtle text-primary fs-8">InnoDB & TimescaleDB Engine</span>
+                        <div class="row g-2">
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">Schema</label><input type="text" name="schema_name" class="form-control fs-7 font-monospace" value="dbo" required></div>
+                            <div class="col-md-8"><label class="form-label fs-7 fw-semibold">Table Name <span class="text-danger">*</span></label><input type="text" name="table_name" class="form-control fs-7 font-monospace" required></div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-6"><label class="form-label fs-7 fw-semibold">Engine</label><input type="text" name="engine" class="form-control fs-7" value="SQL Server" required></div>
+                            <div class="col-md-6"><label class="form-label fs-7 fw-semibold">Row Count</label><input type="number" name="row_count" class="form-control fs-7" value="1000" required></div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">Data (MB)</label><input type="number" step="0.1" name="data_size_mb" class="form-control fs-7" value="50" required></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">Index (MB)</label><input type="number" step="0.1" name="index_size_mb" class="form-control fs-7" value="10" required></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">IOPS</label><input type="number" name="iops" class="form-control fs-7" value="150" required></div>
+                        </div>
                     </div>
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0 fs-7">
-                            <thead class="table-light fs-8 text-uppercase text-muted fw-bold">
-                                <tr>
-                                    <th class="ps-4">Production Table Name</th>
-                                    <th>Target Project & Domain</th>
-                                    <th>Engine</th>
-                                    <th>Total Rows</th>
-                                    <th>Data Size</th>
-                                    <th>Index Size</th>
-                                    <th>Avg Row Length</th>
-                                    <th class="pe-4 text-end">Health</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <!-- 1. Middleware Project -->
-                                <tr data-domain-item="api-core">
-                                    <td class="ps-4">
-                                        <span class="fw-bold text-dark"><i class="fa-solid fa-table text-primary me-2"></i>tbl_middleware_logs</span>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-primary-subtle text-primary d-inline-block mb-1">Middleware Project</span>
-                                        <div class="fs-8 text-muted">api-core.enterprise.internal</div>
-                                    </td>
-                                    <td>InnoDB</td>
-                                    <td><strong>1,240,580</strong></td>
-                                    <td>842.5 MB</td>
-                                    <td>124.2 MB</td>
-                                    <td>680 bytes</td>
-                                    <td class="pe-4 text-end"><span class="badge bg-success">Optimal</span></td>
-                                </tr>
-
-                                <!-- 2. Company Website -->
-                                <tr data-domain-item="company-org">
-                                    <td class="ps-4">
-                                        <span class="fw-bold text-dark"><i class="fa-solid fa-table text-info me-2"></i>tbl_company_articles</span>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-info-subtle text-info d-inline-block mb-1">Company Website</span>
-                                        <div class="fs-8 text-muted">company.org</div>
-                                    </td>
-                                    <td>InnoDB</td>
-                                    <td><strong>8,420</strong></td>
-                                    <td>14.8 MB</td>
-                                    <td>2.1 MB</td>
-                                    <td>1,760 bytes</td>
-                                    <td class="pe-4 text-end"><span class="badge bg-success">Optimal</span></td>
-                                </tr>
-
-                                <!-- 3. Landing Campaign -->
-                                <tr data-domain-item="promo-campaign">
-                                    <td class="ps-4">
-                                        <span class="fw-bold text-dark"><i class="fa-solid fa-table text-warning me-2"></i>tbl_landing_leads</span>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-warning-subtle text-warning d-inline-block mb-1">Landing Campaign</span>
-                                        <div class="fs-8 text-muted">promo.campaign.io</div>
-                                    </td>
-                                    <td>InnoDB</td>
-                                    <td><strong>34,190</strong></td>
-                                    <td>18.4 MB</td>
-                                    <td>4.2 MB</td>
-                                    <td>538 bytes</td>
-                                    <td class="pe-4 text-end"><span class="badge bg-success">Optimal</span></td>
-                                </tr>
-
-                                <!-- 4. Mobile CRM App -->
-                                <tr data-domain-item="api-mobile">
-                                    <td class="ps-4">
-                                        <span class="fw-bold text-dark"><i class="fa-solid fa-table text-secondary me-2"></i>tbl_mobile_sync_tokens</span>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-secondary-subtle text-secondary d-inline-block mb-1">Mobile CRM App</span>
-                                        <div class="fs-8 text-muted">api-mobile.enterprise.internal</div>
-                                    </td>
-                                    <td>InnoDB</td>
-                                    <td><strong>118,500</strong></td>
-                                    <td>64.0 MB</td>
-                                    <td>12.8 MB</td>
-                                    <td>540 bytes</td>
-                                    <td class="pe-4 text-end"><span class="badge bg-success">Optimal</span></td>
-                                </tr>
-
-                                <!-- 5. Analytics Tool -->
-                                <tr data-domain-item="telemetry-hub">
-                                    <td class="ps-4">
-                                        <span class="fw-bold text-dark"><i class="fa-solid fa-table text-danger me-2"></i>tbl_telemetry_events</span>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-success-subtle text-success d-inline-block mb-1">Analytics Tool</span>
-                                        <div class="fs-8 text-muted">telemetry-hub.internal</div>
-                                    </td>
-                                    <td>TimescaleDB / InnoDB</td>
-                                    <td><strong>4,890,200</strong></td>
-                                    <td>2,140.0 MB</td>
-                                    <td>320.0 MB</td>
-                                    <td>438 bytes</td>
-                                    <td class="pe-4 text-end"><span class="badge bg-success">Optimal</span></td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="modal-footer border-top px-4 py-3">
+                        <button type="button" class="btn btn-light border rounded-3 fs-7" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary px-4 fs-7 fw-semibold rounded-3">Simpan</button>
                     </div>
-                </div>
+                </form>
             </div>
+        </div>
+    </div>
+@endcan
+
+@can('monitoring.database.update')
+    <div class="modal fade" id="editDbModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-bottom px-4 py-3">
+                    <h5 class="modal-title fw-bold mb-0">Edit Inventory Tabel Database</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editDbForm" method="POST">
+                    @csrf @method('PUT')
+                    <div class="modal-body p-4 d-flex flex-column gap-3">
+                        <div>
+                            <label class="form-label fs-7 fw-semibold">Domain</label>
+                            <select name="domain_id" id="editDbDomainId" class="form-select fs-7" required>
+                                @foreach ($domains as $dom)<option value="{{ $dom->id }}">{{ $dom->fqdn }}</option>@endforeach
+                            </select>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">Schema</label><input type="text" name="schema_name" id="editDbSchema" class="form-control fs-7 font-monospace" required></div>
+                            <div class="col-md-8"><label class="form-label fs-7 fw-semibold">Table Name</label><input type="text" name="table_name" id="editDbTable" class="form-control fs-7 font-monospace" required></div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-6"><label class="form-label fs-7 fw-semibold">Engine</label><input type="text" name="engine" id="editDbEngine" class="form-control fs-7" required></div>
+                            <div class="col-md-6"><label class="form-label fs-7 fw-semibold">Row Count</label><input type="number" name="row_count" id="editDbRows" class="form-control fs-7" required></div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">Data (MB)</label><input type="number" step="0.1" name="data_size_mb" id="editDbDataMb" class="form-control fs-7" required></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">Index (MB)</label><input type="number" step="0.1" name="index_size_mb" id="editDbIdxMb" class="form-control fs-7" required></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">IOPS</label><input type="number" name="iops" id="editDbIops" class="form-control fs-7" required></div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top px-4 py-3">
+                        <button type="button" class="btn btn-light border rounded-3 fs-7" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary px-4 fs-7 fw-semibold rounded-3">Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endcan
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('assets/js/monitoring.js') }}"></script>
+<script>
+$(function () {
+    const asyncUrl = "{{ route('monitoring.database.async') }}";
+
+    function loadDbAsync() {
+        const slug = $('#projectDomainSelect').val() || 'all';
+        const label = $('#projectDomainSelect option:selected').text().trim();
+        $('#currentActiveDomainBadge').html('<i class="fa-solid fa-globe text-primary me-1"></i> ' + label);
+        AppApi.loadHtml(asyncUrl, { domain_slug: slug }, '#monitoringDbAsyncContainer');
+    }
+
+    loadDbAsync();
+    $('#projectDomainSelect').on('change', loadDbAsync);
+
+    AppApi.bindCrud({
+        addForm: '#addDbForm',
+        addModal: '#addDbModal',
+        editForm: '#editDbForm',
+        editModal: '#editDbModal',
+        onReload: loadDbAsync
+    });
+
+    $(document).on('click', '.btn-edit-db', function () {
+        const btn = $(this);
+        $('#editDbForm').attr('action', "{{ url('monitoring/api-data/database') }}/" + btn.data('id'));
+        $('#editDbDomainId').val(btn.data('domain-id'));
+        $('#editDbSchema').val(btn.data('schema'));
+        $('#editDbTable').val(btn.data('table'));
+        $('#editDbEngine').val(btn.data('engine'));
+        $('#editDbRows').val(btn.data('rows'));
+        $('#editDbDataMb').val(btn.data('data-mb'));
+        $('#editDbIdxMb').val(btn.data('idx-mb'));
+        $('#editDbIops').val(btn.data('iops'));
+    });
+
+    $(document).on('submit', '.form-monitoring-action', function (e) {
+        e.preventDefault();
+        const form = $(this);
+        const msg = form.data('confirm') || 'Lanjutkan aksi ini?';
+        const exec = () => $.ajax({
+            url: form.attr('action'),
+            method: 'POST',
+            data: form.serialize(),
+            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            success: (res) => { loadDbAsync(); if (window.showAppToast) window.showAppToast(res.message || 'Berhasil.', 'success'); },
+            error: (xhr) => { if (window.showAppToast) window.showAppToast(xhr.responseJSON?.message || 'Gagal.', 'danger'); }
+        });
+        if (typeof window.appConfirm === 'function') {
+            window.appConfirm(msg, { title: form.data('title') || 'Konfirmasi', confirmText: form.data('confirm-text') || 'Ya' }).then((ok) => { if (ok) exec(); });
+        } else if (confirm(msg)) { exec(); }
+    });
+});
+</script>
 @endpush

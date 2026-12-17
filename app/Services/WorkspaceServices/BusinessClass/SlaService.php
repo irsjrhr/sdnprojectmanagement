@@ -38,22 +38,14 @@ class SlaService extends BaseBusinessService
 
         $tiers = $this->getActiveTiers();
         $hasTierTable = Schema::connection('db_sdnprojectmanagement')->hasTable('workspace_sla_tiers');
-        $hasSoftDelete = Schema::connection('db_sdnprojectmanagement')->hasColumn('workspace_project_sla_tier', 'deleted_at');
 
-        $policyQuery = $hasSoftDelete
-            ? WorkspaceSlaPolicy::withTrashed()
-            : WorkspaceSlaPolicy::query();
-
-        $policies = $policyQuery
+        $policies = WorkspaceSlaPolicy::query()
             ->with($hasTierTable ? ['project', 'slaTier'] : ['project'])
             ->when($projectId !== '' && $projectId !== 'all', fn ($q) => $q->where('project_id', (int) $projectId))
             ->orderByDesc('id')
             ->get();
 
-        $activePolicies = $policies->filter(function (WorkspaceSlaPolicy $p) use ($hasSoftDelete) {
-            $notTrashed = $hasSoftDelete ? ! $p->trashed() : true;
-            return $notTrashed && ($p->is_active ?? true);
-        });
+        $activePolicies = $policies->filter(fn (WorkspaceSlaPolicy $p) => ($p->is_active ?? true));
 
         $tierById = $tiers->keyBy('id');
         $tierByName = $tiers->keyBy(fn ($t) => mb_strtolower((string) $t->name));

@@ -4,6 +4,10 @@ namespace App\Providers;
 
 use App\Models\App;
 use App\Models\Module;
+use App\Models\MonitoringDatabase;
+use App\Models\MonitoringDomain;
+use App\Models\MonitoringServer;
+use App\Models\MonitoringTrafficEndpoint;
 use App\Models\Permission;
 use App\Models\Role;
 use App\Models\User;
@@ -29,6 +33,10 @@ use App\Models\WorkspaceSlaTier;
 use App\Models\WorkspaceTask;
 use App\Observers\AppObserver;
 use App\Observers\ModuleObserver;
+use App\Observers\MonitoringDatabaseObserver;
+use App\Observers\MonitoringDomainObserver;
+use App\Observers\MonitoringServerObserver;
+use App\Observers\MonitoringTrafficEndpointObserver;
 use App\Observers\PermissionObserver;
 use App\Observers\RoleObserver;
 use App\Observers\UserObserver;
@@ -100,6 +108,12 @@ class AppServiceProvider extends ServiceProvider
         WorkspaceDocumentTemplate::observe(WorkspaceDocumentTemplateObserver::class);
         WorkspaceDocumentVersion::observe(WorkspaceDocumentVersionObserver::class);
         WorkspaceSetting::observe(WorkspaceSettingObserver::class);
+
+        // App Monitoring Observers
+        MonitoringDomain::observe(MonitoringDomainObserver::class);
+        MonitoringServer::observe(MonitoringServerObserver::class);
+        MonitoringDatabase::observe(MonitoringDatabaseObserver::class);
+        MonitoringTrafficEndpoint::observe(MonitoringTrafficEndpointObserver::class);
 
         // Implicitly grant "super admin" role all permissions (matching sdnportal)
         Gate::before(function ($user, $ability) {

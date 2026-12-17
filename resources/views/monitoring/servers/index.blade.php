@@ -1,281 +1,220 @@
 @extends('layouts.app')
 
 @php
-    $pageTitle = 'Project Domain Server & Node Specifications - Syncboard';
+    $pageTitle = 'Project Domain Server & Node Specs - Syncboard';
     $currentPage = 'monitoring-servers';
     $currentModule = 'monitoring';
 @endphp
 
 @section('content')
-<!-- Page Header -->
-            <section class="project-header p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
-                <div class="project-title-area d-flex align-items-center gap-3">
-                    <div class="project-icon-badge rounded-3 d-flex align-items-center justify-content-center text-white bg-primary shadow-sm" style="width: 48px; height: 48px;">
-                        <i class="fa-solid fa-server fs-4"></i>
-                    </div>
-                    <div>
-                        <h1 class="project-title h3 fw-extrabold mb-0">Project Domain Server & Node Specs</h1>
-                        <span class="text-muted fs-7">Dedicated host nodes, CPU allocation, memory pools, and NVMe disks powering each project domain</span>
-                    </div>
+<section class="project-header p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+    <div class="project-title-area d-flex align-items-center gap-3">
+        <div class="project-icon-badge rounded-3 d-flex align-items-center justify-content-center text-white bg-primary">
+            <i class="fa-solid fa-server fs-4"></i>
+        </div>
+        <div>
+            <h1 class="project-title h3 fw-extrabold mb-0">Project Domain Server &amp; Node Specs</h1>
+            <span class="text-muted fs-7">Alokasi vCPU, RAM, Storage, utilisasi resource, dan status node per domain proyek</span>
+        </div>
+    </div>
+    @can('monitoring.servers.create')
+        <button type="button" class="btn btn-primary fs-7 rounded-3 fw-semibold px-3 py-2 d-flex align-items-center gap-2" data-bs-toggle="modal" data-bs-target="#addServerModal">
+            <i class="fa-solid fa-plus"></i> Tambah Server Node
+        </button>
+    @endcan
+</section>
+
+<div class="view-wrapper flex-grow-1 p-4">
+    @include('monitoring.partials.domain-selector', ['domains' => $domains])
+
+    <div id="monitoringServersAsyncContainer">
+        <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">
+            <div class="spinner-border spinner-border-sm text-primary mx-auto mb-2" role="status"></div>
+            <div class="fs-7">Memuat inventory node server...</div>
+        </div>
+    </div>
+</div>
+
+@can('monitoring.servers.create')
+    <div class="modal fade" id="addServerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-bottom px-4 py-3">
+                    <h5 class="modal-title fw-bold mb-0">Tambah Server Node</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
-            </section>
-
-            <!-- Content -->
-            <div class="view-wrapper flex-grow-1 p-4">
-
-                <!-- Domain Context Selector Bar -->
-                @include('monitoring.partials.domain-selector')
-
-                <!-- Node Summary Metric Cards -->
-                <div class="row g-3 mb-4">
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card border rounded-4 shadow-sm p-3 bg-white h-100">
-                            <span class="text-muted fs-8 fw-bold text-uppercase">Active Production Nodes</span>
-                            <h3 class="fw-bold my-2 text-dark"><span id="activeDomainCounter">5</span> Nodes</h3>
-                            <span class="text-success fs-8"><i class="fa-solid fa-circle-check me-1"></i>100% Cluster Healthy</span>
-                        </div>
-                    </div>
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card border rounded-4 shadow-sm p-3 bg-white h-100">
-                            <span class="text-muted fs-8 fw-bold text-uppercase">Total Compute Pool</span>
-                            <h3 class="fw-bold my-2 text-primary">36 vCPUs</h3>
-                            <span class="text-muted fs-8">AMD EPYC &bull; Intel Xeon</span>
-                        </div>
-                    </div>
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card border rounded-4 shadow-sm p-3 bg-white h-100">
-                            <span class="text-muted fs-8 fw-bold text-uppercase">Total ECC Memory</span>
-                            <h3 class="fw-bold my-2 text-success">144 GB RAM</h3>
-                            <span class="text-muted fs-8">Avg 48.6% Memory Pressure</span>
-                        </div>
-                    </div>
-                    <div class="col-12 col-sm-6 col-xl-3">
-                        <div class="card border rounded-4 shadow-sm p-3 bg-white h-100">
-                            <span class="text-muted fs-8 fw-bold text-uppercase">NVMe RAID Storage</span>
-                            <h3 class="fw-bold my-2 text-warning">3.2 TB Total</h3>
-                            <span class="text-muted fs-8">PCIe 4.0 Direct Attached</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="card shadow-sm border rounded-4 bg-white overflow-hidden mb-4">
-                    <div class="card-header bg-white p-3 border-bottom d-flex flex-wrap align-items-center justify-content-between gap-2">
+                <form id="addServerForm" action="{{ route('monitoring.servers.store') }}" method="POST">
+                    @csrf
+                    <div class="modal-body p-4 d-flex flex-column gap-3">
                         <div>
-                            <h2 class="h6 fw-bold mb-0">Production Node Allocation per Project Domain</h2>
-                            <span class="text-muted fs-8">Hardware architecture and host assignment mapped to each project's public/internal domain</span>
+                            <label class="form-label fs-7 fw-semibold">Domain <span class="text-danger">*</span></label>
+                            <select name="domain_id" class="form-select fs-7" required>
+                                @foreach ($domains as $dom)
+                                    <option value="{{ $dom->id }}">{{ $dom->fqdn }}</option>
+                                @endforeach
+                            </select>
                         </div>
-                        <span class="badge bg-primary-subtle text-primary fs-8">All Nodes Online</span>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label fs-7 fw-semibold">Node Name <span class="text-danger">*</span></label>
+                                <input type="text" name="node_name" class="form-control fs-7 font-monospace" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fs-7 fw-semibold">Host IP</label>
+                                <input type="text" name="host_ip" class="form-control fs-7 font-monospace" placeholder="10.16.8.30">
+                            </div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-6">
+                                <label class="form-label fs-7 fw-semibold">Region</label>
+                                <input type="text" name="region" class="form-control fs-7" value="JKT-DC1">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fs-7 fw-semibold">OS / Stack</label>
+                                <input type="text" name="os_stack" class="form-control fs-7" value="Ubuntu 24.04 / PHP 8.3">
+                            </div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">vCPU</label><input type="number" name="vcpu" class="form-control fs-7" value="8" min="1" required></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">RAM (GB)</label><input type="number" name="ram_gb" class="form-control fs-7" value="32" min="1" required></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">Storage (TB)</label><input type="number" step="0.1" name="storage_tb" class="form-control fs-7" value="0.5" min="0.1" required></div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">CPU %</label><input type="number" step="0.1" name="cpu_usage_pct" class="form-control fs-7" value="25"></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">RAM %</label><input type="number" step="0.1" name="ram_usage_pct" class="form-control fs-7" value="40"></div>
+                            <div class="col-md-4">
+                                <label class="form-label fs-7 fw-semibold">Status</label>
+                                <select name="status" class="form-select fs-7">
+                                    <option value="online">Online</option>
+                                    <option value="warning">Warning</option>
+                                    <option value="offline">Offline</option>
+                                </select>
+                            </div>
+                        </div>
                     </div>
-                    <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0 fs-7">
-                            <thead class="table-light fs-8 text-uppercase text-muted fw-bold">
-                                <tr>
-                                    <th class="ps-4">Node / Hostname</th>
-                                    <th>Target Project & Domain</th>
-                                    <th>OS & Kernel</th>
-                                    <th>CPU Core Specs & Load</th>
-                                    <th>Memory (RAM)</th>
-                                    <th>Disk Storage (NVMe)</th>
-                                    <th class="pe-4 text-end">Node Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <!-- 1. Middleware Project -->
-                                <tr data-domain-item="api-core">
-                                    <td class="ps-4">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <i class="fa-solid fa-server text-primary"></i>
-                                            <div>
-                                                <span class="fw-bold text-dark d-block">srv-prod-node01</span>
-                                                <span class="fs-8 text-muted">IP: 104.21.84.19</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-primary-subtle text-primary d-inline-block mb-1">Middleware Project</span>
-                                        <div class="fs-8 fw-semibold text-dark">
-                                            <i class="fa-solid fa-link text-muted me-1"></i>api-core.enterprise.internal
-                                        </div>
-                                    </td>
-                                    <td>Ubuntu 24.04 LTS (Kernel 6.8.0)</td>
-                                    <td>
-                                        <span class="fw-bold text-dark">8 vCPU AMD EPYC</span>
-                                        <div class="progress mt-1" style="height: 5px; width: 100px;">
-                                            <div class="progress-bar bg-primary" style="width: 24%;"></div>
-                                        </div>
-                                        <span class="fs-8 text-muted">24% Current Load</span>
-                                    </td>
-                                    <td>
-                                        <span class="fw-bold text-dark">32 GB ECC DDR5</span>
-                                        <span class="d-block fs-8 text-muted">4.8 GB Allocated</span>
-                                    </td>
-                                    <td>
-                                        <span class="fw-bold text-dark">500 GB NVMe</span>
-                                        <span class="d-block fs-8 text-muted">120 GB Used (24%)</span>
-                                    </td>
-                                    <td class="pe-4 text-end">
-                                        <span class="badge bg-success">Online &bull; 42d Uptime</span>
-                                    </td>
-                                </tr>
-
-                                <!-- 2. Company Website -->
-                                <tr data-domain-item="company-org">
-                                    <td class="ps-4">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <i class="fa-solid fa-server text-info"></i>
-                                            <div>
-                                                <span class="fw-bold text-dark d-block">srv-prod-web01</span>
-                                                <span class="fs-8 text-muted">IP: 104.21.84.22</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-info-subtle text-info d-inline-block mb-1">Company Website</span>
-                                        <div class="fs-8 fw-semibold text-dark">
-                                            <i class="fa-solid fa-link text-muted me-1"></i>company.org
-                                        </div>
-                                    </td>
-                                    <td>Ubuntu 24.04 LTS (Kernel 6.8.0)</td>
-                                    <td>
-                                        <span class="fw-bold text-dark">4 vCPU Intel Xeon</span>
-                                        <div class="progress mt-1" style="height: 5px; width: 100px;">
-                                            <div class="progress-bar bg-info" style="width: 12%;"></div>
-                                        </div>
-                                        <span class="fs-8 text-muted">12% Current Load</span>
-                                    </td>
-                                    <td>
-                                        <span class="fw-bold text-dark">16 GB ECC DDR5</span>
-                                        <span class="d-block fs-8 text-muted">2.1 GB Allocated</span>
-                                    </td>
-                                    <td>
-                                        <span class="fw-bold text-dark">250 GB NVMe</span>
-                                        <span class="d-block fs-8 text-muted">45 GB Used (18%)</span>
-                                    </td>
-                                    <td class="pe-4 text-end">
-                                        <span class="badge bg-success">Online &bull; 90d Uptime</span>
-                                    </td>
-                                </tr>
-
-                                <!-- 3. Landing Campaign -->
-                                <tr data-domain-item="promo-campaign">
-                                    <td class="ps-4">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <i class="fa-solid fa-server text-warning"></i>
-                                            <div>
-                                                <span class="fw-bold text-dark d-block">srv-prod-landing01</span>
-                                                <span class="fs-8 text-muted">IP: 104.21.84.35</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-warning-subtle text-warning d-inline-block mb-1">Landing Campaign</span>
-                                        <div class="fs-8 fw-semibold text-dark">
-                                            <i class="fa-solid fa-link text-muted me-1"></i>promo.campaign.io
-                                        </div>
-                                    </td>
-                                    <td>Debian 12 Bookworm (Kernel 6.1)</td>
-                                    <td>
-                                        <span class="fw-bold text-dark">4 vCPU Intel Xeon</span>
-                                        <div class="progress mt-1" style="height: 5px; width: 100px;">
-                                            <div class="progress-bar bg-warning" style="width: 38%;"></div>
-                                        </div>
-                                        <span class="fs-8 text-muted">38% Current Load</span>
-                                    </td>
-                                    <td>
-                                        <span class="fw-bold text-dark">16 GB ECC DDR5</span>
-                                        <span class="d-block fs-8 text-muted">3.4 GB Allocated</span>
-                                    </td>
-                                    <td>
-                                        <span class="fw-bold text-dark">250 GB NVMe</span>
-                                        <span class="d-block fs-8 text-muted">80 GB Used (32%)</span>
-                                    </td>
-                                    <td class="pe-4 text-end">
-                                        <span class="badge bg-success">Online &bull; 14d Uptime</span>
-                                    </td>
-                                </tr>
-
-                                <!-- 4. Mobile CRM App -->
-                                <tr data-domain-item="api-mobile">
-                                    <td class="ps-4">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <i class="fa-solid fa-server text-secondary"></i>
-                                            <div>
-                                                <span class="fw-bold text-dark d-block">srv-prod-mobile01</span>
-                                                <span class="fs-8 text-muted">IP: 104.21.84.44</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-secondary-subtle text-secondary d-inline-block mb-1">Mobile CRM App</span>
-                                        <div class="fs-8 fw-semibold text-dark">
-                                            <i class="fa-solid fa-link text-muted me-1"></i>api-mobile.enterprise.internal
-                                        </div>
-                                    </td>
-                                    <td>Ubuntu 24.04 LTS (Kernel 6.8.0)</td>
-                                    <td>
-                                        <span class="fw-bold text-dark">4 vCPU Intel Xeon</span>
-                                        <div class="progress mt-1" style="height: 5px; width: 100px;">
-                                            <div class="progress-bar bg-secondary" style="width: 18%;"></div>
-                                        </div>
-                                        <span class="fs-8 text-muted">18% Current Load</span>
-                                    </td>
-                                    <td>
-                                        <span class="fw-bold text-dark">16 GB ECC DDR5</span>
-                                        <span class="d-block fs-8 text-muted">1.8 GB Allocated</span>
-                                    </td>
-                                    <td>
-                                        <span class="fw-bold text-dark">250 GB NVMe</span>
-                                        <span class="d-block fs-8 text-muted">30 GB Used (12%)</span>
-                                    </td>
-                                    <td class="pe-4 text-end">
-                                        <span class="badge bg-success">Online &bull; 28d Uptime</span>
-                                    </td>
-                                </tr>
-
-                                <!-- 5. Analytics Tool -->
-                                <tr data-domain-item="telemetry-hub">
-                                    <td class="ps-4">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <i class="fa-solid fa-server text-danger"></i>
-                                            <div>
-                                                <span class="fw-bold text-dark d-block">srv-prod-dbcluster01</span>
-                                                <span class="fs-8 text-muted">IP: 10.0.4.10 (Internal)</span>
-                                            </div>
-                                        </div>
-                                    </td>
-                                    <td>
-                                        <span class="badge bg-success-subtle text-success d-inline-block mb-1">Analytics Tool</span>
-                                        <div class="fs-8 fw-semibold text-dark">
-                                            <i class="fa-solid fa-link text-muted me-1"></i>telemetry-hub.internal
-                                        </div>
-                                    </td>
-                                    <td>Rocky Linux 9 (Enterprise)</td>
-                                    <td>
-                                        <span class="fw-bold text-dark">16 vCPU AMD EPYC</span>
-                                        <div class="progress mt-1" style="height: 5px; width: 100px;">
-                                            <div class="progress-bar bg-danger" style="width: 42%;"></div>
-                                        </div>
-                                        <span class="fs-8 text-muted">42% Current Load</span>
-                                    </td>
-                                    <td>
-                                        <span class="fw-bold text-dark">64 GB ECC DDR5</span>
-                                        <span class="d-block fs-8 text-muted">6.3 GB Allocated</span>
-                                    </td>
-                                    <td>
-                                        <span class="fw-bold text-dark">2 TB NVMe RAID 10</span>
-                                        <span class="d-block fs-8 text-muted">412 GB Used (20.6%)</span>
-                                    </td>
-                                    <td class="pe-4 text-end">
-                                        <span class="badge bg-success">Online &bull; Primary Node</span>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
+                    <div class="modal-footer border-top px-4 py-3">
+                        <button type="button" class="btn btn-light border rounded-3 fs-7" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary px-4 fs-7 fw-semibold rounded-3">Simpan</button>
                     </div>
-                </div>
+                </form>
             </div>
+        </div>
+    </div>
+@endcan
+
+@can('monitoring.servers.update')
+    <div class="modal fade" id="editServerModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow-lg">
+                <div class="modal-header border-bottom px-4 py-3">
+                    <h5 class="modal-title fw-bold mb-0">Edit Server Node</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <form id="editServerForm" method="POST">
+                    @csrf
+                    @method('PUT')
+                    <div class="modal-body p-4 d-flex flex-column gap-3">
+                        <div>
+                            <label class="form-label fs-7 fw-semibold">Domain <span class="text-danger">*</span></label>
+                            <select name="domain_id" id="editSrvDomainId" class="form-select fs-7" required>
+                                @foreach ($domains as $dom)
+                                    <option value="{{ $dom->id }}">{{ $dom->fqdn }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-6"><label class="form-label fs-7 fw-semibold">Node Name</label><input type="text" name="node_name" id="editSrvName" class="form-control fs-7 font-monospace" required></div>
+                            <div class="col-md-6"><label class="form-label fs-7 fw-semibold">Host IP</label><input type="text" name="host_ip" id="editSrvIp" class="form-control fs-7 font-monospace"></div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">vCPU</label><input type="number" name="vcpu" id="editSrvVcpu" class="form-control fs-7" required></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">RAM (GB)</label><input type="number" name="ram_gb" id="editSrvRam" class="form-control fs-7" required></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">Storage (TB)</label><input type="number" step="0.1" name="storage_tb" id="editSrvDisk" class="form-control fs-7" required></div>
+                        </div>
+                        <div class="row g-2">
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">CPU %</label><input type="number" step="0.1" name="cpu_usage_pct" id="editSrvCpuUse" class="form-control fs-7"></div>
+                            <div class="col-md-4"><label class="form-label fs-7 fw-semibold">RAM %</label><input type="number" step="0.1" name="ram_usage_pct" id="editSrvRamUse" class="form-control fs-7"></div>
+                            <div class="col-md-4">
+                                <label class="form-label fs-7 fw-semibold">Status</label>
+                                <select name="status" id="editSrvStatus" class="form-select fs-7">
+                                    <option value="online">Online</option>
+                                    <option value="warning">Warning</option>
+                                    <option value="offline">Offline</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top px-4 py-3">
+                        <button type="button" class="btn btn-light border rounded-3 fs-7" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" class="btn btn-primary px-4 fs-7 fw-semibold rounded-3">Update</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+@endcan
 @endsection
 
 @push('scripts')
-    <script src="{{ asset('assets/js/monitoring.js') }}"></script>
+<script>
+$(function () {
+    const asyncUrl = "{{ route('monitoring.servers.async') }}";
+
+    function loadServersAsync() {
+        const slug = $('#projectDomainSelect').val() || 'all';
+        const label = $('#projectDomainSelect option:selected').text().trim();
+        $('#currentActiveDomainBadge').html('<i class="fa-solid fa-globe text-primary me-1"></i> ' + label);
+        AppApi.loadHtml(asyncUrl, { domain_slug: slug }, '#monitoringServersAsyncContainer');
+    }
+
+    loadServersAsync();
+    $('#projectDomainSelect').on('change', loadServersAsync);
+
+    AppApi.bindCrud({
+        addForm: '#addServerForm',
+        addModal: '#addServerModal',
+        editForm: '#editServerForm',
+        editModal: '#editServerModal',
+        onReload: loadServersAsync
+    });
+
+    $(document).on('click', '.btn-edit-server', function () {
+        const btn = $(this);
+        $('#editServerForm').attr('action', "{{ url('monitoring/api-data/servers') }}/" + btn.data('id'));
+        $('#editSrvDomainId').val(btn.data('domain-id'));
+        $('#editSrvName').val(btn.data('name'));
+        $('#editSrvIp').val(btn.data('ip'));
+        $('#editSrvVcpu').val(btn.data('vcpu'));
+        $('#editSrvRam').val(btn.data('ram'));
+        $('#editSrvDisk').val(btn.data('disk'));
+        $('#editSrvCpuUse').val(btn.data('cpu-use'));
+        $('#editSrvRamUse').val(btn.data('ram-use'));
+        $('#editSrvStatus').val(btn.data('status'));
+    });
+
+    $(document).on('submit', '.form-monitoring-action', function (e) {
+        e.preventDefault();
+        const form = $(this);
+        const msg = form.data('confirm') || 'Lanjutkan aksi ini?';
+        const exec = () => $.ajax({
+            url: form.attr('action'),
+            method: 'POST',
+            data: form.serialize(),
+            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            success: (res) => {
+                loadServersAsync();
+                if (window.showAppToast) window.showAppToast(res.message || 'Berhasil.', 'success');
+            },
+            error: (xhr) => {
+                if (window.showAppToast) window.showAppToast(xhr.responseJSON?.message || 'Gagal.', 'danger');
+            }
+        });
+        if (typeof window.appConfirm === 'function') {
+            window.appConfirm(msg, { title: form.data('title') || 'Konfirmasi', confirmText: form.data('confirm-text') || 'Ya' }).then((ok) => { if (ok) exec(); });
+        } else if (confirm(msg)) {
+            exec();
+        }
+    });
+});
+</script>
 @endpush

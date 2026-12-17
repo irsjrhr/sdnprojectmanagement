@@ -163,38 +163,23 @@
                     <th>Target Hours</th>
                     <th>At-Risk Threshold</th>
                     <th>Target Compliance</th>
-                    <th class="text-center">Deleted</th>
                     <th class="pe-4 text-end">Action</th>
                 </tr>
             </thead>
             <tbody class="fs-7">
                 @forelse ($policies as $policy)
                     @php
-                        $isTrashed = method_exists($policy, 'trashed') && $policy->trashed();
                         $tierName = $policy->slaTier->name ?? $policy->priority;
                         $tierBadge = $policy->slaTier->badge_class ?? 'bg-light text-dark border';
                     @endphp
-                    <tr class="{{ $isTrashed ? 'opacity-60 bg-slate-50 dark:bg-slate-800/20' : '' }}">
+                    <tr>
                         <td class="ps-4 fw-semibold text-dark">{{ $policy->project->title ?? '-' }}</td>
                         <td><span class="badge {{ $tierBadge }}">{{ $tierName }}</span></td>
                         <td>{{ $policy->target_hours }}h</td>
                         <td>{{ $policy->at_risk_threshold_hours }}h</td>
                         <td>{{ number_format((float) $policy->target_compliance_pct, 1) }}%</td>
-                        <td class="text-center">
-                            @if ($isTrashed)
-                                <span class="badge bg-danger-subtle text-danger border border-danger-subtle">Deleted</span>
-                            @else
-                                <span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>
-                            @endif
-                        </td>
                         <td class="pe-4 text-end">
                             <div class="btn-group btn-group-sm">
-                                @if ($isTrashed)
-                                    <form action="{{ route('workspace.sla.restore', $policy->id) }}" method="POST" class="d-inline form-restore-sla-async" data-confirm="Pulihkan kebijakan SLA ini?">
-                                        @csrf
-                                        <button type="submit" class="btn btn-light text-success border" title="Restore"><i class="fa-solid fa-rotate-left"></i></button>
-                                    </form>
-                                @else
                                     <button type="button"
                                         class="btn btn-light border btn-edit-sla-policy"
                                         data-bs-toggle="modal"
@@ -213,13 +198,12 @@
                                         @method('DELETE')
                                         <button type="submit" class="btn btn-light text-danger border"><i class="fa-solid fa-trash"></i></button>
                                     </form>
-                                @endif
                             </div>
                         </td>
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="7" class="text-center py-4 text-muted">
+                        <td colspan="6" class="text-center py-4 text-muted">
                             Belum ada kebijakan SLA khusus proyek (menggunakan standar Master SLA Tier).
                         </td>
                     </tr>
