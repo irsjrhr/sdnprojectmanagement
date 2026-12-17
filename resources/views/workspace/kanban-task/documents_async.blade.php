@@ -82,7 +82,7 @@
                 @forelse ($documents as $doc)
                     @php
                         $content = is_array($doc->content_json) ? $doc->content_json : [];
-                        $typeKey = strtolower((string) $doc->doc_type);
+                        $typeKey = $doc->resolveDocTypeSlug();
                         $cb = $catMap[$typeKey] ?? $catMap['other'];
                         $filename = $content['filename'] ?? ($doc->doc_code . '.pdf');
                         $sizeLabel = $content['size_label'] ?? '-';

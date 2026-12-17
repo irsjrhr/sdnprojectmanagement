@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace App\Observers;
 
-use App\Models\WorkspaceProjectMember;
+use App\Models\WorkspaceProjectModelHasRole;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Validation\ValidationException;
 
@@ -15,7 +15,7 @@ class WorkspaceProjectRoleObserver extends BaseAuditObserver
      */
     public function validateDeleteSoft(Model $model): void
     {
-        $inUse = WorkspaceProjectMember::where('project_role', $model->getAttribute('name'))->exists();
+        $inUse = WorkspaceProjectModelHasRole::where('project_role_id', $model->getKey())->exists();
 
         if ($inUse) {
             throw ValidationException::withMessages([

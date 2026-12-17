@@ -7,7 +7,7 @@ namespace App\Services\WorkspaceServices;
 use App\Models\User;
 use App\Models\WorkspaceBoard;
 use App\Models\WorkspaceProject;
-use App\Models\WorkspaceProjectMember;
+use App\Models\WorkspaceProjectModelHasRole;
 use App\Models\WorkspaceProjectPermission;
 use App\Models\WorkspaceProjectRole;
 use Illuminate\Support\Facades\DB;
@@ -38,6 +38,7 @@ class ProjectAuthorizationService
         'github-stream.view',
         'github-stream.sync',
         'overview.view',
+        'overview.manage',
     ];
 
     protected static ?bool $hasAuthTables = null;
@@ -50,9 +51,6 @@ class ProjectAuthorizationService
     /** @var array<int, array<int, int>> */
     protected static array $userLeadProjectsCache = [];
 
-    /** @var array<int, array<int, WorkspaceProjectMember>> */
-    protected static array $userMembersCache = [];
-
     /** @var array<int, array<int, int>> */
     protected static array $userModelRolesCache = [];
 
@@ -60,27 +58,44 @@ class ProjectAuthorizationService
     protected static array $rolePermissionsCache = [];
 
     /**
+     * Memeriksa keberadaan tabel di koneksi db_sdnprojectmanagement (aman untuk SQL Server dbo schema).
+     */
+    public static function hasProjectTable(string $table): bool
+    {
+        try {
+            if (Schema::connection('db_sdnprojectmanagement')->hasTable($table)) {
+                return true;
+            }
+
+            $row = DB::connection('db_sdnprojectmanagement')
+                ->selectOne("SELECT OBJECT_ID(?, N'U') AS obj_id", ['dbo.' . ltrim($table, 'dbo.')]);
+
+            return $row !== null && ! empty($row->obj_id);
+        } catch (\Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
      * Memeriksa apakah tabel autorisasi per-project sudah tersedia di db_sdnprojectmanagement.
      */
     public static function hasProjectAuthTables(): bool
     {
         if (self::$hasAuthTables === null) {
-            $schema = Schema::connection('db_sdnprojectmanagement');
-            self::$hasAuthTables = $schema->hasTable('workspace_project_permissions')
-                && $schema->hasTable('workspace_role_has_permission');
+            self::$hasAuthTables = self::hasProjectTable('workspace_project_permissions')
+                && self::hasProjectTable('workspace_project_role_has_permission');
         }
 
         return self::$hasAuthTables;
     }
 
     /**
-     * Memeriksa apakah tabel pivot workspace_model_has_role sudah tersedia di db_sdnprojectmanagement.
+     * Memeriksa apakah tabel pivot workspace_project_model_has_role sudah tersedia di db_sdnprojectmanagement.
      */
     public static function hasModelHasRoleTable(): bool
     {
         if (self::$hasModelRoleTable === null) {
-            self::$hasModelRoleTable = Schema::connection('db_sdnprojectmanagement')
-                ->hasTable('workspace_model_has_role');
+            self::$hasModelRoleTable = self::hasProjectTable('workspace_project_model_has_role');
         }
 
         return self::$hasModelRoleTable;
@@ -108,17 +123,9 @@ class ProjectAuthorizationService
             ->pluck('id')
             ->all());
 
-        $members = [];
-        foreach (WorkspaceProjectMember::where('user_id', $uid)->get() as $member) {
-            $members[(int) $member->project_id] = $member;
-        }
-        self::$userMembersCache[$uid] = $members;
-
         $modelRoles = [];
         if (self::hasModelHasRoleTable()) {
-            $rows = DB::connection('db_sdnprojectmanagement')
-                ->table('workspace_model_has_role')
-                ->where('model_id', $uid)
+            $rows = WorkspaceProjectModelHasRole::where('model_id', $uid)
                 ->where('model_type', User::class)
                 ->pluck('project_role_id', 'project_id');
             foreach ($rows as $pid => $rid) {
@@ -148,7 +155,6 @@ class ProjectAuthorizationService
 
         return array_values(array_unique(array_merge(
             self::$userLeadProjectsCache[$uid],
-            array_keys(self::$userMembersCache[$uid]),
             array_keys(self::$userModelRolesCache[$uid])
         )));
     }
@@ -202,20 +208,14 @@ class ProjectAuthorizationService
             return self::$permissionCache[$cacheKey] = self::ALL_PERMISSIONS;
         }
 
-        $member = self::$userMembersCache[$uid][$projectId] ?? null;
-        $roleId = self::$userModelRolesCache[$uid][$projectId]
-            ?? ($member ? $this->resolveMemberRoleId($member) : null);
+        $roleId = self::$userModelRolesCache[$uid][$projectId] ?? null;
 
-        if (! $roleId && ! $member) {
+        if (! $roleId) {
             return self::$permissionCache[$cacheKey] = [];
         }
 
         if (! self::hasProjectAuthTables()) {
             return self::$permissionCache[$cacheKey] = self::ALL_PERMISSIONS;
-        }
-
-        if (! $roleId) {
-            return self::$permissionCache[$cacheKey] = [];
         }
 
         if (! isset(self::$rolePermissionsCache[$roleId])) {
@@ -239,11 +239,7 @@ class ProjectAuthorizationService
             return ['name' => 'Guest', 'badge_class' => 'bg-light text-muted border', 'source' => 'none'];
         }
 
-        $member = WorkspaceProjectMember::where('project_id', $projectId)
-            ->where('user_id', $user->id)
-            ->first();
-
-        $roleId = $this->resolveUserProjectRoleId($user, $projectId, $member);
+        $roleId = $this->resolveUserProjectRoleId($user, $projectId);
         if ($roleId && self::hasProjectAuthTables()) {
             $role = WorkspaceProjectRole::where('id', $roleId)->first(['name', 'badge_class']);
             if ($role) {
@@ -253,14 +249,6 @@ class ProjectAuthorizationService
                     'source' => 'project_role',
                 ];
             }
-        }
-
-        if ($member && trim((string) $member->project_role) !== '') {
-            return [
-                'name' => trim((string) $member->project_role),
-                'badge_class' => 'bg-info-subtle text-info border border-info-subtle',
-                'source' => 'member',
-            ];
         }
 
         $isLead = WorkspaceProject::where('id', $projectId)
@@ -279,43 +267,20 @@ class ProjectAuthorizationService
     }
 
     /**
-     * Menyelesaikan project_role_id milik user pada suatu proyek (dari workspace_model_has_role atau member).
+     * Menyelesaikan project_role_id milik user pada suatu proyek dari workspace_project_model_has_role.
      */
-    protected function resolveUserProjectRoleId(User $user, int $projectId, ?WorkspaceProjectMember $member = null): ?int
+    protected function resolveUserProjectRoleId(User $user, int $projectId): ?int
     {
-        if (self::hasModelHasRoleTable()) {
-            $roleId = DB::connection('db_sdnprojectmanagement')
-                ->table('workspace_model_has_role')
-                ->where('project_id', $projectId)
-                ->where('model_id', $user->id)
-                ->where('model_type', User::class)
-                ->value('project_role_id');
-
-            if ($roleId) {
-                return (int) $roleId;
-            }
-        }
-
-        return $member ? $this->resolveMemberRoleId($member) : null;
-    }
-
-    /**
-     * Menyelesaikan project_role_id dari anggota proyek (fallback ke nama role jika kolom belum terisi).
-     */
-    protected function resolveMemberRoleId(WorkspaceProjectMember $member): ?int
-    {
-        if ($member->project_role_id) {
-            return (int) $member->project_role_id;
-        }
-
-        $roleName = strtolower(trim((string) $member->project_role));
-        if ($roleName === '') {
+        if (! self::hasModelHasRoleTable()) {
             return null;
         }
 
-        $id = WorkspaceProjectRole::whereRaw('LOWER(LTRIM(RTRIM(name))) = ?', [$roleName])->value('id');
+        $roleId = WorkspaceProjectModelHasRole::where('project_id', $projectId)
+            ->where('model_id', $user->id)
+            ->where('model_type', User::class)
+            ->value('project_role_id');
 
-        return $id ? (int) $id : null;
+        return $roleId ? (int) $roleId : null;
     }
 
     /**
@@ -326,5 +291,57 @@ class ProjectAuthorizationService
         $projectId = $board->links()->whereNotNull('project_id')->value('project_id');
 
         return $projectId ? (int) $projectId : null;
+    }
+
+    /**
+     * Memeriksa otorisasi operasi dokumen berdasarkan project_id & role permission proyek.
+     * - Jika dokumen terikat ke project_id: wajib memiliki permission proyek terkait ('documentation.view' / 'documentation.upload' / 'documentation.delete').
+     * - Jika dokumen bersifat global (project_id null/0): fallback ke permission aplikasi atau Super Admin.
+     */
+    public function canDocumentAction(?User $user, ?int $projectId, string $action = 'view', string $globalFallbackPermission = ''): bool
+    {
+        if (! $user) {
+            return false;
+        }
+
+        if ($this->isSuperAdmin($user)) {
+            return true;
+        }
+
+        if (! $projectId || $projectId <= 0) {
+            return $globalFallbackPermission !== '' ? $user->can($globalFallbackPermission) : false;
+        }
+
+        $permission = match (strtolower(trim($action))) {
+            'upload', 'create', 'update', 'edit', 'bump' => 'documentation.upload',
+            'delete', 'destroy' => 'documentation.delete',
+            default => 'documentation.view',
+        };
+
+        return $this->canPermissionInProject($user, (int) $projectId, $permission);
+    }
+
+    /**
+     * Menyaring daftar project_id yang memiliki izin proyek tertentu bagi user.
+     *
+     * @param  array<int, int|string>  $projectIds
+     * @return array<int, int>
+     */
+    public function filterProjectIdsByPermission(?User $user, array $projectIds, string $permissionSlug): array
+    {
+        if (! $user) {
+            return [];
+        }
+
+        $ids = array_values(array_unique(array_filter(array_map('intval', $projectIds), fn ($id) => $id > 0)));
+        if (empty($ids)) {
+            return [];
+        }
+
+        if ($this->isSuperAdmin($user)) {
+            return $ids;
+        }
+
+        return array_values(array_filter($ids, fn ($pid) => $this->canPermissionInProject($user, $pid, $permissionSlug)));
     }
 }

@@ -40,6 +40,7 @@ $currentModule = 'workspace';
         white-space: nowrap;
     }
 </style>
+@include('workspace.teams.partials.user_picker_scripts')
 @endpush
 
 @section('content')
@@ -949,11 +950,7 @@ $currentModule = 'workspace';
                 @csrf
                 <input type="hidden" name="project_id" value="{{ $selectedProject->id ?? '' }}">
                 <div class="modal-body d-flex flex-column gap-3">
-                    <div>
-                        <label class="form-label fs-7 fw-semibold">Team Member (Nama / Username / Email) <span class="text-danger">*</span></label>
-                        <input type="text" name="user_identifier" class="form-control fs-7" placeholder="Ketik nama, username, atau email user..." autocomplete="off" required>
-                        <div class="form-text fs-8 text-muted">Sistem akan memvalidasi apakah user terdaftar sebelum menambahkan ke proyek.</div>
-                    </div>
+                    @include('workspace.teams.partials.user_picker')
                     <div class="row g-2">
                         <div class="col-md-7">
                             <label class="form-label fs-7 fw-semibold">Project Role <span class="text-danger">*</span></label>
@@ -2079,11 +2076,47 @@ $currentModule = 'workspace';
             });
         }
 
-        function loadProjectGithubAsync() {
+        $(document).on('submit', '#kanbanTaskSettingForm', function(e) {
+            e.preventDefault();
+            const $form = $(this);
+            const $btn = $('#btnSaveKanbanTaskSetting');
+            const origHtml = $btn.html();
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
+
+            $.ajax({
+                url: $form.attr('action'),
+                method: 'POST',
+                data: $form.serialize(),
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function(res) {
+                    if (window.showAppToast) window.showAppToast(res.message || 'Pengaturan proyek berhasil diperbarui.', 'success');
+                    const updatedTitle = $form.find('input[name="title"]').val();
+                    if (updatedTitle) {
+                        $('.project-header .project-title').text(updatedTitle);
+                    }
+                    loadProjectSettingAsync();
+                },
+                error: function(xhr) {
+                    const msg = xhr.responseJSON?.message || 'Gagal memperbarui pengaturan proyek.';
+                    if (window.showAppToast) window.showAppToast(msg, 'danger');
+                },
+                complete: function() {
+                    $btn.prop('disabled', false).html(origHtml);
+                }
+            });
+        });
+
+        function loadProjectGithubAsync(branch = '', compareBase = '', compareHead = '') {
             const projectId = $('#filterProject').val() || '';
             if (!projectId || !$('#githubAsyncContainer').length) return;
             AppApi.loadHtml("{{ route('workspace.kanban-task.github.async') }}", {
-                project_id: projectId
+                project_id: projectId,
+                branch: branch,
+                compare_base: compareBase,
+                compare_head: compareHead
             }, '#githubAsyncContainer', {
                 errorMessage: 'Gagal memuat GitHub stream proyek.'
             });
@@ -2408,7 +2441,61 @@ $currentModule = 'workspace';
         });
 
         $(document).on('click', '#btnRefreshGithub', function() {
-            if (window.showAppToast) window.showAppToast('success', 'Data GitHub Stream berhasil disinkronkan.');
+            const projectId = $('#filterProject').val() || '';
+            const branch = $('#ghBranchSelect').val() || '';
+            if (!projectId) return;
+
+            const $btn = $(this);
+            const origHtml = $btn.html();
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Syncing...');
+
+            AppApi.post("{{ route('workspace.kanban-task.github.sync') }}", {
+                project_id: projectId,
+                branch: branch
+            }, {
+                errorMessage: 'Gagal menyinkronkan GitHub Stream.',
+                onSuccess: function() {
+                    loadProjectGithubAsync(branch);
+                },
+                onComplete: function() {
+                    $btn.prop('disabled', false).html(origHtml);
+                }
+            });
+        });
+
+        $(document).on('change', '#ghBranchSelect', function() {
+            loadProjectGithubAsync($(this).val() || '');
+        });
+
+        $(document).on('click', '#btnRunGithubCompare', function() {
+            const branch = $('#ghBranchSelect').val() || '';
+            const base = $('#ghCompareBase').val() || '';
+            const head = $('#ghCompareHead').val() || '';
+            loadProjectGithubAsync(branch, base, head);
+        });
+
+        $(document).on('show.bs.modal', '#githubConfigModal', function(e) {
+            const trigger = $(e.relatedTarget);
+            if (trigger.length && trigger.data('repo')) {
+                $('#ghConfigRepoInput').val(trigger.data('repo'));
+                $('#ghConfigBranchInput').val(trigger.data('branch') || 'main');
+            }
+            $('#ghConfigTokenInput').val('');
+        });
+
+        $(document).on('submit', '#githubConfigForm', function(e) {
+            e.preventDefault();
+            const $form = $(this);
+            const $btn = $form.find('button[type="submit"]').first();
+            AppApi.post($form.attr('action'), $form.serialize(), {
+                button: $btn,
+                loadingText: 'Menyimpan...',
+                errorMessage: 'Gagal menyimpan konfigurasi GitHub.',
+                onSuccess: function() {
+                    bootstrap.Modal.getOrCreateInstance(document.getElementById('githubConfigModal')).hide();
+                    loadProjectGithubAsync();
+                }
+            });
         });
 
         let taskDocRepoBound = false;
@@ -2642,6 +2729,7 @@ $currentModule = 'workspace';
 
 </script>
 
+@include('workspace.teams.partials.user_picker_scripts')
 @endpush
 
 @include('workspace.documentation.partials.asset_modal_file', [
@@ -2649,6 +2737,43 @@ $currentModule = 'workspace';
     'selectedProjectId' => $selectedProjectId,
     'defaultCategory' => '',
 ])
+
+@if ($selectedProject)
+<!-- Modal: Konfigurasi Repository GitHub Proyek -->
+<div class="modal fade" id="githubConfigModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content rounded-4 border-0 shadow-lg p-2">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold"><i class="fa-brands fa-github me-2"></i>Konfigurasi Repository GitHub</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form id="githubConfigForm" action="{{ route('workspace.kanban-task.github.config') }}" method="POST">
+                @csrf
+                <input type="hidden" name="project_id" value="{{ $selectedProject->id }}">
+                <div class="modal-body d-flex flex-column gap-3">
+                    <div>
+                        <label class="form-label fs-7 fw-semibold">Repository (owner/repo atau URL GitHub) <span class="text-danger">*</span></label>
+                        <input type="text" name="repository" id="ghConfigRepoInput" class="form-control font-monospace fs-7" placeholder="contoh: sdn-enterprise/omniinvoice-ai" required>
+                    </div>
+                    <div>
+                        <label class="form-label fs-7 fw-semibold">Default Branch</label>
+                        <input type="text" name="default_branch" id="ghConfigBranchInput" class="form-control font-monospace fs-7" value="main" placeholder="main">
+                    </div>
+                    <div>
+                        <label class="form-label fs-7 fw-semibold">Personal Access Token (Opsional)</label>
+                        <input type="password" name="access_token" id="ghConfigTokenInput" class="form-control font-monospace fs-7" placeholder="Kosongkan jika repo public atau tetap pakai token lama" autocomplete="new-password">
+                        <div class="form-text fs-8 text-muted">Disimpan terenkripsi untuk mengakses repo private atau meningkatkan rate limit GitHub API.</div>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 pt-0">
+                    <button type="button" class="btn btn-light rounded-3 fs-7 fw-semibold" data-bs-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary rounded-3 fs-7 fw-semibold px-4">Simpan Konfigurasi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endif
 @endsection
 
 

@@ -11,7 +11,7 @@ Aplikasi memisahkan secara tegas antara **Autorisasi Level Aplikasi (Global RBAC
 | Aspek | Autorisasi Level Aplikasi (Global RBAC) | Autorisasi Level Project Workspace (Per-Project RBAC) |
 | :--- | :--- | :--- |
 | **Tujuan** | Mengatur akses **menu, modul & fitur aplikasi** secara global untuk semua app | Mengatur **proyek mana saja** yang boleh dilihat user & **aksi/tab apa saja** di dalam tiap `project_id` (**khusus App Workspace**) |
-| **Tabel Lookup** | `users`, `roles`, `permissions`, `model_has_roles`, `role_has_permissions`, `module`, `app` | `workspace_projects`, `workspace_project_members`, `workspace_project_roles`, `workspace_project_permissions`, `workspace_project_module`, `workspace_model_has_role`, `workspace_role_has_permission` |
+| **Tabel Lookup** | `users`, `roles`, `permissions`, `model_has_roles`, `role_has_permissions`, `module`, `app` | `workspace_projects`, `workspace_project_model_has_role`, `workspace_project_roles`, `workspace_project_permissions`, `workspace_project_module`, `workspace_project_role_has_permission` |
 | **Route Guard** | `->can('<app>.<module>.{action}')` / `->can('<app>.<module>.<feature>.{action}')` | `->middleware('project.can:<module>.{action}')` / `project.can:<module>.<feature>.{action}` (`CheckProjectPermission`) |
 | **Jenis Format** | **Module Action** (`app.module.{action}`) & **Module Feature Action** (`app.module.feature.{action}`) | **Module Action** (`module.{action}`) & **Module Feature Action** (`module.feature.{action}`) |
 | **Blade Directive** | `@can(...)`, `@role(...)` (Spatie) | `@canPermissionInProject('...' \| [...], $projectId)` |
@@ -25,12 +25,12 @@ Aplikasi memisahkan secara tegas antara **Autorisasi Level Aplikasi (Global RBAC
 ### Diagram Relasi (ERD)
 ```mermaid
 erDiagram
-    workspace_projects ||--o{ workspace_project_members : "memiliki anggota"
-    users ||--o{ workspace_project_members : "tergabung sebagai"
-    workspace_project_roles ||--o{ workspace_project_members : "menetapkan role (project_role_id)"
-    workspace_project_roles ||--o{ workspace_role_has_permission : "memiliki izin"
+    workspace_projects ||--o{ workspace_project_model_has_role : "memiliki anggota & role"
+    users ||--o{ workspace_project_model_has_role : "tergabung sebagai"
+    workspace_project_roles ||--o{ workspace_project_model_has_role : "menetapkan role (project_role_id)"
+    workspace_project_roles ||--o{ workspace_project_role_has_permission : "memiliki izin"
     workspace_project_module ||--o{ workspace_project_permissions : "1:N (project_module_id)"
-    workspace_project_permissions ||--o{ workspace_role_has_permission : "diberikan ke role"
+    workspace_project_permissions ||--o{ workspace_project_role_has_permission : "diberikan ke role"
 
     workspace_projects {
         bigint id PK
@@ -69,17 +69,17 @@ erDiagram
         datetime2 deleted_at
     }
 
-    workspace_role_has_permission {
+    workspace_project_role_has_permission {
         bigint project_role_id FK
         bigint project_permission_id FK
     }
 
-    workspace_project_members {
+    workspace_project_model_has_role {
         bigint id PK
         bigint project_id FK
-        bigint user_id FK
+        bigint model_id FK "user_id"
+        nvarchar model_type
         bigint project_role_id FK
-        nvarchar project_role
         nvarchar availability_status
     }
 ```
@@ -89,10 +89,10 @@ erDiagram
 2. **`workspace_project_roles`**: Master daftar peran di dalam proyek (mis. `Project Lead`, `Project Manager`, `Lead Backend`, `Frontend Developer`, `QA Engineer`, dll.).
 3. **`workspace_project_module`**: Master daftar modul/tab di dalam proyek (11 tab pada Kanban Task), berelasi **One-to-Many (`1:N`)** ke `workspace_project_permissions` melalui `project_module_id`.
 4. **`workspace_project_permissions`**: Master daftar izin aksi di tiap modul proyek (format `<module-slug>.<aksi>`).
-5. **`workspace_role_has_permission`**: Tabel pivot yang memetakan izin apa saja yang dimiliki oleh setiap `workspace_project_roles`.
-6. **`workspace_project_members`**: Menghubungkan `user_id` ke `project_id` beserta peran proyeknya (`project_role_id` -> `workspace_project_roles.id`). Satu user yang sama dapat memiliki peran berbeda di proyek A dan proyek B.
+5. **`workspace_project_role_has_permission`**: Tabel pivot yang memetakan izin apa saja yang dimiliki oleh setiap `workspace_project_roles`.
+6. **`workspace_project_model_has_role`**: Menghubungkan `model_id` (`user_id`) ke `project_id` beserta peran proyeknya (`project_role_id` -> `workspace_project_roles.id`) dan `availability_status` (hasil konsolidasi `workspace_project_members`). Satu user yang sama dapat memiliki peran berbeda di proyek A dan proyek B.
 
-*(Skrip SQL Server tersedia di `database/sql/db_sdnprojectmanagement_project_auth_ddl.sql` dan `database/sql/db_sdnprojectmanagement_project_auth_seed.sql`).*
+*(Skrip SQL Server tersedia di `database/sql/03_project_authorization/db_sdnprojectmanagement_project_auth_ddl.sql`, `db_sdnprojectmanagement_project_auth_seed.sql`, dan `db_sdnprojectmanagement_consolidate_members_to_model_has_role_ddl.sql`).*
 
 ---
 
@@ -110,7 +110,7 @@ erDiagram
 | 8 | **Board Whiteboard** | `board-whiteboard` | `board-whiteboard.view`, `board-whiteboard.manage` | Tampil tab `#viewWhiteboard`, buat/gambar/simpan/hapus board proyek |
 | 9 | **Setting** | `setting` | `setting.view`, `setting.manage` | Tampil tab `#viewSetting`, kelola pengaturan proyek |
 | 10 | **GitHub Stream** | `github-stream` | `github-stream.view`, `github-stream.sync` | Tampil tab `#viewGithub`, sinkronisasi GitHub stream |
-| 11 | **Overview** | `overview` | `overview.view` | Tampil tab `#viewOverview` |
+| 11 | **Overview** | `overview` | `overview.view`, `overview.manage` | Tampil & kelola konten CMS tab `#viewOverview` |
 
 ---
 
@@ -126,7 +126,7 @@ Request User (Web / AJAX)
 [2] Visibility Filter di Service & Sidebar
    │   └─ ProjectAuthorizationService::getAccessibleProjectIds($user)
    │      ├─ super admin -> null (akses semua proyek)
-   │      └─ User biasa  -> Hanya proyek dimana user = lead_user_id ATAU ada di workspace_project_members / workspace_model_has_role
+   │      └─ User biasa  -> Hanya proyek dimana user = lead_user_id ATAU ada di workspace_project_model_has_role
    ▼
 [3] Route [FE - ASYNC] Guard (->middleware('project.can:<slug>')) -> Cek akses Level Project per partial
    │   └─ CheckProjectPermission mendukung multi-permission ('|') pada partial async Workspace/Documentation

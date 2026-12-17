@@ -88,7 +88,7 @@
                                 <li>
                                     <strong class="text-dark">Autorisasi Proyek (Khusus App Workspace):</strong>
                                     <code>-&gt;middleware('project.can:{PERMISSION_PROJECT}')</code>
-                                    <span class="d-block text-muted">Mengatur akses per proyek melalui <code>workspace_project_members</code>, <code>workspace_project_roles</code>, dan <code>workspace_project_permissions</code>.</span>
+                                    <span class="d-block text-muted">Mengatur akses per proyek melalui <code>workspace_project_model_has_role</code>, <code>workspace_project_roles</code>, dan <code>workspace_project_permissions</code>.</span>
                                 </li>
                             </ul>
                         </div>

@@ -17,6 +17,7 @@ class WorkspaceProject extends Model
         'title',
         'domain',
         'description',
+        'overview_body',
         'category',
         'badge_class',
         'icon',
@@ -41,7 +42,8 @@ class WorkspaceProject extends Model
 
     public function members(): HasMany
     {
-        return $this->hasMany(WorkspaceProjectMember::class, 'project_id');
+        return $this->hasMany(WorkspaceProjectModelHasRole::class, 'project_id')
+            ->where('model_type', User::class);
     }
 
     public function tasks(): HasMany
@@ -57,5 +59,23 @@ class WorkspaceProject extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(WorkspaceDocument::class, 'project_id');
+    }
+
+    /**
+     * Mengembalikan konten HTML Overview proyek (CMS), atau fallback aman dari deskripsi singkat.
+     */
+    public function resolveOverviewBody(): string
+    {
+        $body = trim((string) ($this->overview_body ?? ''));
+        if ($body !== '') {
+            return $body;
+        }
+
+        $desc = trim((string) ($this->description ?? ''));
+        if ($desc !== '') {
+            return '<p>' . nl2br(e($desc)) . '</p>';
+        }
+
+        return '';
     }
 }

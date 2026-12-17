@@ -6,7 +6,7 @@ namespace App\Services\WorkspaceServices\BusinessClass;
 
 use App\Models\User;
 use App\Models\WorkspaceProject;
-use App\Models\WorkspaceProjectMember;
+use App\Models\WorkspaceProjectModelHasRole;
 use App\Models\WorkspaceProjectModule;
 use App\Models\WorkspaceProjectPermission;
 use App\Models\WorkspaceProjectRole;
@@ -46,6 +46,50 @@ class TeamService extends BaseBusinessService
     }
 
     /**
+     * Mencari user untuk dropdown/box Add Team Member berdasarkan nama, username, atau email.
+     */
+    public function search_users(): array
+    {
+        $query = trim((string) $this->getPayloadValue('q', ''));
+        $projectId = (int) $this->getPayloadValue('project_id', 0);
+
+        $existingUserIds = $projectId > 0
+            ? WorkspaceProjectModelHasRole::where('project_id', $projectId)
+                ->where('model_type', User::class)
+                ->pluck('model_id')
+                ->map(fn ($id) => (int) $id)
+                ->all()
+            : [];
+
+        $users = User::query()
+            ->select(['id', 'name', 'username', 'email'])
+            ->when($query !== '', function ($q) use ($query) {
+                $q->where(function ($sub) use ($query) {
+                    $sub->where('name', 'like', "%{$query}%")
+                        ->orWhere('username', 'like', "%{$query}%")
+                        ->orWhere('email', 'like', "%{$query}%");
+                });
+            })
+            ->orderBy('name')
+            ->limit(8)
+            ->get()
+            ->map(function (User $user) use ($existingUserIds) {
+                return [
+                    'id' => (int) $user->id,
+                    'name' => (string) $user->name,
+                    'username' => (string) ($user->username ?? ''),
+                    'email' => (string) ($user->email ?? ''),
+                    'already_member' => in_array((int) $user->id, $existingUserIds, true),
+                ];
+            })
+            ->values();
+
+        return ResponseContract::success_ok('Daftar user ditemukan.', [
+            'users' => $users,
+        ]);
+    }
+
+    /**
      * Mengambil daftar anggota tim proyek beserta beban task aktif secara paginasi.
      */
     public function get_data(): array
@@ -59,12 +103,13 @@ class TeamService extends BaseBusinessService
             $perPage = 10;
         }
 
-        $query = WorkspaceProjectMember::with(['user.roles', 'project'])
+        $query = WorkspaceProjectModelHasRole::with(['user.roles', 'project', 'role'])
+            ->where('model_type', User::class)
             ->orderByDesc('id');
 
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
-                $q->where('project_role', 'like', "%{$search}%")
+                $q->whereHas('role', fn ($rq) => $rq->where('name', 'like', "%{$search}%"))
                     ->orWhereHas('user', function ($uq) use ($search) {
                         $uq->where('name', 'like', "%{$search}%")
                             ->orWhere('email', 'like', "%{$search}%");
@@ -81,7 +126,7 @@ class TeamService extends BaseBusinessService
         }
 
         if ($projectRole !== '' && $projectRole !== 'all') {
-            $query->where('project_role', $projectRole);
+            $query->whereHas('role', fn ($rq) => $rq->where('name', $projectRole));
         }
 
         if ($status !== '' && $status !== 'all') {
@@ -90,7 +135,7 @@ class TeamService extends BaseBusinessService
 
         $members = $query->paginate($perPage);
 
-        $userIds = $members->getCollection()->pluck('user_id')->filter()->unique()->values();
+        $userIds = $members->getCollection()->pluck('model_id')->filter()->unique()->values();
         $taskStats = collect();
         if ($userIds->isNotEmpty()) {
             $taskStats = WorkspaceTask::whereIn('assignee_id', $userIds)
@@ -98,8 +143,8 @@ class TeamService extends BaseBusinessService
                 ->groupBy(fn ($t) => $t->project_id . ':' . $t->assignee_id);
         }
 
-        $members->getCollection()->transform(function (WorkspaceProjectMember $member) use ($taskStats) {
-            $key = $member->project_id . ':' . $member->user_id;
+        $members->getCollection()->transform(function (WorkspaceProjectModelHasRole $member) use ($taskStats) {
+            $key = $member->project_id . ':' . $member->model_id;
             $tasks = $taskStats->get($key, collect());
             $total = $tasks->count();
             $completed = $tasks->where('status', 'completed')->count();
@@ -143,8 +188,9 @@ class TeamService extends BaseBusinessService
             return ResponseContract::bad_request('User yang diinputkan tidak ditemukan atau tidak valid.');
         }
 
-        $exists = WorkspaceProjectMember::where('project_id', $projectId)
-            ->where('user_id', $userId)
+        $exists = WorkspaceProjectModelHasRole::where('project_id', $projectId)
+            ->where('model_id', $userId)
+            ->where('model_type', User::class)
             ->exists();
 
         if ($exists) {
@@ -152,25 +198,22 @@ class TeamService extends BaseBusinessService
         }
 
         $roleName = trim((string) $this->getPayloadValue('project_role', 'Developer'));
-        $roleId = Schema::connection('db_sdnprojectmanagement')->hasTable('workspace_project_roles')
-            ? WorkspaceProjectRole::whereRaw('LOWER(LTRIM(RTRIM(name))) = ?', [strtolower($roleName)])->value('id')
-            : null;
+        $roleId = WorkspaceProjectRole::whereRaw('LOWER(LTRIM(RTRIM(name))) = ?', [strtolower($roleName)])->value('id')
+            ?? WorkspaceProjectRole::orderBy('id')->value('id');
 
-        $payload = [
-            'project_id' => $projectId,
-            'user_id' => $userId,
-            'project_role' => $roleName,
-            'availability_status' => (string) $this->getPayloadValue('availability_status', 'online'),
-        ];
-
-        if (Schema::connection('db_sdnprojectmanagement')->hasColumn('workspace_project_members', 'project_role_id')) {
-            $payload['project_role_id'] = $roleId;
+        if (! $roleId) {
+            return ResponseContract::bad_request('Role proyek tidak ditemukan di master workspace_project_roles.');
         }
 
-        $member = WorkspaceProjectMember::create($payload);
-        $this->syncWorkspaceModelHasRole($projectId, $userId, $roleId ? (int) $roleId : null);
+        $member = WorkspaceProjectModelHasRole::create([
+            'project_role_id' => (int) $roleId,
+            'project_id' => $projectId,
+            'model_type' => User::class,
+            'model_id' => $userId,
+            'availability_status' => (string) $this->getPayloadValue('availability_status', 'online'),
+        ]);
 
-        return ResponseContract::created('Anggota tim berhasil ditambahkan ke proyek.', $member);
+        return ResponseContract::created('Anggota tim berhasil ditambahkan ke proyek.', $member->load('role'));
     }
 
     /**
@@ -178,17 +221,18 @@ class TeamService extends BaseBusinessService
      */
     public function update(): array
     {
-        $member = WorkspaceProjectMember::find((int) $this->getPayloadValue('member_id'));
+        $member = WorkspaceProjectModelHasRole::with('role')->find((int) $this->getPayloadValue('member_id'));
 
         if (! $member) {
             return ResponseContract::not_found('Data anggota tim tidak ditemukan.');
         }
 
         $projectId = (int) $this->getPayloadValue('project_id', $member->project_id);
-        $userId = (int) $this->getPayloadValue('user_id', $member->user_id);
+        $userId = (int) $this->getPayloadValue('user_id', $member->model_id);
 
-        $duplicate = WorkspaceProjectMember::where('project_id', $projectId)
-            ->where('user_id', $userId)
+        $duplicate = WorkspaceProjectModelHasRole::where('project_id', $projectId)
+            ->where('model_id', $userId)
+            ->where('model_type', User::class)
             ->where('id', '!=', $member->id)
             ->exists();
 
@@ -196,26 +240,18 @@ class TeamService extends BaseBusinessService
             return ResponseContract::bad_request('Pengguna tersebut sudah terdaftar pada proyek yang dipilih.');
         }
 
-        $roleName = trim((string) $this->getPayloadValue('project_role', $member->project_role));
-        $roleId = Schema::connection('db_sdnprojectmanagement')->hasTable('workspace_project_roles')
-            ? WorkspaceProjectRole::whereRaw('LOWER(LTRIM(RTRIM(name))) = ?', [strtolower($roleName)])->value('id')
-            : null;
+        $roleName = trim((string) $this->getPayloadValue('project_role', $member->role?->name ?? 'Developer'));
+        $roleId = WorkspaceProjectRole::whereRaw('LOWER(LTRIM(RTRIM(name))) = ?', [strtolower($roleName)])->value('id')
+            ?? $member->project_role_id;
 
-        $payload = [
+        $member->update([
+            'project_role_id' => (int) $roleId,
             'project_id' => $projectId,
-            'user_id' => $userId,
-            'project_role' => $roleName,
+            'model_id' => $userId,
             'availability_status' => (string) $this->getPayloadValue('availability_status', $member->availability_status),
-        ];
+        ]);
 
-        if (Schema::connection('db_sdnprojectmanagement')->hasColumn('workspace_project_members', 'project_role_id')) {
-            $payload['project_role_id'] = $roleId;
-        }
-
-        $member->update($payload);
-        $this->syncWorkspaceModelHasRole($projectId, $userId, $roleId ? (int) $roleId : null);
-
-        return ResponseContract::success_ok('Data anggota tim berhasil diperbarui.', $member);
+        return ResponseContract::success_ok('Data anggota tim berhasil diperbarui.', $member->load('role'));
     }
 
     /**
@@ -223,42 +259,15 @@ class TeamService extends BaseBusinessService
      */
     public function destroy(): array
     {
-        $member = WorkspaceProjectMember::find((int) $this->getPayloadValue('member_id'));
+        $member = WorkspaceProjectModelHasRole::find((int) $this->getPayloadValue('member_id'));
 
         if (! $member) {
             return ResponseContract::not_found('Data anggota tim tidak ditemukan.');
         }
 
         $member->delete();
-        $this->syncWorkspaceModelHasRole((int) $member->project_id, (int) $member->user_id, null);
 
         return ResponseContract::success_ok('Anggota tim berhasil dihapus dari proyek.');
-    }
-
-    /**
-     * Menyinkronkan peran anggota proyek ke tabel workspace_model_has_role.
-     */
-    protected function syncWorkspaceModelHasRole(int $projectId, int $userId, ?int $roleId): void
-    {
-        if (! ProjectAuthorizationService::hasModelHasRoleTable() || $projectId <= 0 || $userId <= 0) {
-            return;
-        }
-
-        $conn = DB::connection('db_sdnprojectmanagement');
-        $conn->table('workspace_model_has_role')
-            ->where('project_id', $projectId)
-            ->where('model_id', $userId)
-            ->where('model_type', User::class)
-            ->delete();
-
-        if ($roleId) {
-            $conn->table('workspace_model_has_role')->insert([
-                'project_role_id' => $roleId,
-                'project_id' => $projectId,
-                'model_type' => User::class,
-                'model_id' => $userId,
-            ]);
-        }
     }
 
     /**
@@ -296,8 +305,25 @@ class TeamService extends BaseBusinessService
                 ->get()
                 ->groupBy('group_name');
 
+        // Urutkan permission per modul: module.{action} (<=2 segmen) terlebih dahulu, lalu module.feature.{action}
+        $permissionGroups = $permissionGroups->map(function ($perms) {
+            return collect($perms)->sortBy(function ($perm) {
+                $slug = strtolower(trim((string) ($perm->slug ?? $perm->name ?? '')));
+                $segments = explode('.', $slug);
+                $tier = count($segments) <= 2 ? 0 : 1;
+
+                return sprintf('%d-%02d-%s', $tier, count($segments), $slug);
+            })->values();
+        });
+
+        $selectedRoleId = (int) $this->getPayloadValue('role_id', 0);
+        $selectedRole = $selectedRoleId > 0
+            ? $roles->firstWhere('id', $selectedRoleId)
+            : null;
+
         return ResponseContract::success_ok('Data izin role proyek dimuat.', [
             'roles' => $roles,
+            'selectedRole' => $selectedRole,
             'permissionModules' => $permissionModules,
             'permissionGroups' => $permissionGroups,
         ]);

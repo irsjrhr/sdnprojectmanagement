@@ -798,21 +798,125 @@ $currentModule = 'workspace';
             });
         }
 
-        function loadKanbanProjectRolePermissionsAsync() {
+        let selectedProjectRoleId = null;
+
+        function syncSingleRoleMatrixControls() {
+            const $all = $('.single-role-perm-chk');
+            if (!$all.length) return;
+
+            const checkedCount = $all.filter(':checked').length;
+            $('#singleRoleAssignedCounter').text(`${checkedCount}/${$all.length} aktif`);
+
+            $('.single-role-module-toggle').each(function() {
+                const modKey = $(this).data('module-key');
+                const $modChks = $(`.single-role-perm-chk[data-module-key="${modKey}"]`);
+                const modTotal = $modChks.length;
+                const modChecked = $modChks.filter(':checked').length;
+                $(this).prop('checked', modTotal > 0 && modTotal === modChecked);
+            });
+        }
+
+        function loadKanbanProjectRolePermissionsAsync(roleId = null) {
+            selectedProjectRoleId = roleId ? Number(roleId) : null;
+            const payload = selectedProjectRoleId
+                ? { role_id: selectedProjectRoleId }
+                : { view_mode: 'cards' };
+
             AppApi.loadHtml(
-                "{{ route('workspace.teams.role-permissions.async') }}", {},
-                '#kanbanProjectRolePermissionsContainer'
+                "{{ route('workspace.teams.role-permissions.async') }}",
+                payload,
+                '#kanbanProjectRolePermissionsContainer',
+                {
+                    onSuccess: function() {
+                        syncSingleRoleMatrixControls();
+                    }
+                }
             );
         }
 
         $(document).on('click', '#btnRefreshProjectRolePerms', function() {
-            loadKanbanProjectRolePermissionsAsync();
+            loadKanbanProjectRolePermissionsAsync(selectedProjectRoleId);
+        });
+
+        $(document).on('click', '.project-role-card', function() {
+            const roleId = $(this).data('role-id');
+            if (roleId) {
+                loadKanbanProjectRolePermissionsAsync(roleId);
+            }
+        });
+
+        $(document).on('click', '.btn-back-to-role-cards', function() {
+            loadKanbanProjectRolePermissionsAsync(null);
+        });
+
+        $(document).on('input', '#searchProjectRoleCardDom', function() {
+            const q = ($(this).val() || '').trim().toLowerCase();
+            let visible = 0;
+            $('.project-role-card-col').each(function() {
+                const match = q === '' || (($(this).data('role-search') || '').toString().includes(q));
+                this.classList.toggle('d-none', !match);
+                if (match) visible++;
+            });
+            $('#projectRoleCardsVisibleCount').text(visible);
+            $('#projectRoleCardsEmpty').toggleClass('d-none', visible > 0);
+        });
+
+        $(document).on('input', '#searchSingleRoleModulesDom', function() {
+            const q = ($(this).val() || '').trim().toLowerCase();
+            $('.single-role-module-col').each(function() {
+                const modName = ($(this).data('module-name') || '').toString();
+                const modMatches = q !== '' && modName.includes(q);
+                let visibleRows = 0;
+
+                $(this).find('.single-role-perm-row').each(function() {
+                    const permSearch = ($(this).data('perm-search') || '').toString();
+                    const match = q === '' || modMatches || permSearch.includes(q);
+                    this.classList.toggle('d-none', !match);
+                    if (match) visibleRows++;
+                });
+
+                this.classList.toggle('d-none', visibleRows === 0);
+            });
+        });
+
+        $(document).on('input', '.single-role-card-perm-search', function() {
+            const q = ($(this).val() || '').trim().toLowerCase();
+            const $card = $(this).closest('.card');
+            let visible = 0;
+            $card.find('.single-role-perm-row').each(function() {
+                const permSearch = ($(this).data('perm-search') || '').toString();
+                const match = q === '' || permSearch.includes(q);
+                this.classList.toggle('d-none', !match);
+                if (match) visible++;
+            });
+            $card.find('.single-role-card-empty').toggleClass('d-none', visible > 0);
+        });
+
+        $(document).on('change', '.single-role-module-toggle', function() {
+            const modKey = $(this).data('module-key');
+            const checked = $(this).is(':checked');
+            $(`.single-role-perm-chk[data-module-key="${modKey}"]`).prop('checked', checked);
+            syncSingleRoleMatrixControls();
+        });
+
+        $(document).on('change', '.single-role-perm-chk', syncSingleRoleMatrixControls);
+
+        $(document).on('click', '#btnSelectAllSingleRolePerms', function() {
+            $('.single-role-perm-chk').prop('checked', true);
+            syncSingleRoleMatrixControls();
+        });
+
+        $(document).on('click', '#btnClearAllSingleRolePerms', function() {
+            $('.single-role-perm-chk').prop('checked', false);
+            syncSingleRoleMatrixControls();
         });
 
         $(document).on('submit', '.form-sync-project-role-perm', function(e) {
             e.preventDefault();
             const formEl = this;
-            const $btn = $(formEl).find('button[type="submit"]').first();
+            const $btn = (e.originalEvent && e.originalEvent.submitter)
+                ? $(e.originalEvent.submitter)
+                : $(formEl).find('button[type="submit"]').first();
             const origHtml = $btn.html();
             $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menyimpan...');
 

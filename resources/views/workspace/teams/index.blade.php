@@ -102,11 +102,7 @@
                             @endforeach
                         </select>
                     </div>
-                    <div>
-                        <label class="form-label fs-7 fw-semibold">Team Member (Nama / Username / Email) <span class="text-danger">*</span></label>
-                        <input type="text" name="user_identifier" class="form-control fs-7" placeholder="Ketik nama, username, atau email user..." autocomplete="off" required>
-                        <div class="form-text fs-8 text-muted">Sistem akan memvalidasi apakah user terdaftar sebelum menambahkan ke proyek.</div>
-                    </div>
+                    @include('workspace.teams.partials.user_picker')
                     <div class="row g-2">
                         <div class="col-md-7">
                             <label class="form-label fs-7 fw-semibold">Project Role <span class="text-danger">*</span></label>
@@ -194,6 +190,7 @@
 @endsection
 
 @push('scripts')
+@include('workspace.teams.partials.user_picker_scripts')
 <script>
 $(function () {
     const asyncUrl = "{{ route('workspace.teams.async') }}";

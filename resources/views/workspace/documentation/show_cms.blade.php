@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @php
-    $docTypeLower = strtolower((string) $document->doc_type);
+    $docTypeLower = $document->resolveDocTypeSlug();
     $docTypeUpper = strtoupper($docTypeLower ?: 'DOC');
     $pageTitle = $document->doc_code . ' — ' . $document->title . ' - Syncboard';
     $currentPage = match ($docTypeLower) {

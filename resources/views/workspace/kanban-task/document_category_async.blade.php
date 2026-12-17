@@ -18,7 +18,7 @@
             $notes = $content['notes'] ?? '';
             $hasFile = !empty($doc->file_path ?: ($content['file_path'] ?? null));
             $revisions = max(1, (int) ($doc->versions_count ?? 1));
-            $catUpper = strtoupper((string) $doc->doc_type);
+            $catUpper = strtoupper($doc->resolveDocTypeSlug());
             $docMode = $doc->resolveContentMode();
         @endphp
         <div class="list-group-item px-4 py-3 d-flex flex-wrap align-items-center justify-content-between gap-2">

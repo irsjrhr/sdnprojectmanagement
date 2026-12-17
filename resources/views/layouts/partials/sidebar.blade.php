@@ -106,6 +106,39 @@ $sidebarMenu = [
 ],
 ],
 ],
+[
+'section_title' => 'Project RBAC',
+'items' => [
+[
+'title' => 'Project Role',
+'url' => route('master.project-role'),
+'icon' => 'fa-solid fa-user-shield',
+'active' => in_array($currentPage, ['master-project-role', 'project-role']),
+'permission' => 'master.project-role.view',
+],
+[
+'title' => 'Project Module',
+'url' => route('master.project-module'),
+'icon' => 'fa-solid fa-cubes',
+'active' => in_array($currentPage, ['master-project-module', 'project-module']),
+'permission' => 'master.project-module.view',
+],
+[
+'title' => 'Project Permission',
+'url' => route('master.project-permission'),
+'icon' => 'fa-solid fa-key',
+'active' => in_array($currentPage, ['master-project-permission', 'project-permission']),
+'permission' => 'master.project-permission.view',
+],
+[
+'title' => 'Project Auth Matrix',
+'url' => route('master.project-active-authorization'),
+'icon' => 'fa-solid fa-diagram-project',
+'active' => in_array($currentPage, ['master-project-active-authorization', 'project-active-authorization']),
+'permission' => 'master.project-active-authorization.view',
+],
+],
+],
 ],
 ];
 break;
@@ -429,11 +462,12 @@ $sidebarMenu = [
     $items = [];
     try {
         $currentUserId = auth()->id();
-        $members = \App\Models\WorkspaceProjectMember::with('user:id,name,email')
-            ->when($currentUserId, fn ($q) => $q->where('user_id', '!=', $currentUserId))
+        $members = \App\Models\WorkspaceProjectModelHasRole::with('user:id,name,email')
+            ->where('model_type', \App\Models\User::class)
+            ->when($currentUserId, fn ($q) => $q->where('model_id', '!=', $currentUserId))
             ->orderByDesc('id')
             ->get()
-            ->unique('user_id')
+            ->unique('model_id')
             ->take(5);
 
         foreach ($members as $m) {

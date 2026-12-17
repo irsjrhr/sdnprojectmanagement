@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Workspace\Documentation;
 
 use App\Http\Controllers\Controller;
-use App\Models\WorkspaceDocumentTemplate;
+use App\Models\WorkspaceDocumentType;
+use App\Services\WorkspaceServices\BusinessClass\DocumentService;
 use App\Services\WorkspaceServices\FaceCade\DocumentTemplateFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -59,9 +61,13 @@ class DocumentTemplateController extends Controller
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         try {
+            $allowedSlugs = $this->allowedDocTypeSlugs();
+
             $validated = $request->validate([
-                'doc_type' => 'required|in:brd,prd,fsd,erd,blueprint,other',
-                'template_code' => 'nullable|string|max:50',
+                'doc_type' => ['required_without:doc_types', 'nullable', 'string', Rule::in($allowedSlugs)],
+                'doc_types' => ['required_without:doc_type', 'nullable', 'array', 'min:1'],
+                'doc_types.*' => ['string', Rule::in($allowedSlugs)],
+                'template_code' => 'nullable|string|max:60',
                 'title' => 'required|string|max:200',
                 'description' => 'nullable|string|max:500',
                 'sort_order' => 'nullable|integer|min:0',
@@ -99,12 +105,16 @@ class DocumentTemplateController extends Controller
      * Memperbarui metadata template dokumen melalui DocumentTemplateFacade.
      * @route PUT /workspace/documentation/api-data/document-templates/{template} (workspace.documentation.document-templates.update)
      */
-    public function update(Request $request, WorkspaceDocumentTemplate $template): RedirectResponse|JsonResponse
+    public function update(Request $request, int|string $template): RedirectResponse|JsonResponse
     {
         try {
+            $allowedSlugs = $this->allowedDocTypeSlugs();
+
             $validated = $request->validate([
-                'doc_type' => 'required|in:brd,prd,fsd,erd,blueprint,other',
-                'template_code' => 'required|string|max:50',
+                'doc_type' => ['required_without:doc_types', 'nullable', 'string', Rule::in($allowedSlugs)],
+                'doc_types' => ['required_without:doc_type', 'nullable', 'array', 'min:1'],
+                'doc_types.*' => ['string', Rule::in($allowedSlugs)],
+                'template_code' => 'required|string|max:60',
                 'title' => 'required|string|max:200',
                 'description' => 'nullable|string|max:500',
                 'sort_order' => 'nullable|integer|min:0',
@@ -112,7 +122,7 @@ class DocumentTemplateController extends Controller
                 'is_active' => 'nullable|boolean',
             ]);
 
-            $validated['template_id'] = $template->id;
+            $validated['template_id'] = (int) $template;
             $validated['is_default'] = $request->boolean('is_default');
             $validated['is_active'] = $request->boolean('is_active');
             $validated['user_id'] = $request->user()?->id;
@@ -143,11 +153,11 @@ class DocumentTemplateController extends Controller
      * Menduplikasi template dokumen menjadi varian baru.
      * @route POST /workspace/documentation/api-data/document-templates/{template}/clone (workspace.documentation.document-templates.clone)
      */
-    public function clone(Request $request, WorkspaceDocumentTemplate $template): RedirectResponse|JsonResponse
+    public function clone(Request $request, int|string $template): RedirectResponse|JsonResponse
     {
         try {
             $res = DocumentTemplateFacade::execute('clone', [
-                'template_id' => $template->id,
+                'template_id' => (int) $template,
                 'user_id' => $request->user()?->id,
             ]);
 
@@ -165,10 +175,10 @@ class DocumentTemplateController extends Controller
      * Menghapus template dokumen melalui DocumentTemplateFacade.
      * @route DELETE /workspace/documentation/api-data/document-templates/{template} (workspace.documentation.document-templates.destroy)
      */
-    public function destroy(Request $request, WorkspaceDocumentTemplate $template): RedirectResponse|JsonResponse
+    public function destroy(Request $request, int|string $template): RedirectResponse|JsonResponse
     {
         try {
-            $res = DocumentTemplateFacade::execute('destroy', ['template_id' => $template->id]);
+            $res = DocumentTemplateFacade::execute('destroy', ['template_id' => (int) $template]);
 
             return $this->crudResponse($request, $res, 'workspace.documentation.document-templates', 'Gagal menghapus template dokumen.');
         } catch (ValidationException $e) {
@@ -184,5 +194,22 @@ class DocumentTemplateController extends Controller
 
             return redirect()->back()->with('error', $e->getMessage());
         }
+    }
+
+    /**
+     * Mengambil daftar slug document_type yang valid (dinamis dari DB atau fallback).
+     *
+     * @return array<int, string>
+     */
+    protected function allowedDocTypeSlugs(): array
+    {
+        if (DocumentService::hasMasterDocTypeTable()) {
+            $slugs = WorkspaceDocumentType::where('is_active', true)->pluck('slug')->all();
+            if (! empty($slugs)) {
+                return $slugs;
+            }
+        }
+
+        return ['brd', 'prd', 'fsd', 'erd', 'blueprint', 'overview', 'assets', 'other'];
     }
 }

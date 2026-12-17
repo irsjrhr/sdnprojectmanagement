@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Workspace\Documentation;
 
 use App\Http\Controllers\Controller;
+use App\Models\WorkspaceDocument;
 use App\Services\WorkspaceServices\FaceCade\DocumentFacade;
+use App\Services\WorkspaceServices\ProjectAuthorizationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -72,6 +74,16 @@ class TrackingVersionController extends Controller
             'version' => 'nullable|string|max:30',
             'changelog' => 'nullable|string|max:2000',
         ]);
+
+        $doc = WorkspaceDocument::find((int) $validated['document_id']);
+        if (! app(ProjectAuthorizationService::class)->canDocumentAction($request->user(), (int) ($doc?->project_id ?? 0), 'bump')) {
+            $message = 'Anda tidak memiliki izin proyek (documentation.upload) untuk merilis versi dokumen ini.';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $message], 403);
+            }
+
+            return redirect()->back()->with('error', $message);
+        }
 
         $validated['released_by'] = $request->user()?->id;
         $res = DocumentFacade::execute('bumpVersion', $validated);

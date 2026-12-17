@@ -5,7 +5,7 @@ namespace App\Http\Middleware;
 use App\Models\WorkspaceBoard;
 use App\Models\WorkspaceDocument;
 use App\Models\WorkspaceProject;
-use App\Models\WorkspaceProjectMember;
+use App\Models\WorkspaceProjectModelHasRole;
 use App\Models\WorkspaceTask;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
 use Closure;
@@ -103,7 +103,7 @@ class CheckProjectPermission
         }
 
         $memberParam = $request->route('member');
-        if ($memberParam instanceof WorkspaceProjectMember) {
+        if ($memberParam instanceof WorkspaceProjectModelHasRole) {
             return (int) $memberParam->project_id;
         }
 

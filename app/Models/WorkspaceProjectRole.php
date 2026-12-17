@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class WorkspaceProjectRole extends Model
 {
@@ -27,9 +28,14 @@ class WorkspaceProjectRole extends Model
     {
         return $this->belongsToMany(
             WorkspaceProjectPermission::class,
-            'workspace_role_has_permission',
+            'workspace_project_role_has_permission',
             'project_role_id',
             'project_permission_id'
         );
+    }
+
+    public function modelRoles(): HasMany
+    {
+        return $this->hasMany(WorkspaceProjectModelHasRole::class, 'project_role_id');
     }
 }

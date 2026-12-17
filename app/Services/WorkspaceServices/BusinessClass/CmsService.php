@@ -5,11 +5,14 @@ declare(strict_types=1);
 namespace App\Services\WorkspaceServices\BusinessClass;
 
 use App\Models\User;
+use App\Models\WorkspaceCmsTemplate;
 use App\Models\WorkspaceDocument;
 use App\Models\WorkspaceDocumentTemplate;
+use App\Models\WorkspaceProject;
 use App\Services\Core\Pattern\BaseBusinessService;
 use App\Services\Core\Pattern\ResponseContract;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 
 class CmsService extends BaseBusinessService
@@ -17,6 +20,10 @@ class CmsService extends BaseBusinessService
     public const SOURCE_DOCUMENTS = 'documents';
 
     public const SOURCE_TEMPLATES = 'templates';
+
+    public const SOURCE_PROJECTS = 'projects';
+
+    protected static ?bool $hasProjectOverviewCol = null;
 
     /**
      * Memetakan doc_source ke definisi sumber tabel & metadata.
@@ -32,11 +39,29 @@ class CmsService extends BaseBusinessService
                 'table' => 'workspace_documents',
             ],
             self::SOURCE_TEMPLATES => [
-                'label' => 'Document Template',
-                'model' => WorkspaceDocumentTemplate::class,
-                'table' => 'workspace_documents_template',
+                'label' => 'CMS Template',
+                'model' => WorkspaceCmsTemplate::class,
+                'table' => 'workspace_cms_templates',
+            ],
+            self::SOURCE_PROJECTS => [
+                'label' => 'Project Overview',
+                'model' => WorkspaceProject::class,
+                'table' => 'workspace_projects',
             ],
         ];
+    }
+
+    /**
+     * Memeriksa apakah kolom overview_body sudah tersedia di tabel workspace_projects.
+     */
+    public static function hasProjectOverviewColumn(): bool
+    {
+        if (self::$hasProjectOverviewCol === null) {
+            self::$hasProjectOverviewCol = Schema::connection('db_sdnprojectmanagement')
+                ->hasColumn('workspace_projects', 'overview_body');
+        }
+
+        return self::$hasProjectOverviewCol;
     }
 
     /**
@@ -49,22 +74,38 @@ class CmsService extends BaseBusinessService
         $id = (int) $this->getPayloadValue('id', 0);
 
         if (! isset(self::sourceMap()[$docSource])) {
-            return ResponseContract::error_bad_request("Sumber dokumen '{$docSource}' tidak dikenali.");
+            return ResponseContract::bad_request("Sumber dokumen '{$docSource}' tidak dikenali.");
         }
 
         if ($id <= 0) {
-            return ResponseContract::error_bad_request('Parameter ?id={id_doc} wajib diisi dan valid.');
+            return ResponseContract::bad_request('Parameter ?id={id_doc} wajib diisi dan valid.');
         }
 
         if ($docSource === self::SOURCE_TEMPLATES) {
-            $template = WorkspaceDocumentTemplate::find($id);
-            if (! $template) {
-                return ResponseContract::error_not_found('Template dokumen tidak ditemukan.');
-            }
+            if (DocumentService::hasCmsTemplateTables()) {
+                $template = WorkspaceCmsTemplate::with('documentTypes:id,slug')->find($id);
+                if (! $template) {
+                    return ResponseContract::not_found('Template CMS tidak ditemukan.');
+                }
 
-            $recordType = strtolower((string) $template->doc_type);
-            if ($docType !== '' && $recordType !== $docType) {
-                return ResponseContract::error_bad_request("Tipe dokumen '{$docType}' tidak cocok dengan template ({$recordType}).");
+                $linkedSlugs = $template->documentTypes->pluck('slug')->map(fn ($s) => strtolower((string) $s))->all();
+                $recordType = $docType !== '' && in_array($docType, $linkedSlugs, true)
+                    ? $docType
+                    : ($linkedSlugs[0] ?? 'other');
+
+                if ($docType !== '' && ! empty($linkedSlugs) && ! in_array($docType, $linkedSlugs, true)) {
+                    return ResponseContract::bad_request("Tipe dokumen '{$docType}' tidak terhubung dengan template ini.");
+                }
+            } else {
+                $template = WorkspaceDocumentTemplate::find($id);
+                if (! $template) {
+                    return ResponseContract::not_found('Template dokumen tidak ditemukan.');
+                }
+
+                $recordType = strtolower((string) $template->doc_type);
+                if ($docType !== '' && $recordType !== $docType) {
+                    return ResponseContract::bad_request("Tipe dokumen '{$docType}' tidak cocok dengan template ({$recordType}).");
+                }
             }
 
             return ResponseContract::success_ok('Data CMS template dimuat.', [
@@ -82,14 +123,39 @@ class CmsService extends BaseBusinessService
             ]);
         }
 
-        $document = WorkspaceDocument::with('project:id,code,title')->find($id);
-        if (! $document) {
-            return ResponseContract::error_not_found('Dokumen tidak ditemukan.');
+        if ($docSource === self::SOURCE_PROJECTS) {
+            $project = WorkspaceProject::find($id);
+            if (! $project) {
+                return ResponseContract::not_found('Proyek tidak ditemukan.');
+            }
+
+            if ($docType !== '' && $docType !== 'overview') {
+                return ResponseContract::bad_request("Tipe CMS proyek '{$docType}' tidak valid. Gunakan 'overview'.");
+            }
+
+            return ResponseContract::success_ok('Data CMS overview proyek dimuat.', [
+                'docSource' => $docSource,
+                'docType' => 'overview',
+                'id' => (int) $project->id,
+                'code' => (string) $project->code,
+                'title' => (string) $project->title,
+                'subtitle' => 'Project Overview — ' . ($project->category ?: 'Workspace Project'),
+                'contentBody' => $project->resolveOverviewBody(),
+                'backUrl' => route('workspace.kanban-task', ['project_id' => $project->id, 'tab' => 'overview-async']),
+                'backLabel' => 'Kembali ke Project Overview',
+                'supportsTemplates' => true,
+                'projectId' => (int) $project->id,
+            ]);
         }
 
-        $recordType = strtolower((string) $document->doc_type);
+        $document = WorkspaceDocument::with(['project:id,code,title', 'documentType:id,slug,name'])->find($id);
+        if (! $document) {
+            return ResponseContract::not_found('Dokumen tidak ditemukan.');
+        }
+
+        $recordType = $document->resolveDocTypeSlug();
         if ($docType !== '' && $recordType !== $docType) {
-            return ResponseContract::error_bad_request("Tipe dokumen '{$docType}' tidak cocok dengan dokumen ({$recordType}).");
+            return ResponseContract::bad_request("Tipe dokumen '{$docType}' tidak cocok dengan dokumen ({$recordType}).");
         }
 
         $backUrl = match ($recordType) {
@@ -128,19 +194,33 @@ class CmsService extends BaseBusinessService
         $userId = $this->getPayloadValue('user_id') ?? auth()->id();
 
         if (! isset(self::sourceMap()[$docSource])) {
-            return ResponseContract::error_bad_request("Sumber dokumen '{$docSource}' tidak dikenali.");
+            return ResponseContract::bad_request("Sumber dokumen '{$docSource}' tidak dikenali.");
         }
 
         if ($docSource === self::SOURCE_TEMPLATES) {
-            $template = WorkspaceDocumentTemplate::find($id);
-            if (! $template) {
-                return ResponseContract::error_not_found('Template dokumen tidak ditemukan.');
-            }
+            if (DocumentService::hasCmsTemplateTables()) {
+                $template = WorkspaceCmsTemplate::with('documentTypes:id,slug')->find($id);
+                if (! $template) {
+                    return ResponseContract::not_found('Template CMS tidak ditemukan.');
+                }
 
-            if ($docType !== '' && strtolower((string) $template->doc_type) !== $docType) {
-                throw ValidationException::withMessages([
-                    'doc_type' => 'Tipe template tidak sesuai dengan record.',
-                ]);
+                $linkedSlugs = $template->documentTypes->pluck('slug')->map(fn ($s) => strtolower((string) $s))->all();
+                if ($docType !== '' && ! empty($linkedSlugs) && ! in_array($docType, $linkedSlugs, true)) {
+                    throw ValidationException::withMessages([
+                        'doc_type' => 'Tipe template tidak terhubung dengan record CMS template ini.',
+                    ]);
+                }
+            } else {
+                $template = WorkspaceDocumentTemplate::find($id);
+                if (! $template) {
+                    return ResponseContract::not_found('Template dokumen tidak ditemukan.');
+                }
+
+                if ($docType !== '' && strtolower((string) $template->doc_type) !== $docType) {
+                    throw ValidationException::withMessages([
+                        'doc_type' => 'Tipe template tidak sesuai dengan record.',
+                    ]);
+                }
             }
 
             $template->update([
@@ -155,12 +235,39 @@ class CmsService extends BaseBusinessService
             ]);
         }
 
-        $document = WorkspaceDocument::find($id);
-        if (! $document) {
-            return ResponseContract::error_not_found('Dokumen tidak ditemukan.');
+        if ($docSource === self::SOURCE_PROJECTS) {
+            $project = WorkspaceProject::find($id);
+            if (! $project) {
+                return ResponseContract::not_found('Proyek tidak ditemukan.');
+            }
+
+            if ($docType !== '' && $docType !== 'overview') {
+                throw ValidationException::withMessages([
+                    'doc_type' => 'Tipe CMS proyek tidak sesuai.',
+                ]);
+            }
+
+            if (! self::hasProjectOverviewColumn()) {
+                return ResponseContract::bad_request('Kolom overview_body belum tersedia pada tabel workspace_projects. Jalankan DDL terlebih dahulu.');
+            }
+
+            $project->update([
+                'overview_body' => $contentBody,
+            ]);
+
+            return ResponseContract::success_ok("Konten Overview proyek '{$project->code}' berhasil disimpan.", [
+                'id' => (int) $project->id,
+                'content_body' => $contentBody,
+                'updated_at' => $project->updated_at?->format('d M Y, H:i'),
+            ]);
         }
 
-        if ($docType !== '' && strtolower((string) $document->doc_type) !== $docType) {
+        $document = WorkspaceDocument::with('documentType:id,slug')->find($id);
+        if (! $document) {
+            return ResponseContract::not_found('Dokumen tidak ditemukan.');
+        }
+
+        if ($docType !== '' && $document->resolveDocTypeSlug() !== $docType) {
             throw ValidationException::withMessages([
                 'doc_type' => 'Tipe dokumen tidak sesuai dengan record.',
             ]);
@@ -191,7 +298,6 @@ class CmsService extends BaseBusinessService
             'updated_at' => $document->updated_at?->format('d M Y, H:i'),
         ]);
     }
-
     /**
      * Memeriksa hak akses CMS untuk user terhadap {doc_source}, {doc_type}, dan record ID.
      */
@@ -215,13 +321,29 @@ class CmsService extends BaseBusinessService
                 : ($user->can('workspace.documentation.templates.manage') || $user->can('workspace.documentation.templates.view'));
         }
 
+        if ($docSource === self::SOURCE_PROJECTS) {
+            $project = WorkspaceProject::find($id);
+            if (! $project) {
+                return false;
+            }
+
+            if (! $user->can('workspace.kanban-task.view')) {
+                return false;
+            }
+
+            return $requireEdit
+                ? $projAuth->canPermissionInProject($user, (int) $project->id, ['overview.manage', 'setting.manage'])
+                : $projAuth->canPermissionInProject($user, (int) $project->id, ['overview.view', 'overview.manage', 'setting.manage']);
+        }
+
         if ($docSource === self::SOURCE_DOCUMENTS) {
-            $doc = WorkspaceDocument::find($id);
+            $doc = WorkspaceDocument::with('documentType:id,slug')->find($id);
             if (! $doc) {
                 return false;
             }
 
-            $moduleKey = strtolower((string) $doc->doc_type) === 'blueprint' ? 'blueprints' : strtolower((string) $doc->doc_type);
+            $docSlug = $doc->resolveDocTypeSlug();
+            $moduleKey = $docSlug === 'blueprint' ? 'blueprints' : $docSlug;
             $hasAppAccess = $requireEdit
                 ? ($user->can("workspace.documentation.{$moduleKey}.manage") || $user->can("workspace.documentation.{$moduleKey}.view"))
                 : ($user->can("workspace.documentation.{$moduleKey}.view") || $user->can('workspace.kanban-task.view'));

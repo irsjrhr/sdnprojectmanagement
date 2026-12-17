@@ -57,7 +57,7 @@ class DocumentCommentService extends BaseBusinessService
             WorkspaceDocumentComment::TARGET_DOCUMENT,
             WorkspaceDocumentComment::TARGET_TEMPLATE,
         ], true)) {
-            return ResponseContract::error_bad_request('Target komentar tidak valid.');
+            return ResponseContract::bad_request('Target komentar tidak valid.');
         }
 
         $baseQuery = WorkspaceDocumentComment::where('target_type', $targetType)
@@ -97,13 +97,13 @@ class DocumentCommentService extends BaseBusinessService
     public function get_comment_item(): array
     {
         if (! self::hasCommentsTable()) {
-            return ResponseContract::error_bad_request('Tabel komentar belum tersedia di database.');
+            return ResponseContract::bad_request('Tabel komentar belum tersedia di database.');
         }
 
         $commentId = (int) $this->getPayloadValue('comment_id', 0);
         $comment = WorkspaceDocumentComment::find($commentId);
         if (! $comment) {
-            return ResponseContract::error_not_found('Komentar tidak ditemukan.');
+            return ResponseContract::not_found('Komentar tidak ditemukan.');
         }
 
         $rootId = $comment->parent_id ? (int) $comment->parent_id : (int) $comment->id;
@@ -112,7 +112,7 @@ class DocumentCommentService extends BaseBusinessService
             ->find($rootId);
 
         if (! $rootComment) {
-            return ResponseContract::error_not_found('Komentar utama tidak ditemukan.');
+            return ResponseContract::not_found('Komentar utama tidak ditemukan.');
         }
 
         return ResponseContract::success_ok('Box komentar berhasil dimuat.', [
@@ -126,7 +126,7 @@ class DocumentCommentService extends BaseBusinessService
     public function store(): array
     {
         if (! self::hasCommentsTable()) {
-            return ResponseContract::error_bad_request('Tabel komentar (workspace_document_comments) belum tersedia di database.');
+            return ResponseContract::bad_request('Tabel komentar (workspace_document_comments) belum tersedia di database.');
         }
 
         $targetType = strtolower(trim((string) $this->getPayloadValue('target_type', 'document')));
@@ -170,7 +170,7 @@ class DocumentCommentService extends BaseBusinessService
     public function update(): array
     {
         if (! self::hasCommentsTable()) {
-            return ResponseContract::error_bad_request('Tabel komentar belum tersedia di database.');
+            return ResponseContract::bad_request('Tabel komentar belum tersedia di database.');
         }
 
         $commentId = (int) $this->getPayloadValue('comment_id', 0);
@@ -178,7 +178,7 @@ class DocumentCommentService extends BaseBusinessService
 
         $comment = WorkspaceDocumentComment::find($commentId);
         if (! $comment) {
-            return ResponseContract::error_not_found('Komentar tidak ditemukan.');
+            return ResponseContract::not_found('Komentar tidak ditemukan.');
         }
 
         $this->assertCanModifyComment($comment, auth()->user());
@@ -196,13 +196,13 @@ class DocumentCommentService extends BaseBusinessService
     public function toggle_resolve(): array
     {
         if (! self::hasCommentsTable()) {
-            return ResponseContract::error_bad_request('Tabel komentar belum tersedia di database.');
+            return ResponseContract::bad_request('Tabel komentar belum tersedia di database.');
         }
 
         $commentId = (int) $this->getPayloadValue('comment_id', 0);
         $comment = WorkspaceDocumentComment::find($commentId);
         if (! $comment) {
-            return ResponseContract::error_not_found('Komentar tidak ditemukan.');
+            return ResponseContract::not_found('Komentar tidak ditemukan.');
         }
 
         if ($comment->parent_id !== null) {
@@ -231,13 +231,13 @@ class DocumentCommentService extends BaseBusinessService
     public function destroy(): array
     {
         if (! self::hasCommentsTable()) {
-            return ResponseContract::error_bad_request('Tabel komentar belum tersedia di database.');
+            return ResponseContract::bad_request('Tabel komentar belum tersedia di database.');
         }
 
         $commentId = (int) $this->getPayloadValue('comment_id', 0);
         $comment = WorkspaceDocumentComment::find($commentId);
         if (! $comment) {
-            return ResponseContract::error_not_found('Komentar tidak ditemukan.');
+            return ResponseContract::not_found('Komentar tidak ditemukan.');
         }
 
         $this->assertCanModifyComment($comment, auth()->user());

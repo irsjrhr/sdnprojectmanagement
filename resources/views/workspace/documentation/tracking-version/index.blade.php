@@ -209,7 +209,7 @@
                                     <option value="{{ $docItem->id }}"
                                             data-cur="{{ $docItem->latest_version }}"
                                             {{ $selectedDocCode === $docItem->doc_code ? 'selected' : '' }}>
-                                        [{{ strtoupper($docItem->doc_type) }}] {{ $docItem->doc_code }}: {{ $docItem->title }} (Current: {{ $docItem->latest_version }})
+                                        [{{ strtoupper($docItem->resolveDocTypeSlug()) }}] {{ $docItem->doc_code }}: {{ $docItem->title }} (Current: {{ $docItem->latest_version }})
                                     </option>
                                 @endforeach
                             </select>
@@ -445,7 +445,7 @@ $(function () {
             rows.push([
                 @json($docItem->doc_code),
                 @json($docItem->title),
-                @json(strtoupper($docItem->doc_type)),
+                @json(strtoupper($docItem->resolveDocTypeSlug())),
                 @json($docItem->latest_version)
             ]);
         @endforeach

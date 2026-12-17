@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Services\WorkspaceServices\BusinessClass;
 
+use App\Models\WorkspaceCmsTemplate;
 use App\Models\WorkspaceDocument;
 use App\Models\WorkspaceDocumentTemplate;
+use App\Models\WorkspaceDocumentType;
 use App\Models\WorkspaceDocumentVersion;
 use App\Models\WorkspaceProject;
 use App\Services\Core\Pattern\BaseBusinessService;
@@ -21,6 +23,12 @@ class DocumentService extends BaseBusinessService
     protected static ?bool $hasCmsColumns = null;
 
     protected static ?bool $hasTemplateTable = null;
+
+    protected static ?bool $hasMasterDocTypeTable = null;
+
+    protected static ?bool $hasCmsTemplateTables = null;
+
+    protected static ?bool $isDocTypeNumericFk = null;
 
     /**
      * Memeriksa apakah kolom file langsung (filename, file_path, size_bytes, size_label) tersedia pada workspace_documents.
@@ -62,17 +70,123 @@ class DocumentService extends BaseBusinessService
     }
 
     /**
-     * Mengambil daftar template dokumen CMS aktif dari workspace_documents_template (dengan filter opsional doc_type).
+     * Memeriksa apakah tabel master workspace_document_type sudah tersedia di database.
+     */
+    public static function hasMasterDocTypeTable(): bool
+    {
+        if (self::$hasMasterDocTypeTable === null) {
+            self::$hasMasterDocTypeTable = Schema::connection('db_sdnprojectmanagement')
+                ->hasTable('workspace_document_type');
+        }
+
+        return self::$hasMasterDocTypeTable;
+    }
+
+    /**
+     * Memeriksa apakah tabel baru workspace_cms_templates & pivot workspace_documenttype_has_template tersedia.
+     */
+    public static function hasCmsTemplateTables(): bool
+    {
+        if (self::$hasCmsTemplateTables === null) {
+            $schema = Schema::connection('db_sdnprojectmanagement');
+            self::$hasCmsTemplateTables = self::hasMasterDocTypeTable()
+                && $schema->hasTable('workspace_cms_templates')
+                && $schema->hasTable('workspace_documenttype_has_template');
+        }
+
+        return self::$hasCmsTemplateTables;
+    }
+
+    /**
+     * Memeriksa apakah kolom workspace_documents.doc_type sudah dikonversi menjadi BIGINT FK ke workspace_document_type.
+     */
+    public static function isDocumentDocTypeNumericFk(): bool
+    {
+        if (self::$isDocTypeNumericFk === null) {
+            if (! self::hasMasterDocTypeTable()) {
+                self::$isDocTypeNumericFk = false;
+            } else {
+                $colType = Schema::connection('db_sdnprojectmanagement')
+                    ->getColumnType('workspace_documents', 'doc_type');
+                self::$isDocTypeNumericFk = in_array(
+                    strtolower((string) $colType),
+                    ['bigint', 'integer', 'int', 'smallint', 'tinyint'],
+                    true
+                );
+            }
+        }
+
+        return self::$isDocTypeNumericFk;
+    }
+
+    /**
+     * Menerapkan filter doc_type berdasarkan slug (mendukung kolom FK numerik maupun string lama).
+     */
+    public static function applyDocTypeSlugFilter($query, string $slug): void
+    {
+        $slug = strtolower(trim($slug));
+        if ($slug === '' || $slug === 'all') {
+            return;
+        }
+
+        if (self::isDocumentDocTypeNumericFk()) {
+            $typeId = WorkspaceDocumentType::where('slug', $slug)->value('id');
+            $query->where('doc_type', $typeId ? (int) $typeId : -1);
+
+            return;
+        }
+
+        $query->whereRaw('LOWER(doc_type) = ?', [$slug]);
+    }
+
+    /**
+     * Mengambil daftar template dokumen CMS aktif (prioritas tabel baru workspace_cms_templates + relasi doc_type).
      */
     public function get_templates(): array
     {
+        $docType = strtolower(trim((string) $this->getPayloadValue('doc_type', '')));
+
+        if (self::hasCmsTemplateTables()) {
+            $templates = WorkspaceCmsTemplate::with([
+                'documentTypes' => fn ($q) => $q->select('workspace_document_type.id', 'slug', 'name', 'short_code'),
+            ])
+                ->where('is_active', true)
+                ->when($docType !== '', fn ($q) => $q->whereHas('documentTypes', fn ($dt) => $dt->where('slug', $docType)))
+                ->get()
+                ->map(function (WorkspaceCmsTemplate $tpl) use ($docType) {
+                    $matchedType = $docType !== ''
+                        ? $tpl->documentTypes->firstWhere('slug', $docType)
+                        : $tpl->documentTypes->first();
+
+                    return (object) [
+                        'id' => (int) $tpl->id,
+                        'doc_type' => $matchedType?->slug ?? ($docType !== '' ? $docType : 'other'),
+                        'doc_types' => $tpl->documentTypes->pluck('slug')->values()->all(),
+                        'template_code' => $tpl->template_code,
+                        'title' => $tpl->title,
+                        'description' => $tpl->description,
+                        'content_body' => $tpl->content_body,
+                        'is_default' => $matchedType ? (bool) $matchedType->pivot->is_default : false,
+                        'sort_order' => $matchedType ? (int) $matchedType->pivot->sort_order : (int) $tpl->sort_order,
+                    ];
+                })
+                ->sortBy([
+                    ['sort_order', 'asc'],
+                    ['is_default', 'desc'],
+                    ['id', 'asc'],
+                ])
+                ->values();
+
+            return ResponseContract::success_ok('Template dokumen dimuat.', [
+                'templates' => $templates,
+            ]);
+        }
+
         if (! self::hasDocumentTemplateTable()) {
             return ResponseContract::success_ok('Tabel template belum tersedia; menggunakan fallback bawaan.', [
                 'templates' => collect(),
             ]);
         }
-
-        $docType = strtolower(trim((string) $this->getPayloadValue('doc_type', '')));
 
         $templates = WorkspaceDocumentTemplate::where('is_active', true)
             ->when($docType !== '', fn ($q) => $q->where('doc_type', $docType))
@@ -103,11 +217,28 @@ class DocumentService extends BaseBusinessService
         return trim($clean);
     }
     /**
+     * Mengembalikan daftar project_id yang dapat dilihat modul dokumentasinya oleh user (berdasarkan role proyek).
+     *
+     * @return array<int, int>|null
+     */
+    protected static function getViewableProjectIds(): ?array
+    {
+        $user = auth()->user();
+        $projAuth = app(ProjectAuthorizationService::class);
+        $accessibleIds = $projAuth->getAccessibleProjectIds($user);
+        if ($accessibleIds === null) {
+            return null;
+        }
+
+        return $projAuth->filterProjectIdsByPermission($user, $accessibleIds, 'documentation.view');
+    }
+
+    /**
      * Mengambil daftar proyek untuk dropdown filter & form unggah dokumen.
      */
     public function get_filters(): array
     {
-        $accessibleIds = app(ProjectAuthorizationService::class)->getAccessibleProjectIds(auth()->user());
+        $accessibleIds = self::getViewableProjectIds();
 
         return ResponseContract::success_ok('Filter dokumen dimuat.', [
             'projects' => WorkspaceProject::when($accessibleIds !== null, fn ($q) => $q->whereIn('id', $accessibleIds ?: [0]))
@@ -123,9 +254,9 @@ class DocumentService extends BaseBusinessService
         $projectId = trim((string) $this->getPayloadValue('project_id', ''));
         $docType = strtolower(trim((string) $this->getPayloadValue('doc_type', '')));
         $search = trim((string) $this->getPayloadValue('search', ''));
-        $accessibleIds = app(ProjectAuthorizationService::class)->getAccessibleProjectIds(auth()->user());
+        $accessibleIds = self::getViewableProjectIds();
 
-        $allProjectDocs = WorkspaceDocument::with(['project:id,code,title', 'author:id,name,email'])
+        $allProjectDocs = WorkspaceDocument::with(['project:id,code,title', 'author:id,name,email', 'documentType:id,slug,name,short_code,badge_class'])
             ->when($accessibleIds !== null, fn ($q) => $q->where(function ($sub) use ($accessibleIds) {
                 $sub->whereIn('project_id', $accessibleIds ?: [0])->orWhereNull('project_id');
             }))
@@ -158,7 +289,7 @@ class DocumentService extends BaseBusinessService
         }
 
         $filteredDocs = $allProjectDocs->filter(function (WorkspaceDocument $doc) use ($docType, $search) {
-            if ($docType !== '' && $docType !== 'all' && strtolower((string) $doc->doc_type) !== $docType) {
+            if ($docType !== '' && $docType !== 'all' && $doc->resolveDocTypeSlug() !== $docType) {
                 return false;
             }
             if ($search !== '') {
@@ -179,13 +310,13 @@ class DocumentService extends BaseBusinessService
         })->values();
 
         $grouped = [
-            'brd' => $allProjectDocs->filter(fn ($d) => strtolower((string) $d->doc_type) === 'brd')->values(),
-            'fsd' => $allProjectDocs->filter(fn ($d) => strtolower((string) $d->doc_type) === 'fsd')->values(),
-            'prd' => $allProjectDocs->filter(fn ($d) => strtolower((string) $d->doc_type) === 'prd')->values(),
-            'erd' => $allProjectDocs->filter(fn ($d) => strtolower((string) $d->doc_type) === 'erd')->values(),
-            'blueprint' => $allProjectDocs->filter(fn ($d) => strtolower((string) $d->doc_type) === 'blueprint')->values(),
-            'assets' => $allProjectDocs->filter(fn ($d) => strtolower((string) $d->doc_type) === 'assets')->values(),
-            'other' => $allProjectDocs->filter(fn ($d) => strtolower((string) $d->doc_type) === 'other')->values(),
+            'brd' => $allProjectDocs->filter(fn ($d) => $d->resolveDocTypeSlug() === 'brd')->values(),
+            'fsd' => $allProjectDocs->filter(fn ($d) => $d->resolveDocTypeSlug() === 'fsd')->values(),
+            'prd' => $allProjectDocs->filter(fn ($d) => $d->resolveDocTypeSlug() === 'prd')->values(),
+            'erd' => $allProjectDocs->filter(fn ($d) => $d->resolveDocTypeSlug() === 'erd')->values(),
+            'blueprint' => $allProjectDocs->filter(fn ($d) => $d->resolveDocTypeSlug() === 'blueprint')->values(),
+            'assets' => $allProjectDocs->filter(fn ($d) => $d->resolveDocTypeSlug() === 'assets')->values(),
+            'other' => $allProjectDocs->filter(fn ($d) => $d->resolveDocTypeSlug() === 'other')->values(),
         ];
 
         return ResponseContract::success_ok('Data dokumen dimuat.', [
@@ -209,12 +340,12 @@ class DocumentService extends BaseBusinessService
             $perPage = 10;
         }
 
-        $accessibleIds = app(ProjectAuthorizationService::class)->getAccessibleProjectIds(auth()->user());
+        $accessibleIds = self::getViewableProjectIds();
 
-        $query = WorkspaceDocument::with(['project:id,code,title', 'author:id,name,email'])
+        $query = WorkspaceDocument::with(['project:id,code,title', 'author:id,name,email', 'documentType:id,slug,name,short_code,badge_class'])
             ->withCount('versions')
             ->when(DocumentCommentService::hasCommentsTable(), fn ($q) => $q->withCount('comments'))
-            ->where('doc_type', $docType)
+            ->tap(fn ($q) => self::applyDocTypeSlugFilter($q, $docType))
             ->when($accessibleIds !== null, fn ($q) => $q->where(function ($sub) use ($accessibleIds) {
                 $sub->whereIn('project_id', $accessibleIds ?: [0])->orWhereNull('project_id');
             }))
@@ -274,8 +405,11 @@ class DocumentService extends BaseBusinessService
 
         $templateId = (int) $this->getPayloadValue('template_id', 0);
         $rawCmsBody = (string) $this->getPayloadValue('content_body', '');
-        if (trim($rawCmsBody) === '' && $templateId > 0 && self::hasDocumentTemplateTable()) {
-            $tpl = WorkspaceDocumentTemplate::find($templateId);
+        if (trim($rawCmsBody) === '' && $templateId > 0) {
+            $tpl = self::hasCmsTemplateTables()
+                ? WorkspaceCmsTemplate::find($templateId)
+                : (self::hasDocumentTemplateTable() ? WorkspaceDocumentTemplate::find($templateId) : null);
+
             if ($tpl) {
                 $rawCmsBody = (string) $tpl->content_body;
             }
@@ -502,7 +636,7 @@ class DocumentService extends BaseBusinessService
             $perPage = 10;
         }
 
-        $accessibleIds = app(ProjectAuthorizationService::class)->getAccessibleProjectIds(auth()->user());
+        $accessibleIds = self::getViewableProjectIds();
 
         $docScope = function ($dq) use ($docCode, $docType, $projectId, $search, $accessibleIds) {
             $dq->whereNull('deleted_at');
@@ -515,7 +649,7 @@ class DocumentService extends BaseBusinessService
                 $dq->where('doc_code', $docCode);
             }
             if ($docType !== '' && $docType !== 'all') {
-                $dq->whereRaw('LOWER(doc_type) = ?', [$docType]);
+                self::applyDocTypeSlugFilter($dq, $docType);
             }
             if ($projectId > 0) {
                 $dq->where('project_id', $projectId);
@@ -544,16 +678,29 @@ class DocumentService extends BaseBusinessService
             $docQuery = WorkspaceDocument::with([
                 'project:id,code,title',
                 'author:id,name',
+                'documentType:id,slug,name,short_code',
                 'versions' => fn ($vq) => $vq->with('releaser:id,name'),
             ])->when(DocumentCommentService::hasCommentsTable(), fn ($cq) => $cq->withCount('comments'));
             $docScope($docQuery);
             $matrixDocs = $docQuery->orderByDesc('updated_at')->paginate($perPage);
         }
 
-        $typeCounts = WorkspaceDocument::selectRaw('LOWER(doc_type) as doc_type, COUNT(*) as total')
-            ->groupByRaw('LOWER(doc_type)')
-            ->pluck('total', 'doc_type')
-            ->toArray();
+        if (self::isDocumentDocTypeNumericFk()) {
+            $rawCounts = WorkspaceDocument::selectRaw('doc_type, COUNT(*) as total')
+                ->groupBy('doc_type')
+                ->pluck('total', 'doc_type');
+            $idToSlug = WorkspaceDocumentType::pluck('slug', 'id');
+            $typeCounts = [];
+            foreach ($rawCounts as $typeId => $total) {
+                $slug = strtolower((string) ($idToSlug->get((int) $typeId) ?? 'other'));
+                $typeCounts[$slug] = ($typeCounts[$slug] ?? 0) + (int) $total;
+            }
+        } else {
+            $typeCounts = WorkspaceDocument::selectRaw('LOWER(doc_type) as doc_type, COUNT(*) as total')
+                ->groupByRaw('LOWER(doc_type)')
+                ->pluck('total', 'doc_type')
+                ->toArray();
+        }
 
         $latestRelease = WorkspaceDocumentVersion::with('releaser:id,name')
             ->whereHas('document', fn ($q) => $q->whereNull('deleted_at'))
@@ -564,7 +711,7 @@ class DocumentService extends BaseBusinessService
             'viewMode' => $viewMode,
             'versions' => $versions,
             'matrixDocs' => $matrixDocs,
-            'documents' => WorkspaceDocument::when($accessibleIds !== null, fn ($q) => $q->where(function ($sub) use ($accessibleIds) {
+            'documents' => WorkspaceDocument::with('documentType:id,slug')->when($accessibleIds !== null, fn ($q) => $q->where(function ($sub) use ($accessibleIds) {
                 $sub->whereIn('project_id', $accessibleIds ?: [0])->orWhereNull('project_id');
             }))->orderBy('doc_code')->get(['id', 'doc_code', 'title', 'doc_type', 'latest_version']),
             'projects' => WorkspaceProject::when($accessibleIds !== null, fn ($q) => $q->whereIn('id', $accessibleIds ?: [0]))

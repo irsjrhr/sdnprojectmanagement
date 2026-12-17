@@ -26,9 +26,10 @@
                 @foreach ($versions as $ver)
                     @php
                         $doc = $ver->document;
-                        $docType = strtoupper((string) ($doc->doc_type ?? 'DOC'));
+                        $docTypeSlug = $doc ? $doc->resolveDocTypeSlug() : 'doc';
+                        $docType = strtoupper($docTypeSlug ?: 'DOC');
                         $isLatest = $doc && $doc->latest_version === $ver->version;
-                        $pillClass = match (strtolower((string) ($doc->doc_type ?? ''))) {
+                        $pillClass = match ($docTypeSlug) {
                             'brd' => 'bg-danger-subtle text-danger',
                             'fsd' => 'bg-primary-subtle text-primary',
                             'prd' => 'bg-info-subtle text-info',
@@ -125,23 +126,41 @@
             <p class="text-muted fs-8 mb-0">Coba ubah filter kategori, proyek, atau kata kunci pencarian.</p>
         </div>
     @else
-        <div class="d-flex flex-column gap-3" id="docCardsContainer">
+        <div class="d-flex flex-column gap-4" id="docCardsContainer">
             @php
                 $projAuth = app(\App\Services\WorkspaceServices\ProjectAuthorizationService::class);
                 $currentUser = auth()->user();
-                $tvPermCache = [];
+                $groupedMatrix = $matrixDocs->getCollection()->groupBy(fn ($d) => (int) ($d->project_id ?? 0));
             @endphp
-            @foreach ($matrixDocs as $doc)
+            @foreach ($groupedMatrix as $pid => $projectDocs)
                 @php
-                    $pid = (int) ($doc->project_id ?? 0);
-                    if (! isset($tvPermCache[$pid])) {
-                        $tvPermCache[$pid] = $pid > 0 ? $projAuth->canPermissionInProject($currentUser, $pid, 'documentation.upload') : $projAuth->isSuperAdmin($currentUser);
-                    }
-                    $canBumpDoc = $tvPermCache[$pid];
+                    $pid = (int) $pid;
+                    $firstDoc = $projectDocs->first();
+                    $projCode = $firstDoc?->project?->code ?? 'GLOBAL';
+                    $projTitle = $firstDoc?->project?->title ?? 'Workspace Global';
+                    $canBumpDoc = $pid > 0 ? $projAuth->canPermissionInProject($currentUser, $pid, 'documentation.upload') : $projAuth->isSuperAdmin($currentUser);
+                    $roleInfo = $pid > 0
+                        ? $projAuth->getUserProjectRoleInfo($currentUser, $pid)
+                        : ['name' => $projAuth->isSuperAdmin($currentUser) ? 'Super Admin' : 'Global', 'badge_class' => 'bg-secondary-subtle text-secondary border'];
                 @endphp
+                <div class="d-flex flex-column gap-3">
+                    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 px-3 py-2.5 rounded-3" style="background-color: #eef2ff; border: 1px solid #c7d2fe; border-left: 4px solid #4f46e5;">
+                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                            <i class="fa-solid fa-folder-open text-primary"></i>
+                            <span class="badge bg-primary text-white font-monospace fs-9">{{ $projCode }}</span>
+                            <span class="fw-bold text-dark fs-7">{{ $projTitle }}</span>
+                            <span class="badge {{ $roleInfo['badge_class'] }} fs-9">{{ $roleInfo['name'] }}</span>
+                            @if (! $canBumpDoc)
+                                <span class="badge bg-secondary-subtle text-secondary border fs-9"><i class="fa-solid fa-lock me-1"></i>Read-Only</span>
+                            @endif
+                        </div>
+                        <span class="badge bg-white text-primary border border-primary-subtle fw-semibold fs-9">{{ $projectDocs->count() }} Dokumen</span>
+                    </div>
+                    @foreach ($projectDocs as $doc)
                 @php
-                    $docType = strtoupper((string) $doc->doc_type);
-                    $pillClass = match (strtolower((string) $doc->doc_type)) {
+                    $docTypeSlug = $doc->resolveDocTypeSlug();
+                    $docType = strtoupper($docTypeSlug);
+                    $pillClass = match ($docTypeSlug) {
                         'brd' => 'bg-danger-subtle text-danger',
                         'fsd' => 'bg-primary-subtle text-primary',
                         'prd' => 'bg-info-subtle text-info',
@@ -265,6 +284,8 @@
                             </div>
                         @endif
                     </div>
+                </div>
+                    @endforeach
                 </div>
             @endforeach
         </div>

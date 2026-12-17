@@ -3,9 +3,11 @@
 namespace App\Http\Controllers\Workspace\Documentation;
 
 use App\Http\Controllers\Controller;
+use App\Models\WorkspaceCmsTemplate;
 use App\Models\WorkspaceDocument;
 use App\Models\WorkspaceDocumentComment;
 use App\Models\WorkspaceDocumentTemplate;
+use App\Services\WorkspaceServices\BusinessClass\DocumentService;
 use App\Services\WorkspaceServices\FaceCade\DocumentCommentFacade;
 use App\Services\WorkspaceServices\ProjectAuthorizationService;
 use Illuminate\Http\JsonResponse;
@@ -247,7 +249,9 @@ class DocumentCommentController extends Controller
         }
 
         if ($targetType === WorkspaceDocumentComment::TARGET_TEMPLATE) {
-            $template = WorkspaceDocumentTemplate::find($targetId);
+            $template = DocumentService::hasCmsTemplateTables()
+                ? WorkspaceCmsTemplate::find($targetId)
+                : WorkspaceDocumentTemplate::find($targetId);
             if (! $template) {
                 return false;
             }
@@ -259,12 +263,12 @@ class DocumentCommentController extends Controller
             };
         }
 
-        $doc = WorkspaceDocument::find($targetId);
+        $doc = WorkspaceDocument::with('documentType:id,slug')->find($targetId);
         if (! $doc) {
             return false;
         }
 
-        $docType = strtolower((string) $doc->doc_type);
+        $docType = $doc->resolveDocTypeSlug();
         $appModuleKey = $docType === 'blueprint' ? 'blueprints' : $docType;
         $hasAppView = $user->can("workspace.documentation.{$appModuleKey}.view")
             || $user->can('workspace.documentation.comments.view')

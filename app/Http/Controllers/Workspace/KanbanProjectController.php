@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Workspace;
 use App\Http\Controllers\Controller;
 use App\Models\WorkspaceProject;
 use App\Services\WorkspaceServices\FaceCade\ProjectFacade;
+use App\Services\WorkspaceServices\ProjectAuthorizationService;
 use App\Services\WorkspaceServices\FaceCade\WorkspaceDashboardFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -132,6 +133,16 @@ class KanbanProjectController extends Controller
      */
     public function update(Request $request, WorkspaceProject $project): RedirectResponse|JsonResponse
     {
+        $projAuth = app(ProjectAuthorizationService::class);
+        if (! $projAuth->canPermissionInProject($request->user(), (int) $project->id, 'setting.manage')) {
+            $msg = "[Autorisasi Project] Anda tidak memiliki hak akses 'setting.manage' pada proyek ini.";
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 403);
+            }
+
+            return redirect()->back()->with('error', $msg);
+        }
+
         $validated = $request->validate([
             'title' => 'required|string|max:150',
             'domain' => 'nullable|string|max:150',

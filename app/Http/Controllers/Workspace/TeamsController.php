@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Workspace;
 
 use App\Http\Controllers\Controller;
-use App\Models\WorkspaceProjectMember;
+use App\Models\WorkspaceProjectModelHasRole;
 use App\Services\WorkspaceServices\FaceCade\TeamFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -57,15 +57,48 @@ class TeamsController extends Controller
      * Memuat partial HTML pengaturan permission per Project Role secara asynchronous.
      * @route GET /workspace/teams/role-permissions-async (workspace.teams.role-permissions.async)
      */
-    public function rolePermissionsAsync(): View
+    public function rolePermissionsAsync(Request $request): View
     {
-        $res = TeamFacade::execute('get_role_permissions', recordLog: false);
+        $roleId = (int) $request->query('role_id', 0);
+        $viewMode = strtolower(trim((string) $request->query('view_mode', '')));
 
-        return view('workspace.teams.role_permissions_async', [
+        $res = TeamFacade::execute('get_role_permissions', [
+            'role_id' => $roleId,
+        ], recordLog: false);
+
+        $data = [
             'roles' => $res['data']['roles'] ?? collect(),
+            'selectedRole' => $res['data']['selectedRole'] ?? null,
             'permissionModules' => $res['data']['permissionModules'] ?? collect(),
             'permissionGroups' => $res['data']['permissionGroups'] ?? collect(),
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat permission role proyek.'),
+        ];
+
+        if ($roleId > 0) {
+            return view('workspace.kanban-project.role_permission_detail_async', $data);
+        }
+
+        if ($viewMode === 'cards') {
+            return view('workspace.kanban-project.role_cards_async', $data);
+        }
+
+        return view('workspace.teams.role_permissions_async', $data);
+    }
+
+    /**
+     * Mencari user secara asynchronous untuk box picker pada modal Add Team Member.
+     * @route GET /workspace/teams/search-users (workspace.teams.search-users)
+     */
+    public function searchUsers(Request $request): JsonResponse
+    {
+        $res = TeamFacade::execute('search_users', [
+            'q' => $request->query('q', ''),
+            'project_id' => $request->query('project_id', 0),
+        ], recordLog: false);
+
+        return response()->json([
+            'success' => (bool) ($res['success'] ?? false),
+            'data' => $res['data']['users'] ?? [],
         ]);
     }
 
@@ -96,7 +129,7 @@ class TeamsController extends Controller
      * Memvalidasi input dan memperbarui assignment anggota tim melalui TeamFacade.
      * @route PUT /workspace/api-data/teams/{member} (workspace.teams.update)
      */
-    public function update(Request $request, WorkspaceProjectMember $member): RedirectResponse|JsonResponse
+    public function update(Request $request, WorkspaceProjectModelHasRole $member): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'project_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
@@ -115,7 +148,7 @@ class TeamsController extends Controller
      * Menghapus assignment anggota tim dari proyek melalui TeamFacade.
      * @route DELETE /workspace/api-data/teams/{member} (workspace.teams.destroy)
      */
-    public function destroy(Request $request, WorkspaceProjectMember $member): RedirectResponse|JsonResponse
+    public function destroy(Request $request, WorkspaceProjectModelHasRole $member): RedirectResponse|JsonResponse
     {
         $res = TeamFacade::execute('destroy', ['member_id' => $member->id]);
 

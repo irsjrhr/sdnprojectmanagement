@@ -19,6 +19,7 @@
             <tbody class="fs-7">
                 @forelse ($templates as $tpl)
                     @php
+                        $mappedTypes = ! empty($tpl->doc_types) ? (array) $tpl->doc_types : [(string) $tpl->doc_type];
                         $typeUpper = strtoupper((string) $tpl->doc_type);
                         $typeBadge = match ($tpl->doc_type) {
                             'brd' => 'bg-primary-subtle text-primary border-primary-subtle',
@@ -90,6 +91,7 @@
                                         data-bs-target="#editTemplateModal"
                                         data-id="{{ $tpl->id }}"
                                         data-doc-type="{{ $tpl->doc_type }}"
+                                        data-doc-types="{{ implode(',', $mappedTypes) }}"
                                         data-code="{{ $tpl->template_code }}"
                                         data-title="{{ $tpl->title }}"
                                         data-description="{{ $tpl->description }}"

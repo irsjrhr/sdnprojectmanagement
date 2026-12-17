@@ -84,11 +84,28 @@
                     <div class="row g-2">
                         <div class="col-md-6">
                             <label class="form-label fs-7 fw-semibold">Jenis Dokumen <span class="text-danger">*</span></label>
-                            <select name="doc_type" class="form-select fs-7" required>
-                                @foreach ($docTypes as $key => $label)
-                                    <option value="{{ $key }}">{{ $label }}</option>
-                                @endforeach
-                            </select>
+                            <div class="dropdown doc-type-multiselect" data-target="add">
+                                <button type="button"
+                                    class="form-select fs-7 text-start text-truncate doc-type-dropdown-btn"
+                                    data-bs-toggle="dropdown"
+                                    data-bs-auto-close="outside"
+                                    aria-expanded="false">
+                                    Pilih Jenis Dokumen...
+                                </button>
+                                <div class="dropdown-menu w-100 p-2 shadow-sm border rounded-3" style="max-height: 220px; overflow-y: auto;">
+                                    @foreach ($docTypes as $key => $label)
+                                        <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 py-1.5 px-2 fs-7 cursor-pointer">
+                                            <input class="form-check-input m-0 flex-shrink-0 doc-type-cb"
+                                                type="checkbox"
+                                                name="doc_types[]"
+                                                value="{{ $key }}"
+                                                data-label="{{ strtoupper($key) }}"
+                                                {{ $loop->first ? 'checked' : '' }}>
+                                            <span class="text-truncate">{{ $label }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fs-7 fw-semibold">Kode Template <span class="text-muted fs-8">(Opsional)</span></label>
@@ -144,11 +161,27 @@
                     <div class="row g-2">
                         <div class="col-md-6">
                             <label class="form-label fs-7 fw-semibold">Jenis Dokumen <span class="text-danger">*</span></label>
-                            <select name="doc_type" id="editTplDocType" class="form-select fs-7" required>
-                                @foreach ($docTypes as $key => $label)
-                                    <option value="{{ $key }}">{{ $label }}</option>
-                                @endforeach
-                            </select>
+                            <div class="dropdown doc-type-multiselect" data-target="edit" id="editTplDocTypesDropdown">
+                                <button type="button"
+                                    class="form-select fs-7 text-start text-truncate doc-type-dropdown-btn"
+                                    data-bs-toggle="dropdown"
+                                    data-bs-auto-close="outside"
+                                    aria-expanded="false">
+                                    Pilih Jenis Dokumen...
+                                </button>
+                                <div class="dropdown-menu w-100 p-2 shadow-sm border rounded-3" style="max-height: 220px; overflow-y: auto;">
+                                    @foreach ($docTypes as $key => $label)
+                                        <label class="dropdown-item rounded-2 d-flex align-items-center gap-2 py-1.5 px-2 fs-7 cursor-pointer">
+                                            <input class="form-check-input m-0 flex-shrink-0 doc-type-cb"
+                                                type="checkbox"
+                                                name="doc_types[]"
+                                                value="{{ $key }}"
+                                                data-label="{{ strtoupper($key) }}">
+                                            <span class="text-truncate">{{ $label }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                            </div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fs-7 fw-semibold">Kode Template <span class="text-danger">*</span></label>
@@ -228,10 +261,37 @@ $(function () {
         if (href) loadTemplatesAsync(href);
     });
 
+    function syncDocTypeDropdownLabel(wrapper) {
+        const labels = wrapper.find('.doc-type-cb:checked').map(function () {
+            return $(this).data('label') || String($(this).val()).toUpperCase();
+        }).get();
+
+        const btn = wrapper.find('.doc-type-dropdown-btn');
+        if (labels.length === 0) {
+            btn.text('Pilih Jenis Dokumen...').addClass('text-muted');
+        } else {
+            btn.text(labels.join(', ')).removeClass('text-muted');
+        }
+    }
+
+    $('.doc-type-multiselect').each(function () {
+        syncDocTypeDropdownLabel($(this));
+    });
+
+    $(document).on('change', '.doc-type-multiselect .doc-type-cb', function () {
+        syncDocTypeDropdownLabel($(this).closest('.doc-type-multiselect'));
+    });
+
     $(document).on('click', '.btn-edit-template', function () {
         const btn = $(this);
         $('#editTemplateForm').attr('action', "{{ url('workspace/documentation/api-data/document-templates') }}/" + btn.data('id'));
-        $('#editTplDocType').val(btn.data('doc-type'));
+        const rawTypes = String(btn.data('doc-types') || btn.data('doc-type') || '');
+        const selectedTypes = rawTypes.split(',').map(s => s.trim().toLowerCase()).filter(Boolean);
+        const editWrapper = $('#editTplDocTypesDropdown');
+        editWrapper.find('.doc-type-cb').each(function () {
+            $(this).prop('checked', selectedTypes.includes(String($(this).val()).toLowerCase()));
+        });
+        syncDocTypeDropdownLabel(editWrapper);
         $('#editTplCode').val(btn.data('code'));
         $('#editTplTitle').val(btn.data('title'));
         $('#editTplDescription').val(btn.data('description') || '');

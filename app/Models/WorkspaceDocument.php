@@ -54,6 +54,28 @@ class WorkspaceDocument extends Model
         return $this->belongsTo(WorkspaceProject::class, 'project_id');
     }
 
+    public function documentType(): BelongsTo
+    {
+        return $this->belongsTo(WorkspaceDocumentType::class, 'doc_type');
+    }
+
+    /**
+     * Mengembalikan slug tipe dokumen (mis. 'brd', 'prd') baik saat doc_type berisi FK ID maupun string lama.
+     */
+    public function resolveDocTypeSlug(): string
+    {
+        $raw = $this->getRawOriginal('doc_type') ?? $this->attributes['doc_type'] ?? '';
+        if (is_numeric($raw) && (int) $raw > 0) {
+            if ($this->relationLoaded('documentType') && $this->documentType) {
+                return strtolower((string) $this->documentType->slug);
+            }
+
+            return strtolower((string) (WorkspaceDocumentType::where('id', (int) $raw)->value('slug') ?? 'other'));
+        }
+
+        return strtolower(trim((string) $raw));
+    }
+
     public function author(): BelongsTo
     {
         return $this->belongsTo(User::class, 'author_id');

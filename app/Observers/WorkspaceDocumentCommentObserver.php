@@ -2,9 +2,11 @@
 
 namespace App\Observers;
 
+use App\Models\WorkspaceCmsTemplate;
 use App\Models\WorkspaceDocument;
 use App\Models\WorkspaceDocumentComment;
 use App\Models\WorkspaceDocumentTemplate;
+use App\Services\WorkspaceServices\BusinessClass\DocumentService;
 use App\Traits\Auditable;
 use Illuminate\Validation\ValidationException;
 
@@ -89,7 +91,9 @@ class WorkspaceDocumentCommentObserver
 
         $exists = $comment->target_type === WorkspaceDocumentComment::TARGET_DOCUMENT
             ? WorkspaceDocument::where('id', $comment->target_id)->exists()
-            : WorkspaceDocumentTemplate::where('id', $comment->target_id)->exists();
+            : (DocumentService::hasCmsTemplateTables()
+                ? WorkspaceCmsTemplate::where('id', $comment->target_id)->exists()
+                : WorkspaceDocumentTemplate::where('id', $comment->target_id)->exists());
 
         if (! $exists) {
             throw ValidationException::withMessages([

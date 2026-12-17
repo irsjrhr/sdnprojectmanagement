@@ -5,6 +5,10 @@ use App\Http\Controllers\Master\AppController;
 use App\Http\Controllers\Master\DashboardController as MasterDashboardController;
 use App\Http\Controllers\Master\ModuleController;
 use App\Http\Controllers\Master\PermissionController;
+use App\Http\Controllers\Master\ProjectActiveAuthorizationController;
+use App\Http\Controllers\Master\ProjectModuleController;
+use App\Http\Controllers\Master\ProjectPermissionController;
+use App\Http\Controllers\Master\ProjectRoleController;
 use App\Http\Controllers\Master\RoleController;
 use App\Http\Controllers\Master\UsersController;
 use App\Http\Controllers\Monitoring\DashboardController as MonitoringDashboardController;
@@ -176,6 +180,8 @@ Route::middleware('auth')->group(function () {
         ->name('workspace.teams.async');
     // Memuat partial matriks pengaturan Role & Permission Project (checklist, DOM search & filter)
     Route::get('/workspace/teams/role-permissions-async', [TeamsController::class, 'rolePermissionsAsync'])->name('workspace.teams.role-permissions.async');
+    // Mencari user secara asynchronous untuk box autocomplete pada modal Add Team Member
+    Route::get('/workspace/teams/search-users', [TeamsController::class, 'searchUsers'])->name('workspace.teams.search-users');
     //++++++ END OF WORKSPACE - TEAMS
 
     // ++++++ WORKSPACE - SLA TRACKER
@@ -376,6 +382,27 @@ Route::middleware('auth')->group(function () {
     Route::get('/master/active-authorization/async', [ActiveAuthorizationController::class, 'indexAsync'])->name('master.active-authorization.async');
     //++++++ END OF MASTER - ACTIVE AUTHORIZATION MATRIX
 
+    // ++++++ MASTER - PROJECT ROLE (WORKSPACE PROJECT RBAC)
+    Route::get('/master/project-role', [ProjectRoleController::class, 'index'])->can('master.project-role.view')->name('master.project-role');
+    Route::get('/master/project-role/async', [ProjectRoleController::class, 'indexAsync'])->can('master.project-role.view')->name('master.project-role.async');
+    Route::get('/master/project-role/{id}/createrolepermission', [ProjectRoleController::class, 'createRolePermission'])->can('master.project-role.permission')->name('master.project-role.createrolepermission');
+    //++++++ END OF MASTER - PROJECT ROLE
+
+    // ++++++ MASTER - PROJECT MODULE (WORKSPACE PROJECT RBAC)
+    Route::get('/master/project-module', [ProjectModuleController::class, 'index'])->can('master.project-module.view')->name('master.project-module');
+    Route::get('/master/project-module/async', [ProjectModuleController::class, 'indexAsync'])->can('master.project-module.view')->name('master.project-module.async');
+    //++++++ END OF MASTER - PROJECT MODULE
+
+    // ++++++ MASTER - PROJECT PERMISSION (WORKSPACE PROJECT RBAC)
+    Route::get('/master/project-permission', [ProjectPermissionController::class, 'index'])->can('master.project-permission.view')->name('master.project-permission');
+    Route::get('/master/project-permission/async', [ProjectPermissionController::class, 'indexAsync'])->can('master.project-permission.view')->name('master.project-permission.async');
+    //++++++ END OF MASTER - PROJECT PERMISSION
+
+    // ++++++ MASTER - PROJECT ACTIVE AUTHORIZATION MATRIX
+    Route::get('/master/project-active-authorization', [ProjectActiveAuthorizationController::class, 'index'])->can('master.project-active-authorization.view')->name('master.project-active-authorization');
+    Route::get('/master/project-active-authorization/async', [ProjectActiveAuthorizationController::class, 'indexAsync'])->can('master.project-active-authorization.view')->name('master.project-active-authorization.async');
+    //++++++ END OF MASTER - PROJECT ACTIVE AUTHORIZATION MATRIX
+
     // -------------------------------------------------------------------------
     // [App: Setting]
     // -------------------------------------------------------------------------
@@ -410,6 +437,12 @@ Route::middleware('auth')->group(function () {
     // ++++++ WORKSPACE - KANBAN TASK (API-DATA)
     Route::post('/workspace/api-data/kanban-task', [KanbanTaskController::class, 'store'])->name('workspace.kanban-task.store');
     Route::post('/workspace/api-data/kanban-task/documents', [KanbanTaskController::class, 'storeDocument'])->name('workspace.kanban-task.documents.store');
+    Route::post('/workspace/api-data/kanban-task/github/sync', [KanbanTaskController::class, 'syncGithubStream'])
+        ->middleware('project.can:github-stream.sync')
+        ->name('workspace.kanban-task.github.sync');
+    Route::post('/workspace/api-data/kanban-task/github/config', [KanbanTaskController::class, 'saveGithubConfig'])
+        ->middleware('project.can:github-stream.sync')
+        ->name('workspace.kanban-task.github.config');
     Route::delete('/workspace/api-data/kanban-task/documents/{document}', [KanbanTaskController::class, 'destroyDocument'])->name('workspace.kanban-task.documents.destroy');
     Route::put('/workspace/api-data/kanban-task/{task}', [KanbanTaskController::class, 'update'])->name('workspace.kanban-task.update');
     Route::patch('/workspace/api-data/kanban-task/{task}/status', [KanbanTaskController::class, 'updateStatus'])->name('workspace.kanban-task.status');
@@ -532,6 +565,25 @@ Route::middleware('auth')->group(function () {
     Route::put('/master/api-data/permission/{permission}', [PermissionController::class, 'update'])->name('master.permission.update');
     Route::delete('/master/api-data/permission/{permission}', [PermissionController::class, 'destroy'])->name('master.permission.destroy');
     //++++++ END OF MASTER - PERMISSION (API-DATA)
+
+    // ++++++ MASTER - PROJECT ROLE (API-DATA)
+    Route::post('/master/api-data/project-role', [ProjectRoleController::class, 'store'])->name('master.project-role.store');
+    Route::put('/master/api-data/project-role/{id}', [ProjectRoleController::class, 'update'])->name('master.project-role.update');
+    Route::delete('/master/api-data/project-role/{id}', [ProjectRoleController::class, 'destroy'])->name('master.project-role.destroy');
+    Route::post('/master/api-data/project-role/{id}/createrolepermission', [ProjectRoleController::class, 'syncPermissions'])->name('master.project-role.sync-permission');
+    //++++++ END OF MASTER - PROJECT ROLE (API-DATA)
+
+    // ++++++ MASTER - PROJECT MODULE (API-DATA)
+    Route::post('/master/api-data/project-module', [ProjectModuleController::class, 'store'])->name('master.project-module.store');
+    Route::put('/master/api-data/project-module/{id}', [ProjectModuleController::class, 'update'])->name('master.project-module.update');
+    Route::delete('/master/api-data/project-module/{id}', [ProjectModuleController::class, 'destroy'])->name('master.project-module.destroy');
+    //++++++ END OF MASTER - PROJECT MODULE (API-DATA)
+
+    // ++++++ MASTER - PROJECT PERMISSION (API-DATA)
+    Route::post('/master/api-data/project-permission', [ProjectPermissionController::class, 'store'])->name('master.project-permission.store');
+    Route::put('/master/api-data/project-permission/{id}', [ProjectPermissionController::class, 'update'])->name('master.project-permission.update');
+    Route::delete('/master/api-data/project-permission/{id}', [ProjectPermissionController::class, 'destroy'])->name('master.project-permission.destroy');
+    //++++++ END OF MASTER - PROJECT PERMISSION (API-DATA)
 
     // ++++++ MASTER - MODULE (API-DATA)
     Route::post('/master/api-data/module', [ModuleController::class, 'store'])->name('master.module.store');

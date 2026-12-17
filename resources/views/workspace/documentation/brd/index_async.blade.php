@@ -22,20 +22,40 @@
                 @php
                     $projAuth = app(\App\Services\WorkspaceServices\ProjectAuthorizationService::class);
                     $currentUser = auth()->user();
-                    $docPermCache = [];
+                    $docItems = $documents instanceof \Illuminate\Pagination\AbstractPaginator
+                        ? $documents->getCollection()
+                        : collect($documents);
+                    $groupedByProject = $docItems->groupBy(fn ($d) => (int) ($d->project_id ?? 0));
                 @endphp
-                @forelse ($documents as $doc)
+                @forelse ($groupedByProject as $pid => $projectDocs)
                     @php
-                        $pid = (int) ($doc->project_id ?? 0);
-                        if (! isset($docPermCache[$pid])) {
-                            $docPermCache[$pid] = [
-                                'upload' => $pid > 0 ? $projAuth->canPermissionInProject($currentUser, $pid, 'documentation.upload') : $projAuth->isSuperAdmin($currentUser),
-                                'delete' => $pid > 0 ? $projAuth->canPermissionInProject($currentUser, $pid, 'documentation.delete') : $projAuth->isSuperAdmin($currentUser),
-                            ];
-                        }
-                        $canEditDoc = $docPermCache[$pid]['upload'];
-                        $canDeleteDoc = $docPermCache[$pid]['delete'];
+                        $pid = (int) $pid;
+                        $firstDoc = $projectDocs->first();
+                        $projCode = $firstDoc?->project?->code ?? 'GLOBAL';
+                        $projTitle = $firstDoc?->project?->title ?? 'Workspace Global';
+                        $canEditDoc = $pid > 0 ? $projAuth->canPermissionInProject($currentUser, $pid, 'documentation.upload') : $projAuth->isSuperAdmin($currentUser);
+                        $canDeleteDoc = $pid > 0 ? $projAuth->canPermissionInProject($currentUser, $pid, 'documentation.delete') : $projAuth->isSuperAdmin($currentUser);
+                        $roleInfo = $pid > 0
+                            ? $projAuth->getUserProjectRoleInfo($currentUser, $pid)
+                            : ['name' => $projAuth->isSuperAdmin($currentUser) ? 'Super Admin' : 'Global', 'badge_class' => 'bg-secondary-subtle text-secondary border'];
                     @endphp
+                    <tr style="background-color: #eef2ff; border-top: 2px solid #c7d2fe; border-bottom: 1px solid #c7d2fe;">
+                        <td colspan="7" class="ps-4 pe-4 py-2.5" style="background-color: #eef2ff; border-left: 4px solid #4f46e5;">
+                            <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <div class="d-flex align-items-center gap-2 flex-wrap">
+                                    <i class="fa-solid fa-folder-open text-primary"></i>
+                                    <span class="badge bg-primary text-white font-monospace fs-9">{{ $projCode }}</span>
+                                    <span class="fw-bold text-dark fs-7">{{ $projTitle }}</span>
+                                    <span class="badge {{ $roleInfo['badge_class'] }} fs-9">{{ $roleInfo['name'] }}</span>
+                                    @if (! $canEditDoc && ! $canDeleteDoc)
+                                        <span class="badge bg-secondary-subtle text-secondary border fs-9"><i class="fa-solid fa-lock me-1"></i>Read-Only</span>
+                                    @endif
+                                </div>
+                                <span class="badge bg-white text-primary border border-primary-subtle fw-semibold fs-9">{{ $projectDocs->count() }} BRD</span>
+                            </div>
+                        </td>
+                    </tr>
+                    @foreach ($projectDocs as $doc)
                     @php
                         $content = is_array($doc->content_json) ? $doc->content_json : [];
                         $filename = $doc->filename ?: ($content['filename'] ?? ($doc->doc_code . '.pdf'));
@@ -141,6 +161,7 @@
                             </div>
                         </td>
                     </tr>
+                    @endforeach
                 @empty
                     <tr>
                         <td colspan="7" class="text-center py-5 text-muted">
