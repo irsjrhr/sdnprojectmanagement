@@ -8,7 +8,9 @@ use App\Services\WorkspaceServices\FaceCade\SlaFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
+use Throwable;
 
 class SlaController extends Controller
 {
@@ -26,6 +28,7 @@ class SlaController extends Controller
 
         return view('workspace.sla.index', [
             'projects' => $res['data']['projects'] ?? collect(),
+            'tiers' => $res['data']['tiers'] ?? collect(),
         ]);
     }
 
@@ -71,17 +74,23 @@ class SlaController extends Controller
      */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
-        $validated = $request->validate([
-            'project_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
-            'priority' => 'required|in:Urgent,High,Medium,Normal',
-            'target_hours' => 'required|integer|min:1|max:8760',
-            'at_risk_threshold_hours' => 'required|integer|min:1|max:720',
-            'target_compliance_pct' => 'required|numeric|min:1|max:100',
-        ]);
+        try {
+            $validated = $request->validate([
+                'project_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
+                'sla_tier_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_sla_tiers,id',
+                'target_hours' => 'required|integer|min:1|max:8760',
+                'at_risk_threshold_hours' => 'required|integer|min:1|max:720',
+                'target_compliance_pct' => 'required|numeric|min:1|max:100',
+            ]);
 
-        $res = SlaFacade::execute('store', $validated);
+            $res = SlaFacade::execute('store', $validated);
 
-        return $this->crudResponse($request, $res, 'workspace.sla', 'Gagal menyimpan kebijakan SLA.');
+            return $this->crudResponse($request, $res, 'workspace.sla', 'Gagal menyimpan kebijakan SLA.');
+        } catch (ValidationException $e) {
+            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'workspace.sla', $e->getMessage());
+        } catch (Throwable $e) {
+            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'workspace.sla', $e->getMessage());
+        }
     }
 
     /**
@@ -90,28 +99,57 @@ class SlaController extends Controller
      */
     public function update(Request $request, WorkspaceSlaPolicy $policy): RedirectResponse|JsonResponse
     {
-        $validated = $request->validate([
-            'project_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
-            'priority' => 'required|in:Urgent,High,Medium,Normal',
-            'target_hours' => 'required|integer|min:1|max:8760',
-            'at_risk_threshold_hours' => 'required|integer|min:1|max:720',
-            'target_compliance_pct' => 'required|numeric|min:1|max:100',
-        ]);
+        try {
+            $validated = $request->validate([
+                'project_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
+                'sla_tier_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_sla_tiers,id',
+                'target_hours' => 'required|integer|min:1|max:8760',
+                'at_risk_threshold_hours' => 'required|integer|min:1|max:720',
+                'target_compliance_pct' => 'required|numeric|min:1|max:100',
+            ]);
 
-        $validated['policy_id'] = $policy->id;
-        $res = SlaFacade::execute('update', $validated);
+            $validated['policy_id'] = $policy->id;
+            $res = SlaFacade::execute('update', $validated);
 
-        return $this->crudResponse($request, $res, 'workspace.sla', 'Gagal memperbarui kebijakan SLA.');
+            return $this->crudResponse($request, $res, 'workspace.sla', 'Gagal memperbarui kebijakan SLA.');
+        } catch (ValidationException $e) {
+            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'workspace.sla', $e->getMessage());
+        } catch (Throwable $e) {
+            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'workspace.sla', $e->getMessage());
+        }
     }
 
     /**
-     * Menghapus kebijakan SLA melalui SlaFacade.
+     * Menghapus kebijakan SLA (Soft Delete) melalui SlaFacade.
      * @route DELETE /workspace/api-data/sla/{policy} (workspace.sla.destroy)
      */
     public function destroy(Request $request, WorkspaceSlaPolicy $policy): RedirectResponse|JsonResponse
     {
-        $res = SlaFacade::execute('destroy', ['policy_id' => $policy->id]);
+        try {
+            $res = SlaFacade::execute('destroy', ['policy_id' => $policy->id]);
 
-        return $this->crudResponse($request, $res, 'workspace.sla', 'Gagal menghapus kebijakan SLA.');
+            return $this->crudResponse($request, $res, 'workspace.sla', 'Gagal menghapus kebijakan SLA.');
+        } catch (ValidationException $e) {
+            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'workspace.sla', $e->getMessage());
+        } catch (Throwable $e) {
+            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'workspace.sla', $e->getMessage());
+        }
+    }
+
+    /**
+     * Memulihkan kebijakan SLA yang terkena Soft Delete.
+     * @route POST /workspace/api-data/sla/{policy}/restore (workspace.sla.restore)
+     */
+    public function restore(Request $request, int $policy): RedirectResponse|JsonResponse
+    {
+        try {
+            $res = SlaFacade::execute('restore', ['policy_id' => $policy]);
+
+            return $this->crudResponse($request, $res, 'workspace.sla', 'Gagal memulihkan kebijakan SLA.');
+        } catch (ValidationException $e) {
+            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'workspace.sla', $e->getMessage());
+        } catch (Throwable $e) {
+            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'workspace.sla', $e->getMessage());
+        }
     }
 }

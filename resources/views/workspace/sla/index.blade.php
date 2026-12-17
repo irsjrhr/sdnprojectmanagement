@@ -54,10 +54,9 @@
             <div class="col-6 col-md-2">
                 <select class="form-select form-select-sm fs-7" id="filterSlaPriority">
                     <option value="">All Priorities</option>
-                    <option value="Urgent">Urgent</option>
-                    <option value="High">High</option>
-                    <option value="Medium">Medium</option>
-                    <option value="Normal">Normal</option>
+                    @foreach ($tiers as $tier)
+                        <option value="{{ $tier->name }}">{{ $tier->name }}</option>
+                    @endforeach
                 </select>
             </div>
             <div class="col-6 col-md-2">
@@ -105,26 +104,30 @@
                         </select>
                     </div>
                     <div>
-                        <label class="form-label fs-7 fw-semibold">Priority Tier <span class="text-danger">*</span></label>
-                        <select name="priority" class="form-select fs-7" required>
-                            <option value="Urgent">Urgent (P1)</option>
-                            <option value="High">High (P2)</option>
-                            <option value="Medium" selected>Medium (P3)</option>
-                            <option value="Normal">Normal (P4)</option>
+                        <label class="form-label fs-7 fw-semibold">Master SLA Tier <span class="text-danger">*</span></label>
+                        <select name="sla_tier_id" id="addSlaTierId" class="form-select fs-7" required>
+                            @foreach ($tiers as $tier)
+                                <option value="{{ $tier->id }}"
+                                    data-target="{{ (int) $tier->default_target_hours }}"
+                                    data-risk="{{ (int) $tier->default_at_risk_hours }}"
+                                    data-pct="{{ (float) $tier->default_compliance_pct }}">
+                                    {{ $tier->name }} ({{ $tier->code }}) — Default {{ (int) $tier->default_target_hours }}h
+                                </option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="row g-2">
                         <div class="col-md-4">
                             <label class="form-label fs-7 fw-semibold">Target (Hours)</label>
-                            <input type="number" name="target_hours" class="form-control fs-7" value="24" min="1" max="8760" required>
+                            <input type="number" name="target_hours" id="addSlaTargetHours" class="form-control fs-7" value="{{ (int) ($tiers->first()->default_target_hours ?? 24) }}" min="1" max="8760" required>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fs-7 fw-semibold">At-Risk (Hours)</label>
-                            <input type="number" name="at_risk_threshold_hours" class="form-control fs-7" value="6" min="1" max="720" required>
+                            <input type="number" name="at_risk_threshold_hours" id="addSlaAtRiskHours" class="form-control fs-7" value="{{ (int) ($tiers->first()->default_at_risk_hours ?? 6) }}" min="1" max="720" required>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fs-7 fw-semibold">Target (%)</label>
-                            <input type="number" step="0.1" name="target_compliance_pct" class="form-control fs-7" value="95.0" min="1" max="100" required>
+                            <input type="number" step="0.1" name="target_compliance_pct" id="addSlaCompliance" class="form-control fs-7" value="{{ (float) ($tiers->first()->default_compliance_pct ?? 95.0) }}" min="1" max="100" required>
                         </div>
                     </div>
                 </div>
@@ -158,12 +161,11 @@
                         </select>
                     </div>
                     <div>
-                        <label class="form-label fs-7 fw-semibold">Priority Tier <span class="text-danger">*</span></label>
-                        <select name="priority" id="editSlaPriority" class="form-select fs-7" required>
-                            <option value="Urgent">Urgent (P1)</option>
-                            <option value="High">High (P2)</option>
-                            <option value="Medium">Medium (P3)</option>
-                            <option value="Normal">Normal (P4)</option>
+                        <label class="form-label fs-7 fw-semibold">Master SLA Tier <span class="text-danger">*</span></label>
+                        <select name="sla_tier_id" id="editSlaTierId" class="form-select fs-7" required>
+                            @foreach ($tiers as $tier)
+                                <option value="{{ $tier->id }}">{{ $tier->name }} ({{ $tier->code }})</option>
+                            @endforeach
                         </select>
                     </div>
                     <div class="row g-2">
@@ -219,14 +221,48 @@ $(function () {
         loadSlaAsync();
     });
 
+    $('#addSlaTierId').on('change', function () {
+        const opt = $(this).find('option:selected');
+        if (opt.length) {
+            $('#addSlaTargetHours').val(opt.data('target'));
+            $('#addSlaAtRiskHours').val(opt.data('risk'));
+            $('#addSlaCompliance').val(opt.data('pct'));
+        }
+    });
+
     $(document).on('click', '.btn-edit-sla-policy', function () {
         const btn = $(this);
         $('#editSlaPolicyForm').attr('action', "{{ url('workspace/api-data/sla') }}/" + btn.data('id'));
         $('#editSlaProjectId').val(btn.data('project-id'));
-        $('#editSlaPriority').val(btn.data('priority'));
+        $('#editSlaTierId').val(btn.data('tier-id'));
         $('#editSlaTargetHours').val(btn.data('target-hours'));
         $('#editSlaAtRiskHours').val(btn.data('at-risk-hours'));
         $('#editSlaCompliance').val(btn.data('compliance'));
+    });
+
+    $(document).on('submit', '.form-restore-sla-async', function (e) {
+        e.preventDefault();
+        const form = $(this);
+        const msg = form.data('confirm') || 'Pulihkan kebijakan SLA ini?';
+        const execRestore = () => $.ajax({
+            url: form.attr('action'),
+            method: 'POST',
+            data: form.serialize(),
+            headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+            success: (res) => {
+                loadSlaAsync();
+                if (window.showAppToast) window.showAppToast(res.message || 'Berhasil dipulihkan.', 'success');
+            },
+            error: (xhr) => {
+                if (window.showAppToast) window.showAppToast(xhr.responseJSON?.message || 'Gagal memulihkan.', 'danger');
+            }
+        });
+
+        if (typeof window.appConfirm === 'function') {
+            window.appConfirm(msg, { title: 'Konfirmasi Restore', confirmText: 'Ya, Pulihkan' }).then((ok) => { if (ok) execRestore(); });
+        } else if (confirm(msg)) {
+            execRestore();
+        }
     });
 
     AppApi.bindCrud({

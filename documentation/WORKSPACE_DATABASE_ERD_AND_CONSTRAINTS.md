@@ -1,6 +1,6 @@
 # ERD & Daftar Constraint Relasi Workspace (`db_sdnprojectmanagement`)
 
-Dokumen ini memetakan **19 tabel aktif** modul **Workspace** beserta relasi Entity-Relationship Diagram (Mermaid) dan seluruh constraint database (`PRIMARY KEY`, `UNIQUE`, `FOREIGN KEY`, `CHECK`, `ON DELETE`) serta penjagaan bisnis di Observer.
+Dokumen ini memetakan **20 tabel aktif** modul **Workspace** beserta relasi Entity-Relationship Diagram (Mermaid) dan seluruh constraint database (`PRIMARY KEY`, `UNIQUE`, `FOREIGN KEY`, `CHECK`, `ON DELETE`) serta penjagaan bisnis di Observer.
 
 ---
 
@@ -9,20 +9,22 @@ Dokumen ini memetakan **19 tabel aktif** modul **Workspace** beserta relasi Enti
 ```mermaid
 erDiagram
     users ||--o{ workspace_projects : "lead_user_id (SET NULL)"
-    users ||--o{ workspace_tasks : "assignee_id (SET NULL)"
+    users ||--o{ workspace_project_tasks : "assignee_id (SET NULL)"
     users ||--o{ workspace_boards : "created_by (SET NULL)"
     users ||--o{ workspace_messages : "sender_id / receiver_id (NO ACTION)"
     users ||--o{ workspace_settings : "updated_by (SET NULL)"
 
-    workspace_projects ||--o{ workspace_tasks : "project_id (CASCADE)"
-    workspace_projects ||--o{ workspace_sla_policies : "project_id (CASCADE)"
+    workspace_projects ||--o{ workspace_project_tasks : "project_id (CASCADE)"
+    workspace_projects ||--o{ workspace_project_sla_tier : "project_id (CASCADE)"
+    workspace_sla_tiers ||--o{ workspace_project_sla_tier : "sla_tier_id (NO ACTION)"
+    workspace_sla_tiers ||--o{ workspace_project_tasks : "sla_tier_id (NO ACTION)"
     workspace_projects ||--o| workspace_project_github_configs : "project_id UK (CASCADE)"
-    workspace_projects ||--o{ workspace_board_links : "project_id (NO ACTION)"
+    workspace_projects ||--o{ workspace_project_boards : "project_id (NO ACTION)"
     workspace_projects ||--o{ workspace_messages : "project_id (SET NULL)"
 
-    workspace_boards ||--o{ workspace_board_links : "board_id (CASCADE)"
-    workspace_tasks ||--o{ workspace_board_links : "task_id (NO ACTION)"
-    workspace_tasks ||--o{ workspace_messages : "task_id (NO ACTION)"
+    workspace_boards ||--o{ workspace_project_boards : "board_id (CASCADE)"
+    workspace_project_tasks ||--o{ workspace_project_boards : "task_id (NO ACTION)"
+    workspace_project_tasks ||--o{ workspace_messages : "task_id (NO ACTION)"
 ```
 
 ---
@@ -64,16 +66,17 @@ erDiagram
 
 ---
 
-## 4. Matriks Lengkap Constraint per Tabel (19 Tabel Aktif)
+## 4. Matriks Lengkap Constraint per Tabel (20 Tabel Aktif)
 
 | No | Tabel | Primary Key & Unique Constraint | Foreign Key & `ON DELETE` | Observer / Business Guard |
 | :---: | :--- | :--- | :--- | :--- |
-| 1 | `workspace_projects` | `PK_workspace_projects (id)`, `UQ_workspace_projects_code (code)` | `lead_user_id -> users(id)` (`SET NULL`) | `WorkspaceProjectObserver`: tidak memblokir task (`CASCADE`), namun membersihkan `workspace_board_links` & `workspace_messages.task_id` sebelum delete |
-| 2 | `workspace_tasks` | `PK_workspace_tasks (id)`, `UQ_workspace_tasks_code (task_code)` | `project_id -> workspace_projects(id)` (`CASCADE`), `assignee_id -> users(id)` (`SET NULL`) | `WorkspaceTaskObserver`: audit CRUD task |
-| 3 | `workspace_sla_policies` | `PK_workspace_sla_policies (id)`, `UQ_workspace_sla_proj_prio (project_id, priority)` | `project_id -> workspace_projects(id)` (`CASCADE`) | `WorkspaceSlaPolicyObserver`: 1 policy unik per `(project_id, priority)` |
+| 1 | `workspace_projects` | `PK_workspace_projects (id)`, `UQ_workspace_projects_code (code)` | `lead_user_id -> users(id)` (`SET NULL`) | `WorkspaceProjectObserver`: tidak memblokir task (`CASCADE`), namun membersihkan `workspace_project_boards` & `workspace_messages.task_id` sebelum delete |
+| 2 | `workspace_project_tasks` | `PK_workspace_project_tasks (id)`, `UQ_workspace_project_tasks_code (task_code)` | `project_id -> workspace_projects(id)` (`CASCADE`), `sla_tier_id -> workspace_sla_tiers(id)` (`NO ACTION`), `assignee_id -> users(id)` (`SET NULL`) | `WorkspaceTaskObserver`: sinkronisasi `sla_tier_id` ↔ `priority` & audit CRUD task |
+| 3 | `workspace_sla_tiers` | `PK_workspace_sla_tiers (id)`, `UQ_workspace_sla_tiers_code_active (code WHERE deleted_at IS NULL)` | — (Master SLA Independen / Global + Template) | `WorkspaceSlaTierObserver`: Soft Delete (`validateDeleteSoft()` blokir hapus jika masih dipakai `workspace_project_sla_tier` / `workspace_project_tasks` aktif) |
+| 4 | `workspace_project_sla_tier` | `PK_workspace_project_sla_tier (id)`, `UQ_workspace_sla_proj_tier_active (project_id, sla_tier_id WHERE deleted_at IS NULL)` | `project_id -> workspace_projects(id)` (`CASCADE`), `sla_tier_id -> workspace_sla_tiers(id)` (`NO ACTION`) | `WorkspaceSlaPolicyObserver`: override opsional per `(project_id, sla_tier_id)` dengan Soft Delete; fallback ke `workspace_sla_tiers` |
 | 4 | `workspace_boards` | `PK_workspace_boards (id)`, `UQ_workspace_boards_code (code)` | `created_by -> users(id)` (`SET NULL`) | `WorkspaceBoardObserver`: blokir hapus jika masih memiliki link aktif |
-| 5 | `workspace_board_links` | `PK_workspace_board_links (id)` | `board_id -> workspace_boards(id)` (`CASCADE`), `project_id -> workspace_projects(id)` (`NO ACTION`), `task_id -> workspace_tasks(id)` (`NO ACTION`) | `WorkspaceProjectObserver::deleting()` melepas `project_id` & `task_id` ke `NULL` agar `ON DELETE NO ACTION` tidak memblokir hapus project |
-| 6 | `workspace_messages` | `PK_workspace_messages (id)` | `sender_id / receiver_id -> users(id)` (`NO ACTION`), `project_id -> workspace_projects(id)` (`SET NULL`), `task_id -> workspace_tasks(id)` (`NO ACTION`) | `WorkspaceProjectObserver::deleting()` melepas `task_id` ke `NULL` |
+| 5 | `workspace_project_boards` | `PK_workspace_project_boards (id)` | `board_id -> workspace_boards(id)` (`CASCADE`), `project_id -> workspace_projects(id)` (`NO ACTION`), `task_id -> workspace_project_tasks(id)` (`NO ACTION`) | `WorkspaceProjectObserver::deleting()` melepas `project_id` & `task_id` ke `NULL` agar `ON DELETE NO ACTION` tidak memblokir hapus project |
+| 6 | `workspace_messages` | `PK_workspace_messages (id)` | `sender_id / receiver_id -> users(id)` (`NO ACTION`), `project_id -> workspace_projects(id)` (`SET NULL`), `task_id -> workspace_project_tasks(id)` (`NO ACTION`) | `WorkspaceProjectObserver::deleting()` melepas `task_id` ke `NULL` |
 | 7 | `workspace_settings` | `PK_workspace_settings (id)`, `UQ_workspace_settings_key (setting_key)` | `updated_by -> users(id)` (`SET NULL`) | `WorkspaceSettingObserver`: audit perubahan setting |
 | 8 | `workspace_project_github_configs` | `PK_workspace_project_github_configs (id)`, `UQ_wpgc_project (project_id)` | `project_id -> workspace_projects(id)` (`CASCADE`) | `WorkspaceProjectGithubConfigObserver`: masking token terenkripsi pada audit log |
 | 9 | `workspace_documents` | `PK_workspace_documents (id)`, `UQ_workspace_documents_code (doc_code)` | `project_id -> workspace_projects(id)` (`SET NULL`), `author_id -> users(id)` (`SET NULL`), `doc_type -> workspace_document_type(id)` | `WorkspaceDocumentObserver`: sinkronisasi `doc_type` FK ID; blokir hapus jika punya riwayat versi (`versions()`); jika `project_id = NULL` tampil sebagai `Workspace Global (Tidak Terikat Project)` |
@@ -90,5 +93,6 @@ erDiagram
 
 ---
 
-> **Catatan Tabel Legacy (Sudah Tidak Dipakai):**
-> `workspace_project_role_has_permissions` (dengan `s`), `workspace_project_members`, dan `workspace_documents_template` tidak lagi digunakan oleh aplikasi.
+> **Catatan Arsitektural & Tabel Legacy:**
+> - Evaluasi arsitektural `workspace_documenttype_has_template`: apabila relasi template per document type bersifat 1:1, konten CMS dapat ditempatkan langsung di kolom pada `workspace_document_type` untuk menyederhanakan schema.
+> - Tabel legacy `workspace_project_role_has_permissions` (dengan `s`), `workspace_project_members`, `workspace_documents_template`, `workspace_tasks`, `workspace_sla_policies`, dan `workspace_board_links` tidak lagi digunakan oleh aplikasi.

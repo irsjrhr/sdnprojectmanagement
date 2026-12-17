@@ -79,21 +79,6 @@ BEGIN
 END
 GO
 
--- Migrasi data jika tabel lama workspace_project_role_has_permissions sempat dibuat
-IF OBJECT_ID(N'dbo.workspace_project_role_has_permissions', N'U') IS NOT NULL
-   AND OBJECT_ID(N'dbo.workspace_project_role_has_permission', N'U') IS NOT NULL
-BEGIN
-    INSERT INTO dbo.workspace_project_role_has_permission (project_role_id, project_permission_id)
-    SELECT old.project_role_id, old.project_permission_id
-    FROM dbo.workspace_project_role_has_permissions old
-    WHERE NOT EXISTS (
-        SELECT 1 FROM dbo.workspace_project_role_has_permission cur
-        WHERE cur.project_role_id = old.project_role_id
-          AND cur.project_permission_id = old.project_permission_id
-    );
-END
-GO
-
 -- 4. Tabel Pivot: workspace_project_model_has_role (Model/User <-> Project Role per Project)
 IF OBJECT_ID(N'dbo.workspace_project_model_has_role', N'U') IS NULL
 BEGIN

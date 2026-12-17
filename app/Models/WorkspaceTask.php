@@ -9,7 +9,7 @@ class WorkspaceTask extends Model
 {
     protected $connection = 'db_sdnprojectmanagement';
 
-    protected $table = 'workspace_tasks';
+    protected $table = 'workspace_project_tasks';
 
     protected $fillable = [
         'project_id',
@@ -18,6 +18,7 @@ class WorkspaceTask extends Model
         'description',
         'status',
         'priority',
+        'sla_tier_id',
         'assignee_id',
         'estimate_hours',
         'start_date',
@@ -30,6 +31,7 @@ class WorkspaceTask extends Model
 
     protected $casts = [
         'project_id' => 'integer',
+        'sla_tier_id' => 'integer',
         'assignee_id' => 'integer',
         'estimate_hours' => 'decimal:2',
         'start_date' => 'date',
@@ -42,6 +44,11 @@ class WorkspaceTask extends Model
     public function project(): BelongsTo
     {
         return $this->belongsTo(WorkspaceProject::class, 'project_id');
+    }
+
+    public function slaTier(): BelongsTo
+    {
+        return $this->belongsTo(WorkspaceSlaTier::class, 'sla_tier_id');
     }
 
     public function assignee(): BelongsTo

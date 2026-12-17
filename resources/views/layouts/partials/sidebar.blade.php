@@ -139,6 +139,18 @@ $sidebarMenu = [
 ],
 ],
 ],
+[
+'section_title' => 'Master Workspace',
+'items' => [
+[
+'title' => 'Master SLA Tier',
+'url' => route('master.sla-tier'),
+'icon' => 'fa-solid fa-stopwatch-20',
+'active' => in_array($currentPage, ['master-sla-tier', 'sla-tier']),
+'permission' => 'master.sla-tier.view',
+],
+],
+],
 ],
 ];
 break;

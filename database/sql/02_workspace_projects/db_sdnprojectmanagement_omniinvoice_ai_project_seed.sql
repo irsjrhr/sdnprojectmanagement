@@ -97,7 +97,7 @@ END
 GO
 
 -- ============================================================================
--- 3. Seed Tasks OmniInvoice AI (dbo.workspace_tasks)
+-- 3. Seed Tasks OmniInvoice AI (dbo.workspace_project_tasks)
 -- ============================================================================
 DECLARE @now3 DATETIME2(0) = SYSDATETIME();
 DECLARE @taskUserId BIGINT = (SELECT TOP 1 id FROM dbo.users ORDER BY id ASC);
@@ -105,7 +105,7 @@ DECLARE @omniProjectId BIGINT = (SELECT TOP 1 id FROM dbo.workspace_projects WHE
 
 IF @omniProjectId IS NOT NULL
 BEGIN
-    INSERT INTO dbo.workspace_tasks (
+    INSERT INTO dbo.workspace_project_tasks (
         project_id,
         task_code,
         title,
@@ -167,7 +167,7 @@ BEGIN
             N'todo', N'High', 16.0, '2027-03-31', 0, 10)
     ) AS t(task_code, title, description, status, priority, estimate_hours, due_date, progress, sort_order)
     WHERE NOT EXISTS (
-        SELECT 1 FROM dbo.workspace_tasks existing WHERE existing.task_code = t.task_code
+        SELECT 1 FROM dbo.workspace_project_tasks existing WHERE existing.task_code = t.task_code
     );
 END
 GO

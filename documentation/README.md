@@ -9,7 +9,7 @@ Aplikasi manajemen proyek internal SDN berbasis Laravel 12 dengan arsitektur mod
 2. **Monitoring** (`/monitoring/*`)
    - `dashboard`, `servers`, `traffic`, `database`, `domains`
 3. **Master** (`/master/*`)
-   - `dashboard` (Chart.js Analytics Dashboard), `role`, `permission`, `module`, `app`, `users`, `active-authorization`, serta **Project RBAC**: `project-role`, `project-module`, `project-permission`, `project-active-authorization`
+   - `dashboard` (Chart.js Analytics Dashboard), `role`, `permission`, `module`, `app`, `users`, `active-authorization`, `sla-tier` (**Master SLA Tier**), serta **Project RBAC**: `project-role`, `project-module`, `project-permission`, `project-active-authorization`
    - Pemisahan route di `routes/web.php`:
      - `[FE]` View Halaman & Partial Async (`/master/{menu}`, `/master/{menu}/async`)
      - `[BE - SERVICE]` Mutasi Data (`/master/api-data/{menu}...`) via Full AJAX CRUD (`AppApi.bindCrud` & `Controller::crudResponse`)
@@ -32,7 +32,7 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 - [Business Requirements Document (BRD)](BRD.md)
 - [Functional Specification Document (FSD)](FSD.md)
 - [Entity Relationship Diagram (ERD)](ERD.md)
-- [ERD & Daftar Constraint Relasi 19 Tabel Aktif Workspace](WORKSPACE_DATABASE_ERD_AND_CONSTRAINTS.md)
+- [ERD & Daftar Constraint Relasi 20 Tabel Aktif Workspace](WORKSPACE_DATABASE_ERD_AND_CONSTRAINTS.md)
 - [Flowchart Sistem](FLOWCHART.md)
 - [Implementation Plan](IMPLEMENTATION_PLAN.md)
 - [Implementation Plan Fase 2 — Modul Workspace (ERD, FSD, Flowchart)](WORKSPACE_PHASE2_IMPLEMENTATION_PLAN.md)
@@ -55,7 +55,9 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 - [SQL Alter Composite Unique Module per App (`UQ_module_app_name`, `UQ_module_app_slug`)](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_module_unique_per_app.sql)
 - [SQL Update Concat `app.slug` ke `permissions.name` (`app.module.fiture`)](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_concat_app_slug_permissions.sql)
 - [SQL Seed Module & Permission App Workspace](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_workspace_modules_permissions_seed.sql)
-- [SQL Alter Subtasks, Start Date & Tags pada `workspace_tasks`](../database/sql/02_workspace_projects/db_sdnprojectmanagement_task_subtasks_alter.sql)
+- [SQL DDL & Seed Master SLA Tier (`workspace_sla_tiers`) & `workspace_project_sla_tier`](../database/sql/06_master_sla/db_sdnprojectmanagement_sla_ddl.sql)
+- [SQL Rename `workspace_project_tasks` & `workspace_project_boards`](../database/sql/02_workspace_projects/db_sdnprojectmanagement_rename_tasks_table.sql)
+- [SQL Alter Subtasks, Start Date & Tags pada `workspace_project_tasks`](../database/sql/02_workspace_projects/db_sdnprojectmanagement_task_subtasks_alter.sql)
 - [SQL Seed Project & Tasks: Rekonsiliasi SND vs ZestHub (`PRJ-RECON`)](../database/sql/02_workspace_projects/db_sdnprojectmanagement_recon_snd_zh_project_seed.sql)
 - [SQL Seed Project & Tasks: SDN Project Management (`PRJ-KBP`)](../database/sql/02_workspace_projects/db_sdnprojectmanagement_kanban_project_seed.sql)
 - [SQL Seed Data Dummy Repository Dokumentasi (`project_id = 4`)](../database/sql/04_documentation_cms/db_sdnprojectmanagement_documents_seed.sql)
@@ -63,10 +65,13 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 - [SQL Query Pengecekan Hierarki RBAC User](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_check_user_rbac_hierarchy.sql)
 - [Catatan Tanya-Jawab: Late Static Binding (`static::class`) di Service Pipeline](notes/catatan_late_static_binding_service_pipeline.txt)
 
-## Daftar Tabel Aktif Workspace (`db_sdnprojectmanagement`)
-- **Core Workspace & Tasks**: `workspace_projects`, `workspace_tasks`, `workspace_sla_policies`, `workspace_settings`, `workspace_messages`
-- **Whiteboard**: `workspace_boards`, `workspace_board_links`
-- **GitHub Integration**: `workspace_project_github_configs`
-- **Documentation & CMS**: `workspace_documents` (`project_id = NULL` = `Workspace Global (Tidak Terikat Project)`, ditempatkan di bagian akhir daftar grouping), `workspace_document_versions`, `workspace_document_comments`, `workspace_document_type`, `workspace_cms_templates`, `workspace_documenttype_has_template`
-- **Project RBAC**: `workspace_project_roles`, `workspace_project_module`, `workspace_project_permissions`, `workspace_project_role_has_permission`, `workspace_project_model_has_role`
-- **Catatan Tabel Lama**: `workspace_project_role_has_permissions` (dengan `s`), `workspace_project_members`, dan `workspace_documents_template` sudah digantikan oleh tabel di atas dan tidak dipakai lagi oleh aplikasi.
+## Pattern Arsitektural Tabel & Database (`db_sdnprojectmanagement`)
+- **Autorisasi Aplikasi**: `users`, `roles`, `model_has_roles`, `role_has_permissions` (+ `app`, `module`, `permissions`)
+- **Autorisasi Project**: `workspace_project_roles`, `workspace_project_permissions`, `workspace_project_module`, `workspace_project_role_has_permission`, `workspace_project_model_has_role`
+- **Workspace Project & Task Kanban Board**: `workspace_projects`, `workspace_project_tasks`, `workspace_project_github_configs`
+- **Workspace Documents**: `workspace_documents` (`project_id = NULL` = `Workspace Global (Tidak Terikat Project)`, ditempatkan di bagian akhir daftar grouping), `workspace_document_type`, `workspace_documenttype_has_template` *(catatan: saat ini M2M ke `workspace_cms_templates`; jika relasinya 1:1 dengan `workspace_document_type`, konten CMS dapat ditaruh langsung pada kolom `workspace_document_type`)*, `workspace_document_versions`, `workspace_document_comments`
+- **Workspace SLA**: `workspace_sla_tiers` (Master SLA Tier global/template), `workspace_project_sla_tier` (pivot override per `project_id` + `sla_tier_id`)
+- **Workspace Setting**: `workspace_settings`
+- **Workspace CMS**: `workspace_cms_templates`
+- **Workspace Whiteboard**: `workspace_boards`, `workspace_project_boards`
+- **Catatan Tabel Lama**: `workspace_project_role_has_permissions` (dengan `s`), `workspace_project_members`, `workspace_documents_template`, `workspace_tasks`, `workspace_sla_policies`, dan `workspace_board_links` sudah digantikan oleh tabel di atas dan tidak dipakai lagi oleh aplikasi.

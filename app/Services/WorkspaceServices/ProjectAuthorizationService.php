@@ -221,7 +221,7 @@ class ProjectAuthorizationService
         if (! isset(self::$rolePermissionsCache[$roleId])) {
             self::$rolePermissionsCache[$roleId] = WorkspaceProjectPermission::whereHas(
                 'roles',
-                fn ($q) => $q->where('workspace_project_roles.id', $roleId)
+                fn($q) => $q->where('workspace_project_roles.id', $roleId)
             )->pluck('slug')->all();
         }
 
@@ -333,7 +333,7 @@ class ProjectAuthorizationService
             return [];
         }
 
-        $ids = array_values(array_unique(array_filter(array_map('intval', $projectIds), fn ($id) => $id > 0)));
+        $ids = array_values(array_unique(array_filter(array_map('intval', $projectIds), fn($id) => $id > 0)));
         if (empty($ids)) {
             return [];
         }
@@ -342,6 +342,6 @@ class ProjectAuthorizationService
             return $ids;
         }
 
-        return array_values(array_filter($ids, fn ($pid) => $this->canPermissionInProject($user, $pid, $permissionSlug)));
+        return array_values(array_filter($ids, fn($pid) => $this->canPermissionInProject($user, $pid, $permissionSlug)));
     }
 }

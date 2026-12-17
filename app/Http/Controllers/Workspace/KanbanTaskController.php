@@ -493,7 +493,7 @@ class KanbanTaskController extends Controller
     {
         $validated = $request->validate([
             'project_id' => 'required|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
-            'task_code' => 'nullable|string|max:50|unique:db_sdnprojectmanagement.workspace_tasks,task_code',
+            'task_code' => 'nullable|string|max:50|unique:db_sdnprojectmanagement.workspace_project_tasks,task_code',
             'title' => 'required|string|max:200',
             'description' => 'nullable|string',
             'status' => 'required|in:todo,in-progress,review,completed',

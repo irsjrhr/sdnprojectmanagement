@@ -11,7 +11,7 @@ class WorkspaceBoardLink extends Model
 
     protected $connection = 'db_sdnprojectmanagement';
 
-    protected $table = 'workspace_board_links';
+    protected $table = 'workspace_project_boards';
 
     protected $fillable = [
         'board_id',

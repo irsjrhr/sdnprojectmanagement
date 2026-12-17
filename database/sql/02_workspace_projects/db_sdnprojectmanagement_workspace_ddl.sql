@@ -62,10 +62,10 @@ BEGIN
 END
 GO
 
--- 3. dbo.workspace_tasks
-IF OBJECT_ID(N'dbo.workspace_tasks', N'U') IS NULL
+-- 3. dbo.workspace_project_tasks
+IF OBJECT_ID(N'dbo.workspace_project_tasks', N'U') IS NULL
 BEGIN
-    CREATE TABLE dbo.workspace_tasks (
+    CREATE TABLE dbo.workspace_project_tasks (
         id             BIGINT IDENTITY(1,1) NOT NULL,
         project_id     BIGINT        NOT NULL,
         task_code      NVARCHAR(50)  NOT NULL,
@@ -82,22 +82,22 @@ BEGIN
         updated_at     DATETIME2(0)  NULL,
         deleted_at     DATETIME2(0)  NULL,
 
-        CONSTRAINT PK_workspace_tasks PRIMARY KEY CLUSTERED (id ASC),
-        CONSTRAINT UQ_workspace_tasks_code UNIQUE (task_code),
-        CONSTRAINT FK_workspace_tasks_project FOREIGN KEY (project_id)
+        CONSTRAINT PK_workspace_project_tasks PRIMARY KEY CLUSTERED (id ASC),
+        CONSTRAINT UQ_workspace_project_tasks_code UNIQUE (task_code),
+        CONSTRAINT FK_workspace_project_tasks_project FOREIGN KEY (project_id)
             REFERENCES dbo.workspace_projects (id) ON DELETE CASCADE,
-        CONSTRAINT FK_workspace_tasks_assignee FOREIGN KEY (assignee_id)
+        CONSTRAINT FK_workspace_project_tasks_assignee FOREIGN KEY (assignee_id)
             REFERENCES dbo.users (id) ON DELETE SET NULL
     );
 
-    CREATE NONCLUSTERED INDEX IX_workspace_tasks_proj_status ON dbo.workspace_tasks (project_id ASC, status ASC);
+    CREATE NONCLUSTERED INDEX IX_workspace_project_tasks_proj_status ON dbo.workspace_project_tasks (project_id ASC, status ASC);
 END
 GO
 
--- 4. dbo.workspace_sla_policies
-IF OBJECT_ID(N'dbo.workspace_sla_policies', N'U') IS NULL
+-- 4. dbo.workspace_project_sla_tier
+IF OBJECT_ID(N'dbo.workspace_project_sla_tier', N'U') IS NULL
 BEGIN
-    CREATE TABLE dbo.workspace_sla_policies (
+    CREATE TABLE dbo.workspace_project_sla_tier (
         id                      BIGINT IDENTITY(1,1) NOT NULL,
         project_id              BIGINT        NULL,
         priority                NVARCHAR(20)  NOT NULL,
@@ -107,7 +107,7 @@ BEGIN
         created_at              DATETIME2(0)  NULL,
         updated_at              DATETIME2(0)  NULL,
 
-        CONSTRAINT PK_workspace_sla_policies PRIMARY KEY CLUSTERED (id ASC),
+        CONSTRAINT PK_workspace_project_sla_tier PRIMARY KEY CLUSTERED (id ASC),
         CONSTRAINT UQ_workspace_sla_proj_prio UNIQUE (project_id, priority),
         CONSTRAINT FK_workspace_sla_project FOREIGN KEY (project_id)
             REFERENCES dbo.workspace_projects (id) ON DELETE CASCADE
@@ -139,22 +139,22 @@ BEGIN
 END
 GO
 
--- 6. dbo.workspace_board_links
-IF OBJECT_ID(N'dbo.workspace_board_links', N'U') IS NULL
+-- 6. dbo.workspace_project_boards
+IF OBJECT_ID(N'dbo.workspace_project_boards', N'U') IS NULL
 BEGIN
-    CREATE TABLE dbo.workspace_board_links (
+    CREATE TABLE dbo.workspace_project_boards (
         id         BIGINT IDENTITY(1,1) NOT NULL,
         board_id   BIGINT NOT NULL,
         project_id BIGINT NULL,
         task_id    BIGINT NULL,
 
-        CONSTRAINT PK_workspace_board_links PRIMARY KEY CLUSTERED (id ASC),
+        CONSTRAINT PK_workspace_project_boards PRIMARY KEY CLUSTERED (id ASC),
         CONSTRAINT FK_workspace_bl_board FOREIGN KEY (board_id)
             REFERENCES dbo.workspace_boards (id) ON DELETE CASCADE,
         CONSTRAINT FK_workspace_bl_project FOREIGN KEY (project_id)
             REFERENCES dbo.workspace_projects (id) ON DELETE NO ACTION,
         CONSTRAINT FK_workspace_bl_task FOREIGN KEY (task_id)
-            REFERENCES dbo.workspace_tasks (id) ON DELETE NO ACTION
+            REFERENCES dbo.workspace_project_tasks (id) ON DELETE NO ACTION
     );
 END
 GO
@@ -181,7 +181,7 @@ BEGIN
         CONSTRAINT FK_workspace_msg_project FOREIGN KEY (project_id)
             REFERENCES dbo.workspace_projects (id) ON DELETE SET NULL,
         CONSTRAINT FK_workspace_msg_task FOREIGN KEY (task_id)
-            REFERENCES dbo.workspace_tasks (id) ON DELETE NO ACTION
+            REFERENCES dbo.workspace_project_tasks (id) ON DELETE NO ACTION
     );
 
     CREATE NONCLUSTERED INDEX IX_workspace_messages_pair ON dbo.workspace_messages (sender_id ASC, receiver_id ASC, created_at DESC);

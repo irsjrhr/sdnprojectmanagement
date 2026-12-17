@@ -84,10 +84,13 @@ Model dan nama tabel pada `config/permission.php` **WAJIB** mengarah ke:
   - **Autorisasi Aplikasi (Global RBAC)**: Mengatur hak akses modul/tab global pada `/workspace/kanban-project` via `->can('workspace.kanban-project.calendar-timeline.view')` di `routes/web.php` dan `@can('workspace.kanban-project.create')` di Blade; gagal akses mengembalikan `[Autorisasi Aplikasi] Anda tidak memiliki hak akses 'workspace.kanban-project.calendar-timeline.view' untuk tindakan ini.`.
   - **Autorisasi Project (Per-Project RBAC)**: Mengatur hak akses tab/aksi di dalam proyek tertentu pada `/workspace/kanban-task?project_id=4` via `->middleware('project.can:dashboard.view')` di `routes/web.php` dan `@canPermissionInProject('kanban-board.create', $selectedProject?->id)` di Blade; gagal akses mengembalikan `[Autorisasi Project] Anda tidak memiliki hak akses 'dashboard.view' pada proyek ini.`.
 
-## 7. Daftar Tabel Aktif Workspace (`db_sdnprojectmanagement`)
-- **Core Workspace & Tasks**: `workspace_projects`, `workspace_tasks`, `workspace_sla_policies`, `workspace_settings`, `workspace_messages`
-- **Whiteboard**: `workspace_boards`, `workspace_board_links`
-- **GitHub Integration**: `workspace_project_github_configs`
-- **Documentation & CMS**: `workspace_documents` (`project_id = NULL` = `Workspace Global (Tidak Terikat Project)`, ditempatkan di bagian akhir daftar grouping), `workspace_document_versions`, `workspace_document_comments`, `workspace_document_type`, `workspace_cms_templates`, `workspace_documenttype_has_template`
-- **Project RBAC**: `workspace_project_roles`, `workspace_project_module`, `workspace_project_permissions`, `workspace_project_role_has_permission`, `workspace_project_model_has_role`
-- **Catatan Tabel Lama (Legacy)**: `workspace_project_role_has_permissions` (dengan `s`), `workspace_project_members`, dan `workspace_documents_template` **tidak lagi dipakai** oleh aplikasi dan aman di-drop setelah migrasi data selesai.
+## 7. Pattern Arsitektural Tabel & Database Aplikasi (`db_sdnprojectmanagement`)
+- **Autorisasi Aplikasi (Global RBAC)**: `users`, `roles`, `model_has_roles`, `role_has_permissions`, `app`, `module`, `permissions`
+- **Autorisasi Project (Per-Project RBAC)**: `workspace_project_roles`, `workspace_project_permissions`, `workspace_project_module`, `workspace_project_role_has_permission`, `workspace_project_model_has_role` (pivot user ↔ project ↔ project role)
+- **Workspace Project & Task Kanban Board**: `workspace_projects`, `workspace_project_tasks`, `workspace_project_github_configs`
+- **Workspace Documents (Master, Templating, Versioning & Comments)**: `workspace_documents` (`project_id = NULL` = `Workspace Global (Tidak Terikat Project)`, diurutkan paling bawah pada grouping), `workspace_document_type`, `workspace_documenttype_has_template` *(catatan arsitektural: saat ini pivot M2M ke `workspace_cms_templates`; bila ke depan disederhanakan menjadi 1:1 per document type, kolom konten CMS dapat ditempatkan langsung pada `workspace_document_type`)*, `workspace_document_versions`, `workspace_document_comments`
+- **Workspace SLA (Master & Project Override)**: `workspace_sla_tiers` (Master SLA Tier global/standar & template), `workspace_project_sla_tier` (pivot override per `project_id` + `sla_tier_id`)
+- **Workspace Setting**: `workspace_settings`
+- **Workspace CMS**: `workspace_cms_templates`
+- **Workspace Whiteboard**: `workspace_boards`, `workspace_project_boards`
+- **Catatan Tabel Lama (Legacy)**: `workspace_project_role_has_permissions` (dengan `s`), `workspace_project_members`, `workspace_documents_template`, `workspace_tasks`, `workspace_sla_policies`, dan `workspace_board_links` **tidak lagi dipakai** oleh aplikasi (digantikan oleh tabel terstandarisasi di atas).

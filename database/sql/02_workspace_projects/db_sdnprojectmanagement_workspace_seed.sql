@@ -30,7 +30,7 @@ GO
 DECLARE @now2 DATETIME2(0) = SYSDATETIME();
 DECLARE @userId BIGINT = (SELECT TOP 1 id FROM dbo.users ORDER BY id ASC);
 
-INSERT INTO dbo.workspace_tasks (project_id, task_code, title, description, status, priority, assignee_id, estimate_hours, due_date, progress, sort_order, created_at, updated_at)
+INSERT INTO dbo.workspace_project_tasks (project_id, task_code, title, description, status, priority, assignee_id, estimate_hours, due_date, progress, sort_order, created_at, updated_at)
 SELECT prj.id, t.task_code, t.title, t.description, t.status, t.priority, @userId, t.estimate_hours, t.due_date, t.progress, t.sort_order, @now2, @now2
 FROM (VALUES
     (N'PRJ-MID', N'MID-101', N'Setup Microservices API Gateway Router', N'Reverse proxy, circuit breaker, dan routing dinamis.',     N'completed',   N'High',   16.0, '2026-10-10', 100, 1),
@@ -46,6 +46,6 @@ FROM (VALUES
 ) AS t(proj_code, task_code, title, description, status, priority, estimate_hours, due_date, progress, sort_order)
 INNER JOIN dbo.workspace_projects prj ON prj.code = t.proj_code
 WHERE NOT EXISTS (
-    SELECT 1 FROM dbo.workspace_tasks existing WHERE existing.task_code = t.task_code
+    SELECT 1 FROM dbo.workspace_project_tasks existing WHERE existing.task_code = t.task_code
 );
 GO

@@ -10,6 +10,7 @@ use App\Http\Controllers\Master\ProjectModuleController;
 use App\Http\Controllers\Master\ProjectPermissionController;
 use App\Http\Controllers\Master\ProjectRoleController;
 use App\Http\Controllers\Master\RoleController;
+use App\Http\Controllers\Master\SlaTierController;
 use App\Http\Controllers\Master\UsersController;
 use App\Http\Controllers\Monitoring\DashboardController as MonitoringDashboardController;
 use App\Http\Controllers\Monitoring\DatabaseController;
@@ -407,6 +408,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/master/project-active-authorization/async', [ProjectActiveAuthorizationController::class, 'indexAsync'])->can('master.project-active-authorization.view')->name('master.project-active-authorization.async');
     //++++++ END OF MASTER - PROJECT ACTIVE AUTHORIZATION MATRIX
 
+    // ++++++ MASTER - SLA TIER (STANDAR GLOBAL SLA)
+    Route::get('/master/sla-tier', [SlaTierController::class, 'index'])->can('master.sla-tier.view')->name('master.sla-tier');
+    Route::get('/master/sla-tier/async', [SlaTierController::class, 'indexAsync'])->can('master.sla-tier.view')->name('master.sla-tier.async');
+    //++++++ END OF MASTER - SLA TIER
+
     // -------------------------------------------------------------------------
     // [App: Setting]
     // -------------------------------------------------------------------------
@@ -469,6 +475,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/workspace/api-data/sla', [SlaController::class, 'store'])->name('workspace.sla.store');
     Route::put('/workspace/api-data/sla/{policy}', [SlaController::class, 'update'])->name('workspace.sla.update');
     Route::delete('/workspace/api-data/sla/{policy}', [SlaController::class, 'destroy'])->name('workspace.sla.destroy');
+    Route::post('/workspace/api-data/sla/{policy}/restore', [SlaController::class, 'restore'])->name('workspace.sla.restore');
     //++++++ END OF WORKSPACE - SLA TRACKER (API-DATA)
 
     // ++++++ WORKSPACE - BOARD WHITEBOARD (API-DATA)
@@ -600,6 +607,13 @@ Route::middleware('auth')->group(function () {
     Route::put('/master/api-data/users/{user}', [UsersController::class, 'update'])->name('master.users.update');
     Route::delete('/master/api-data/users/{user}', [UsersController::class, 'destroy'])->name('master.users.destroy');
     //++++++ END OF MASTER - USERS (API-DATA)
+
+    // ++++++ MASTER - SLA TIER (API-DATA)
+    Route::post('/master/api-data/sla-tier', [SlaTierController::class, 'store'])->name('master.sla-tier.store');
+    Route::put('/master/api-data/sla-tier/{id}', [SlaTierController::class, 'update'])->name('master.sla-tier.update');
+    Route::delete('/master/api-data/sla-tier/{id}', [SlaTierController::class, 'destroy'])->name('master.sla-tier.destroy');
+    Route::post('/master/api-data/sla-tier/{id}/restore', [SlaTierController::class, 'restore'])->name('master.sla-tier.restore');
+    //++++++ END OF MASTER - SLA TIER (API-DATA)
 });
 
 require __DIR__ . '/auth.php';

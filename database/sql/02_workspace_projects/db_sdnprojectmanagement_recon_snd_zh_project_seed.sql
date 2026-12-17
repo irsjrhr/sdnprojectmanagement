@@ -86,14 +86,14 @@ END
 GO
 
 -- ============================================================================
--- 3. Seed SLA Policies (dbo.workspace_sla_policies)
+-- 3. Seed SLA Policies (dbo.workspace_project_sla_tier)
 -- ============================================================================
 DECLARE @now3 DATETIME2(0) = SYSDATETIME();
 DECLARE @projectIdSla BIGINT = (SELECT TOP 1 id FROM dbo.workspace_projects WHERE code = N'PRJ-RECON');
 
 IF @projectIdSla IS NOT NULL
 BEGIN
-    INSERT INTO dbo.workspace_sla_policies (project_id, priority, target_hours, at_risk_threshold_hours, target_compliance_pct, created_at, updated_at)
+    INSERT INTO dbo.workspace_project_sla_tier (project_id, priority, target_hours, at_risk_threshold_hours, target_compliance_pct, created_at, updated_at)
     SELECT @projectIdSla, s.priority, s.target_hours, s.at_risk_hours, s.compliance_pct, @now3, @now3
     FROM (VALUES
         (N'Urgent', 24,  6,  98.00),
@@ -102,14 +102,14 @@ BEGIN
         (N'Normal', 336, 48, 85.00)
     ) AS s(priority, target_hours, at_risk_hours, compliance_pct)
     WHERE NOT EXISTS (
-        SELECT 1 FROM dbo.workspace_sla_policies p
+        SELECT 1 FROM dbo.workspace_project_sla_tier p
         WHERE p.project_id = @projectIdSla AND p.priority = s.priority
     );
 END
 GO
 
 -- ============================================================================
--- 4. Seed Tasks dari TO DO REKONSILIASI SND DAN ZESTHUB (dbo.workspace_tasks)
+-- 4. Seed Tasks dari TO DO REKONSILIASI SND DAN ZESTHUB (dbo.workspace_project_tasks)
 -- ============================================================================
 DECLARE @now4 DATETIME2(0) = SYSDATETIME();
 DECLARE @userIdTask BIGINT = (SELECT TOP 1 id FROM dbo.users ORDER BY id ASC);
@@ -117,7 +117,7 @@ DECLARE @projectIdTask BIGINT = (SELECT TOP 1 id FROM dbo.workspace_projects WHE
 
 IF @projectIdTask IS NOT NULL
 BEGIN
-    INSERT INTO dbo.workspace_tasks (
+    INSERT INTO dbo.workspace_project_tasks (
         project_id, task_code, title, description, status, priority, assignee_id, estimate_hours, due_date, progress, sort_order, created_at, updated_at
     )
     SELECT @projectIdTask, t.task_code, t.title, t.description, t.status, t.priority, @userIdTask, t.est_hours, t.due_date, t.progress, t.sort_order, @now4, @now4
@@ -166,7 +166,7 @@ BEGIN
             N'todo',      N'High',   16.0, '2027-01-18', 0,  14)
     ) AS t(task_code, title, description, status, priority, est_hours, due_date, progress, sort_order)
     WHERE NOT EXISTS (
-        SELECT 1 FROM dbo.workspace_tasks existing WHERE existing.task_code = t.task_code
+        SELECT 1 FROM dbo.workspace_project_tasks existing WHERE existing.task_code = t.task_code
     );
 END
 GO

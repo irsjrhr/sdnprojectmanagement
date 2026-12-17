@@ -9,15 +9,15 @@ Berdasarkan audit seluruh view (`resources/views/workspace/**`) dan script (`pub
 
 | No | Module (`dbo.module`) | Route FE (`GET`) | Sumber Mockup JS/Blade | Entitas Utama |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | `dashboard` | `/workspace/dashboard` | `workspace/dashboard/index.blade.php` | Agregasi `workspace_projects`, `workspace_tasks`, `workspace_sla_policies` |
+| 1 | `dashboard` | `/workspace/dashboard` | `workspace/dashboard/index.blade.php` | Agregasi `workspace_projects`, `workspace_project_tasks`, `workspace_project_sla_tier` |
 | 2 | `kanban-project` | `/workspace/kanban-project` | `kanban-project.js` (`DEFAULT_PROJECTS`) | `workspace_projects`, `workspace_project_members` |
-| 3 | `kanban-task` | `/workspace/kanban-task` | `kanban-project.js` (`tasks[]`) | `workspace_tasks` |
-| 4 | `calendar-timeline` | `/workspace/calendar-timeline` | `calendar-timeline.js` | Query jadwal `workspace_projects` & `workspace_tasks` (`start_date`, `due_date`) |
+| 3 | `kanban-task` | `/workspace/kanban-task` | `kanban-project.js` (`tasks[]`) | `workspace_project_tasks` |
+| 4 | `calendar-timeline` | `/workspace/calendar-timeline` | `calendar-timeline.js` | Query jadwal `workspace_projects` & `workspace_project_tasks` (`start_date`, `due_date`) |
 | 5 | `teams` | `/workspace/teams` | `workspace/teams/index.blade.php` | `users` + `roles` + `workspace_project_members` |
-| 6 | `sla` | `/workspace/sla` | `sla.js` (`DEFAULT_SLA_POLICIES`) | `workspace_sla_policies` + kalkulasi deadline `workspace_tasks` |
-| 7 | `board` | `/workspace/board` | `board.js` (`INITIAL_BOARDS`) | `workspace_boards`, `workspace_board_links` |
+| 6 | `sla` | `/workspace/sla` | `sla.js` (`DEFAULT_SLA_POLICIES`) | `workspace_project_sla_tier` + kalkulasi deadline `workspace_project_tasks` |
+| 7 | `board` | `/workspace/board` | `board.js` (`INITIAL_BOARDS`) | `workspace_boards`, `workspace_project_boards` |
 | 8 | `messages` | `/workspace/messages` | `messages.js` (`conversationData`) | `workspace_messages` |
-| 9 | `category-status` | `/workspace/category-status` | `category-status.js` | Filter lintas status (`todo`, `in-progress`, `review`, `completed`) pada `workspace_tasks` |
+| 9 | `category-status` | `/workspace/category-status` | `category-status.js` | Filter lintas status (`todo`, `in-progress`, `review`, `completed`) pada `workspace_project_tasks` |
 | 10 | `setting` | `/workspace/setting` | `workspace/setting/index.blade.php` | `workspace_settings` (`general`, `notifications`, `api_keys`, `security`) |
 | 11 | `documentation` | `/workspace/documentation/*` | `doc-tracker.js`, `tracking-version.js` | `workspace_documents`, `workspace_document_versions` |
 
@@ -31,19 +31,19 @@ erDiagram
     users ||--o{ workspace_project_members : "tergabung"
     workspace_projects ||--o{ workspace_project_members : "beranggotakan"
 
-    workspace_projects ||--o{ workspace_tasks : "memiliki"
-    users ||--o{ workspace_tasks : "ditugaskan (assignee_id)"
+    workspace_projects ||--o{ workspace_project_tasks : "memiliki"
+    users ||--o{ workspace_project_tasks : "ditugaskan (assignee_id)"
 
-    workspace_projects ||--o{ workspace_sla_policies : "target SLA"
+    workspace_projects ||--o{ workspace_project_sla_tier : "target SLA"
 
     users ||--o{ workspace_boards : "membuat (created_by)"
-    workspace_boards ||--o{ workspace_board_links : "ditautkan"
-    workspace_projects ||--o{ workspace_board_links : "terhubung"
-    workspace_tasks ||--o{ workspace_board_links : "terhubung"
+    workspace_boards ||--o{ workspace_project_boards : "ditautkan"
+    workspace_projects ||--o{ workspace_project_boards : "terhubung"
+    workspace_project_tasks ||--o{ workspace_project_boards : "terhubung"
 
     users ||--o{ workspace_messages : "mengirim (sender_id)"
     users ||--o{ workspace_messages : "menerima (receiver_id)"
-    workspace_tasks ||--o{ workspace_messages : "referensi (task_id)"
+    workspace_project_tasks ||--o{ workspace_messages : "referensi (task_id)"
 
     workspace_projects ||--o{ workspace_documents : "memiliki"
     workspace_documents ||--o{ workspace_document_versions : "riwayat versi"
@@ -81,7 +81,7 @@ erDiagram
         datetime2 updated_at
     }
 
-    workspace_tasks {
+    workspace_project_tasks {
         bigint id PK
         bigint project_id FK
         nvarchar task_code UK
@@ -102,7 +102,7 @@ erDiagram
         datetime2 deleted_at
     }
 
-    workspace_sla_policies {
+    workspace_project_sla_tier {
         bigint id PK
         bigint project_id FK
         nvarchar priority
@@ -127,7 +127,7 @@ erDiagram
         datetime2 deleted_at
     }
 
-    workspace_board_links {
+    workspace_project_boards {
         bigint id PK
         bigint board_id FK
         bigint project_id FK
@@ -190,14 +190,14 @@ erDiagram
 1. **Kanban Project** (`Workspace\KanbanProjectController`, `ProjectFacade` -> `ProjectService`)
    - **FE**: `GET /workspace/kanban-project` (`workspace.kanban-project.view`) & `GET /workspace/kanban-project/async`.
    - **BE**: `POST/PUT/DELETE /workspace/api-data/kanban-project` (`create`, `update`, `delete`), plus drag-and-drop status column (`PATCH /workspace/api-data/kanban-project/{project}/status`).
-   - Progress proyek dihitung otomatis dari persentase `workspace_tasks` berstatus `completed`.
+   - Progress proyek dihitung otomatis dari persentase `workspace_project_tasks` berstatus `completed`.
 2. **Kanban Task** (`Workspace\KanbanTaskController`, `TaskFacade` -> `TaskService`)
    - **FE**: `GET /workspace/kanban-task` (`workspace.kanban-task.view`) dengan filter `?project={id}` & `GET /workspace/kanban-task/kanban-board-async`.
    - **BE**: `POST/PUT/DELETE /workspace/api-data/kanban-task` + perpindahan kolom status (`todo` -> `in-progress` -> `review` -> `completed`).
 3. **Category Status** (`Workspace\CategoryStatusController`)
    - Menampilkan seluruh task lintas proyek dengan tab filter status (`all`, `todo`, `in-progress`, `review`, `completed`), filter project, filter priority, dan search secara async (`get_data`).
 4. **Calendar & Timeline** (`Workspace\CalendarTimelineController`)
-   - Membaca rentang `start_date`–`due_date` dari `workspace_projects` & `workspace_tasks` melalui `get_timeline_events()` (`recordLog: false`) untuk dirender pada kalender & Gantt timeline.
+   - Membaca rentang `start_date`–`due_date` dari `workspace_projects` & `workspace_project_tasks` melalui `get_timeline_events()` (`recordLog: false`) untuk dirender pada kalender & Gantt timeline.
 
 ### B. Governance, Collaboration & Analytics (`dashboard`, `teams`, `sla`, `board`, `messages`, `setting`)
 5. **Workspace Dashboard** (`Workspace\DashboardController`)
@@ -205,9 +205,9 @@ erDiagram
 6. **Teams** (`Workspace\TeamsController`, `TeamFacade` -> `TeamService`)
    - Menampilkan daftar member dari `users` + `roles` + assignment `workspace_project_members`, lengkap dengan filter role & status ketersediaan (`online`, `busy`, `offline`).
 7. **SLA Tracker** (`Workspace\SlaController`, `SlaFacade` -> `SlaService`)
-   - Mengganti `localStorage` (`kanban_sla_policies`) di `sla.js` dengan `workspace_sla_policies` (`Urgent 24h`, `High 72h`, `Medium 168h`, `Normal 336h`, threshold `at_risk`), kalkulasi countdown deadline task, dan notifikasi risiko pelanggaran SLA.
+   - Mengganti `localStorage` (`kanban_sla_policies`) di `sla.js` dengan `workspace_project_sla_tier` (`Urgent 24h`, `High 72h`, `Medium 168h`, `Normal 336h`, threshold `at_risk`), kalkulasi countdown deadline task, dan notifikasi risiko pelanggaran SLA.
 8. **Whiteboard Studio** (`Workspace\BoardController`, `BoardFacade` -> `BoardService`)
-   - Mengganti `localStorage` (`sdn_syncboard_whiteboards`) di `board.js` dengan `workspace_boards` + `workspace_board_links` (save/load sticky notes & vector drawings JSON + relasi ke project/task).
+   - Mengganti `localStorage` (`sdn_syncboard_whiteboards`) di `board.js` dengan `workspace_boards` + `workspace_project_boards` (save/load sticky notes & vector drawings JSON + relasi ke project/task).
 9. **Messages** (`Workspace\MessagesController`, `MessageFacade` -> `MessageService`)
    - Mengganti `conversationData` statis di `messages.js` dengan percakapan real-time polling/async antar user (`workspace_messages`) beserta lampiran referensi kode task (`task_id`).
 10. **Workspace Setting** (`Workspace\SettingController`, `WorkspaceSettingFacade` -> `WorkspaceSettingService`)

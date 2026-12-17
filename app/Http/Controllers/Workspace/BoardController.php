@@ -60,7 +60,7 @@ class BoardController extends Controller
             'description' => 'nullable|string|max:500',
             'bg_pattern' => 'nullable|string|max:40',
             'project_id' => 'nullable|integer|exists:db_sdnprojectmanagement.workspace_projects,id',
-            'task_id' => 'nullable|integer|exists:db_sdnprojectmanagement.workspace_tasks,id',
+            'task_id' => 'nullable|integer|exists:db_sdnprojectmanagement.workspace_project_tasks,id',
             'sticky_notes_json' => 'nullable',
             'drawings_json' => 'nullable',
         ]);

@@ -349,11 +349,11 @@ $currentModule = 'workspace';
                         </div>
                         <ul class="list-unstyled mb-0 fs-8 d-flex flex-column gap-1.5">
                             <li class="d-flex justify-content-between">
-                                <span>Task Kanban (<code>workspace_tasks</code>)</span>
+                                <span>Task Kanban (<code>workspace_project_tasks</code>)</span>
                                 <span class="badge bg-danger rounded-pill font-monospace" id="impTasksCount">0</span>
                             </li>
                             <li class="d-flex justify-content-between">
-                                <span>Kebijakan SLA (<code>workspace_sla_policies</code>)</span>
+                                <span>Kebijakan SLA (<code>workspace_project_sla_tier</code>)</span>
                                 <span class="badge bg-danger rounded-pill font-monospace" id="impSlaCount">0</span>
                             </li>
                             <li class="d-flex justify-content-between">
@@ -381,7 +381,7 @@ $currentModule = 'workspace';
                                 <span class="badge bg-warning text-dark rounded-pill font-monospace" id="impMsgsCount">0</span>
                             </li>
                             <li class="d-flex justify-content-between align-items-center">
-                                <span>Tautan Whiteboard (<code>workspace_board_links</code>)</span>
+                                <span>Tautan Whiteboard (<code>workspace_project_boards</code>)</span>
                                 <span class="badge bg-warning text-dark rounded-pill font-monospace" id="impBoardsCount">0</span>
                             </li>
                         </ul>

@@ -380,13 +380,13 @@ class TaskService extends BaseBusinessService
     }
 
     /**
-     * Memeriksa apakah kolom tambahan (start_date, tags, subtasks_json) sudah ada di tabel workspace_tasks.
+     * Memeriksa apakah kolom tambahan (start_date, tags, subtasks_json) sudah ada di tabel workspace_project_tasks.
      */
     private function hasExtendedTaskColumns(): bool
     {
         try {
             return Schema::connection('db_sdnprojectmanagement')
-                ->hasColumns('workspace_tasks', ['start_date', 'tags', 'subtasks_json']);
+                ->hasColumns('workspace_project_tasks', ['start_date', 'tags', 'subtasks_json']);
         } catch (\Throwable $e) {
             return false;
         }
