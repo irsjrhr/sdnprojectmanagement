@@ -66,15 +66,36 @@
     <!-- Toast Notification Container (Global CRUD Feedback) -->
     <div class="toast-container position-fixed top-0 end-0 p-3" id="appToastContainer" style="z-index: 1090;"></div>
 
-    <!-- Core Libraries: jQuery & Bootstrap 5 Bundle JS -->
+    <!-- Core Libraries: jQuery, Bootstrap 5 Bundle JS & SweetAlert2 -->
     <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-    <!-- Global Toast Helper -->
+    <!-- Global SweetAlert2 & Toast Helper -->
     <script>
         window.showAppToast = function (message, type = 'success') {
+            if (!message) return;
+
+            if (typeof Swal !== 'undefined') {
+                const swalIcon = type === 'danger' ? 'error' : (['success', 'error', 'warning', 'info', 'question'].includes(type) ? type : 'info');
+                Swal.fire({
+                    toast: true,
+                    position: 'top-end',
+                    icon: swalIcon,
+                    title: message,
+                    showConfirmButton: false,
+                    timer: 3500,
+                    timerProgressBar: true,
+                    didOpen: (toast) => {
+                        toast.onmouseenter = Swal.stopTimer;
+                        toast.onmouseleave = Swal.resumeTimer;
+                    }
+                });
+                return;
+            }
+
             const container = document.getElementById('appToastContainer');
-            if (!container || !message) return;
+            if (!container) return;
 
             const palette = {
                 success: { bg: 'text-bg-success', icon: 'fa-circle-check', title: 'Berhasil' },
@@ -106,6 +127,39 @@
             const instance = new bootstrap.Toast(toastEl, { delay: 4000 });
             toastEl.addEventListener('hidden.bs.toast', () => toastEl.remove());
             instance.show();
+        };
+
+        window.appConfirm = function (message, options = {}) {
+            if (typeof Swal !== 'undefined') {
+                return Swal.fire({
+                    icon: options.icon || 'warning',
+                    title: options.title || 'Konfirmasi',
+                    text: message || 'Yakin ingin melanjutkan tindakan ini?',
+                    showCancelButton: true,
+                    confirmButtonText: options.confirmText || 'Ya, Lanjutkan',
+                    cancelButtonText: options.cancelText || 'Batal',
+                    confirmButtonColor: options.confirmColor || '#dc2626',
+                    cancelButtonColor: '#64748b',
+                    reverseButtons: true,
+                }).then((res) => Boolean(res.isConfirmed));
+            }
+            return Promise.resolve(window.confirm(message || 'Yakin ingin melanjutkan?'));
+        };
+
+        window.appAlert = function (message, type = 'info', title = '') {
+            if (typeof Swal !== 'undefined') {
+                const swalIcon = type === 'danger' ? 'error' : (['success', 'error', 'warning', 'info', 'question'].includes(type) ? type : 'info');
+                const defaultTitle = { success: 'Berhasil', error: 'Gagal', warning: 'Peringatan', info: 'Informasi' }[swalIcon] || 'Informasi';
+                return Swal.fire({
+                    icon: swalIcon,
+                    title: title || defaultTitle,
+                    text: message || '',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#2563eb',
+                });
+            }
+            window.alert(message || '');
+            return Promise.resolve();
         };
 
         document.addEventListener('DOMContentLoaded', function () {

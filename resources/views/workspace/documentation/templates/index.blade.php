@@ -304,25 +304,33 @@ $(function () {
         e.preventDefault();
         const form = $(this);
         const msg = form.data('confirm');
-        if (msg && !confirm(msg)) return;
+        const execTplAction = function () {
+            $.ajax({
+                url: form.attr('action'),
+                method: 'POST',
+                data: form.serialize(),
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                success: function (res) {
+                    loadTemplatesAsync();
+                    if (window.showAppToast) window.showAppToast(res.message || 'Operasi berhasil.', 'success');
+                },
+                error: function (xhr) {
+                    const err = xhr.responseJSON?.message || 'Gagal memproses permintaan.';
+                    if (window.showAppToast) window.showAppToast(err, 'danger');
+                }
+            });
+        };
 
-        $.ajax({
-            url: form.attr('action'),
-            method: 'POST',
-            data: form.serialize(),
-            headers: {
-                'Accept': 'application/json',
-                'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
-            },
-            success: function (res) {
-                loadTemplatesAsync();
-                if (window.showAppToast) window.showAppToast(res.message || 'Operasi berhasil.', 'success');
-            },
-            error: function (xhr) {
-                const err = xhr.responseJSON?.message || 'Gagal memproses permintaan.';
-                if (window.showAppToast) window.showAppToast(err, 'danger');
-            }
-        });
+        if (msg && typeof window.appConfirm === 'function') {
+            window.appConfirm(msg, { title: 'Konfirmasi', confirmText: 'Ya, Lanjutkan', confirmColor: '#2563eb' }).then(function (ok) {
+                if (ok) execTplAction();
+            });
+        } else if (!msg || confirm(msg)) {
+            execTplAction();
+        }
     });
 
     AppApi.bindCrud({

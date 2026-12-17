@@ -193,8 +193,8 @@ $(function () {
     $(document).on('submit', '.form-delete-async', function (e) {
         e.preventDefault();
         const form = $(this);
-        if (!confirm(form.data('confirm') || 'Hapus data ini?')) return;
-        $.ajax({
+        const msg = form.data('confirm') || 'Hapus data ini?';
+        const execDel = () => $.ajax({
             url: form.attr('action'),
             method: 'POST',
             data: form.serialize(),
@@ -207,6 +207,11 @@ $(function () {
                 if (window.showAppToast) window.showAppToast(xhr.responseJSON?.message || 'Gagal menghapus.', 'danger');
             }
         });
+        if (typeof window.appConfirm === 'function') {
+            window.appConfirm(msg, { title: 'Konfirmasi Hapus', confirmText: 'Ya, Hapus' }).then((ok) => { if (ok) execDel(); });
+        } else if (confirm(msg)) {
+            execDel();
+        }
     });
 });
 </script>

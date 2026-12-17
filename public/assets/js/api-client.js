@@ -316,18 +316,25 @@ window.APP_API_CONFIG = Object.assign({
                 e.preventDefault();
                 const $form = $(this);
                 const confirmMsg = $form.data('confirm') || 'Yakin ingin menghapus data ini?';
-                if (!window.confirm(confirmMsg)) {
-                    return;
-                }
                 const $btn = $form.find('button[type="submit"]').first();
-                self.delete($form.attr('action'), $form.serialize(), {
-                    button: $btn,
-                    loadingText: '',
-                    errorMessage: config.deleteErrorMessage || 'Gagal menghapus data.',
-                    onSuccess: function () {
-                        onReload();
-                    }
-                });
+                const runDelete = function () {
+                    self.delete($form.attr('action'), $form.serialize(), {
+                        button: $btn,
+                        loadingText: '',
+                        errorMessage: config.deleteErrorMessage || 'Gagal menghapus data.',
+                        onSuccess: function () {
+                            onReload();
+                        }
+                    });
+                };
+
+                if (typeof window.appConfirm === 'function') {
+                    window.appConfirm(confirmMsg, { title: 'Konfirmasi Hapus', confirmText: 'Ya, Hapus' }).then(function (ok) {
+                        if (ok) runDelete();
+                    });
+                } else if (window.confirm(confirmMsg)) {
+                    runDelete();
+                }
             });
         },
 

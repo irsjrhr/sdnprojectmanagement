@@ -72,7 +72,7 @@
             overlay?.remove();
             if (icon) icon.classList.remove('fa-spin');
             if (btn) btn.disabled = false;
-            alert('Gagal me-refresh box komentar.');
+            if (window.showAppToast) { window.showAppToast('Gagal me-refresh box komentar.', 'error'); } else { alert('Gagal me-refresh box komentar.'); }
         }
     }
 
@@ -235,12 +235,12 @@
                 .then((r) => r.json())
                 .then((json) => {
                     if (!json.success) {
-                        alert(json.message || 'Gagal memperbarui status komentar.');
+                        if (window.showAppToast) { window.showAppToast(json.message || 'Gagal memperbarui status komentar.', 'error'); } else { alert(json.message || 'Gagal memperbarui status komentar.'); }
                         return;
                     }
                     refreshCommentItem(commentId);
                 })
-                .catch(() => alert('Gagal memperbarui status komentar.'));
+                .catch(() => { if (window.showAppToast) { window.showAppToast('Gagal memperbarui status komentar.', 'error'); } else { alert('Gagal memperbarui status komentar.'); } });
             return;
         }
 
@@ -248,29 +248,39 @@
         if (deleteBtn) {
             const commentId = deleteBtn.dataset.commentId;
             const rootId = deleteBtn.dataset.rootId || commentId;
-            if (!commentId || !confirm('Hapus komentar ini?')) return;
-            fetch(`${baseApiUrl}/${commentId}`, {
-                method: 'DELETE',
-                headers: {
-                    'X-CSRF-TOKEN': csrfToken,
-                    'X-Requested-With': 'XMLHttpRequest',
-                    'Accept': 'application/json',
-                },
-            })
-                .then((r) => r.json())
-                .then((json) => {
-                    if (!json.success) {
-                        alert(json.message || 'Gagal menghapus komentar.');
-                        return;
-                    }
-                    updateDomCommentBadges(state.targetType, state.targetId, json.data?.total_count);
-                    if (String(commentId) === String(rootId)) {
-                        document.querySelector(`.doc-comment-root-box[data-comment-id="${rootId}"]`)?.remove();
-                    } else {
-                        refreshCommentItem(rootId);
-                    }
+            if (!commentId) return;
+            const execDeleteComment = () => {
+                fetch(`${baseApiUrl}/${commentId}`, {
+                    method: 'DELETE',
+                    headers: {
+                        'X-CSRF-TOKEN': csrfToken,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json',
+                    },
                 })
-                .catch(() => alert('Gagal menghapus komentar.'));
+                    .then((r) => r.json())
+                    .then((json) => {
+                        if (!json.success) {
+                            if (window.showAppToast) { window.showAppToast(json.message || 'Gagal menghapus komentar.', 'error'); } else { alert(json.message || 'Gagal menghapus komentar.'); }
+                            return;
+                        }
+                        updateDomCommentBadges(state.targetType, state.targetId, json.data?.total_count);
+                        if (String(commentId) === String(rootId)) {
+                            document.querySelector(`.doc-comment-root-box[data-comment-id="${rootId}"]`)?.remove();
+                        } else {
+                            refreshCommentItem(rootId);
+                        }
+                        if (window.showAppToast) window.showAppToast('Komentar berhasil dihapus.', 'success');
+                    })
+                    .catch(() => { if (window.showAppToast) { window.showAppToast('Gagal menghapus komentar.', 'error'); } else { alert('Gagal menghapus komentar.'); } });
+            };
+            if (typeof window.appConfirm === 'function') {
+                window.appConfirm('Hapus komentar ini?', { title: 'Hapus Komentar', confirmText: 'Ya, Hapus' }).then((ok) => {
+                    if (ok) execDeleteComment();
+                });
+            } else if (confirm('Hapus komentar ini?')) {
+                execDeleteComment();
+            }
         }
     });
 
@@ -301,14 +311,14 @@
                 .then((r) => r.json())
                 .then((json) => {
                     if (!json.success) {
-                        alert(json.message || 'Gagal menyimpan komentar.');
+                        if (window.showAppToast) { window.showAppToast(json.message || 'Gagal menyimpan komentar.', 'error'); } else { alert(json.message || 'Gagal menyimpan komentar.'); }
                         return;
                     }
                     bodyField.value = '';
                     updateDomCommentBadges(state.targetType, state.targetId, json.data?.total_count);
                     loadComments();
                 })
-                .catch(() => alert('Gagal menyimpan komentar.'))
+                .catch(() => { if (window.showAppToast) { window.showAppToast('Gagal menyimpan komentar.', 'error'); } else { alert('Gagal menyimpan komentar.'); } })
                 .finally(() => { btn.disabled = false; });
             return;
         }
@@ -346,7 +356,7 @@
                 .then((r) => r.json())
                 .then((json) => {
                     if (!json.success) {
-                        alert(json.message || 'Gagal mengirim balasan.');
+                        if (window.showAppToast) { window.showAppToast(json.message || 'Gagal mengirim balasan.', 'error'); } else { alert(json.message || 'Gagal mengirim balasan.'); }
                         if (submitBtn) {
                             submitBtn.disabled = false;
                             submitBtn.innerHTML = origBtnHtml;
@@ -361,7 +371,7 @@
                         submitBtn.disabled = false;
                         submitBtn.innerHTML = origBtnHtml;
                     }
-                    alert('Gagal mengirim balasan.');
+                    if (window.showAppToast) { window.showAppToast('Gagal mengirim balasan.', 'error'); } else { alert('Gagal mengirim balasan.'); }
                 });
             return;
         }
@@ -396,7 +406,7 @@
                 .then((r) => r.json())
                 .then((json) => {
                     if (!json.success) {
-                        alert(json.message || 'Gagal memperbarui komentar.');
+                        if (window.showAppToast) { window.showAppToast(json.message || 'Gagal memperbarui komentar.', 'error'); } else { alert(json.message || 'Gagal memperbarui komentar.'); }
                         if (submitBtn) {
                             submitBtn.disabled = false;
                             submitBtn.innerHTML = origBtnHtml;
@@ -410,7 +420,7 @@
                         submitBtn.disabled = false;
                         submitBtn.innerHTML = origBtnHtml;
                     }
-                    alert('Gagal memperbarui komentar.');
+                    if (window.showAppToast) { window.showAppToast('Gagal memperbarui komentar.', 'error'); } else { alert('Gagal memperbarui komentar.'); }
                 });
         }
     });

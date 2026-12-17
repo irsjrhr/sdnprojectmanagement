@@ -1575,6 +1575,43 @@ $currentModule = 'workspace';
                 return;
             }
 
+            const canUpdateTask = @json(auth()->user()?->canPermissionInProject((int) ($selectedProject->id ?? 0), 'kanban-board.update'));
+            const canDeleteTask = @json(auth()->user()?->canPermissionInProject((int) ($selectedProject->id ?? 0), 'kanban-board.delete'));
+
+            const deleteTaskByObj = function(t) {
+                const runTaskDelete = function() {
+                    $.ajax({
+                        url: "{{ url('workspace/api-data/kanban-task') }}/" + t.id,
+                        method: 'POST',
+                        data: { _method: 'DELETE' },
+                        headers: {
+                            'Accept': 'application/json',
+                            'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                        },
+                        success: function(res) {
+                            if (window.showAppToast) window.showAppToast(res.message || 'Task berhasil dihapus.', 'success');
+                            if (typeof loadTasksAsync === 'function') {
+                                loadTasksAsync();
+                            } else {
+                                renderBoardListView();
+                            }
+                        },
+                        error: function(xhr) {
+                            if (window.showAppToast) window.showAppToast(xhr.responseJSON?.message || 'Gagal menghapus task.', 'error');
+                        }
+                    });
+                };
+
+                const msg = 'Hapus task ' + (t.title || t.task_code) + '?';
+                if (typeof window.appConfirm === 'function') {
+                    window.appConfirm(msg, { title: 'Hapus Task', confirmText: 'Ya, Hapus' }).then(function(ok) {
+                        if (ok) runTaskDelete();
+                    });
+                } else if (confirm(msg)) {
+                    runTaskDelete();
+                }
+            };
+
             tasks.forEach(function(t) {
                 const subs = Array.isArray(t.subtasks) ? t.subtasks : [];
                 const doneSubs = subs.filter(s => Boolean(s.done)).length;
@@ -1639,16 +1676,26 @@ $currentModule = 'workspace';
                     </div>
 
                     <div class="d-flex align-items-center justify-content-between fs-8 text-muted">
-                        <div class="d-flex align-items-center">
+                        <div class="d-flex align-items-center gap-2">
                             <span class="rounded-circle bg-primary text-white fw-bold d-inline-flex align-items-center justify-content-center border border-2 border-white shadow-xs" style="width: 26px; height: 26px; font-size: 10px;" title="${t.assignee_name || 'Unassigned'}">${initials}</span>
-                        </div>
-                        <div class="d-flex align-items-center gap-3">
                             <span title="Subtasks"><i class="fa-solid fa-folder text-secondary me-1"></i>${subs.length}</span>
-                            <span title="Estimate"><i class="fa-regular fa-comment text-secondary me-1"></i>${Math.round(t.estimate_hours || 0)}</span>
+                            <span title="Estimate"><i class="fa-regular fa-comment text-secondary me-1"></i>${Math.round(t.estimate_hours || 0)}h</span>
+                        </div>
+                        <div class="d-flex align-items-center gap-1">
+                            ${canUpdateTask ? `<button type="button" class="btn btn-sm btn-light border btn-grid-open-edit" style="width: 28px; height: 28px; padding: 0;" title="Edit Task"><i class="fa-solid fa-pen fs-9"></i></button>` : ''}
+                            ${canDeleteTask ? `<button type="button" class="btn btn-sm btn-light border text-danger btn-grid-delete-task" style="width: 28px; height: 28px; padding: 0;" title="Hapus Task"><i class="fa-solid fa-trash fs-9"></i></button>` : ''}
                         </div>
                     </div>
                 </div>
             `);
+                $card.find('.btn-grid-open-edit').on('click', function(e) {
+                    e.stopPropagation();
+                    openEditTaskFromData(t);
+                });
+                $card.find('.btn-grid-delete-task').on('click', function(e) {
+                    e.stopPropagation();
+                    deleteTaskByObj(t);
+                });
                 $card.on('click', function() {
                     openTaskDetailModal(t);
                 });
@@ -1677,12 +1724,13 @@ $currentModule = 'workspace';
                     <td class="fw-semibold fs-8">${t.estimate_hours || 0}h</td>
                     <td class="text-secondary fs-8">${t.due_date || '-'}</td>
                     <td class="pe-3 text-end">
-                        <button type="button" class="btn btn-sm btn-light border btn-list-open-detail" title="Detail Task">
-                            <i class="fa-regular fa-eye"></i>
-                        </button>
-                        <button type="button" class="btn btn-sm btn-light border btn-list-open-edit" title="Edit Task">
-                            <i class="fa-solid fa-pen"></i>
-                        </button>
+                        <div class="d-inline-flex align-items-center gap-1">
+                            <button type="button" class="btn btn-sm btn-light border btn-list-open-detail" title="Detail Task">
+                                <i class="fa-regular fa-eye"></i>
+                            </button>
+                            ${canUpdateTask ? `<button type="button" class="btn btn-sm btn-light border btn-list-open-edit" title="Edit Task"><i class="fa-solid fa-pen"></i></button>` : ''}
+                            ${canDeleteTask ? `<button type="button" class="btn btn-sm btn-light border text-danger btn-list-delete-task" title="Hapus Task"><i class="fa-solid fa-trash"></i></button>` : ''}
+                        </div>
                     </td>
                 </tr>
             `);
@@ -1693,6 +1741,9 @@ $currentModule = 'workspace';
                 });
                 $tr.find('.btn-list-open-edit').on('click', function() {
                     openEditTaskFromData(t);
+                });
+                $tr.find('.btn-list-delete-task').on('click', function() {
+                    deleteTaskByObj(t);
                 });
                 $tbody.append($tr);
             });
@@ -2596,14 +2647,22 @@ $currentModule = 'workspace';
                 const form = $(this);
                 const docType = form.data('doc-type');
                 const msg = form.data('confirm') || 'Hapus dokumen ini?';
-                if (!confirm(msg)) return;
+                const execDocDelete = function() {
+                    AppApi.delete(form.attr('action'), {}, {
+                        onSuccess: function(res) {
+                            if (docType) loadDocCategoryAsync(docType);
+                            if (window.showAppToast) window.showAppToast(res.message || 'Dokumen berhasil dihapus.', 'success');
+                        }
+                    });
+                };
 
-                AppApi.delete(form.attr('action'), {}, {
-                    onSuccess: function(res) {
-                        if (docType) loadDocCategoryAsync(docType);
-                        if (window.showAppToast) window.showAppToast('success', res.message || 'Dokumen berhasil dihapus.');
-                    }
-                });
+                if (typeof window.appConfirm === 'function') {
+                    window.appConfirm(msg, { title: 'Hapus Dokumen', confirmText: 'Ya, Hapus' }).then(function(ok) {
+                        if (ok) execDocDelete();
+                    });
+                } else if (confirm(msg)) {
+                    execDocDelete();
+                }
             });
         }
 

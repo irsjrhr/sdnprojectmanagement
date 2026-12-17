@@ -23,7 +23,7 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
    - Operasi read-only memakai prefix **`get_*`** dengan `recordLog: false`.
    - Operasi mutasi memakai default `recordLog: true` dan tercatat di `log_services.payload`.
 3. **Controller (0-Query HTTP Interface)**: Bebas query Eloquent langsung, terpisah antara `SECTION: VIEW / CLIENT FE` dan `SECTION: SERVICE / SERVER BE`, memiliki komentar fungsional PHPDoc pada setiap method, serta anotasi `@route <HTTP_METHOD> <URL> (<route.name>)` pada setiap method yang memiliki route URL.
-4. **View Async & FE JS**: Shell `index.blade.php` + partial `index_async.blade.php` via `AppApi.loadHtml(...)`, dengan action form edit mengarah ke prefix `api-data`.
+4. **View Async & FE JS**: Shell `index.blade.php` + partial `index_async.blade.php` via `AppApi.loadHtml(...)`, dengan action form edit mengarah ke prefix `api-data`, serta notifikasi/konfirmasi global berbasis **SweetAlert2** (`window.showAppToast`, `window.appConfirm`, `window.appAlert`).
 
 ## Indeks Dokumentasi
 - [Aturan Services Pipeline, Controller & Observer](../.agents/rules/services_pipeline.md)
@@ -56,6 +56,8 @@ Setiap pembuatan fitur, method, controller, service, model, dan view baru wajib 
 - [SQL Update Concat `app.slug` ke `permissions.name` (`app.module.fiture`)](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_concat_app_slug_permissions.sql)
 - [SQL Seed Module & Permission App Workspace](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_workspace_modules_permissions_seed.sql)
 - [SQL Alter Subtasks, Start Date & Tags pada `workspace_tasks`](../database/sql/02_workspace_projects/db_sdnprojectmanagement_task_subtasks_alter.sql)
+- [SQL Seed Project & Tasks: Rekonsiliasi SND vs ZestHub (`PRJ-RECON`)](../database/sql/02_workspace_projects/db_sdnprojectmanagement_recon_snd_zh_project_seed.sql)
+- [SQL Seed Project & Tasks: SDN Project Management (`PRJ-KBP`)](../database/sql/02_workspace_projects/db_sdnprojectmanagement_kanban_project_seed.sql)
 - [SQL Seed Data Dummy Repository Dokumentasi (`project_id = 4`)](../database/sql/04_documentation_cms/db_sdnprojectmanagement_documents_seed.sql)
 - [SQL DDL & Seed Master `workspace_project_roles`](../database/sql/03_project_authorization/db_sdnprojectmanagement_project_roles_ddl.sql)
 - [SQL Query Pengecekan Hierarki RBAC User](../database/sql/01_core_rbac_logging/db_sdnprojectmanagement_check_user_rbac_hierarchy.sql)

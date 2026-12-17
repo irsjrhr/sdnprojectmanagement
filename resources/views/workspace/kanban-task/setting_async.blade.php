@@ -3,6 +3,7 @@
 @else
     @php
         $canManageSetting = auth()->user()?->canPermissionInProject((int) $project->id, 'setting.manage') ?? false;
+        $canDeleteProject = (bool) (auth()->user()?->can('workspace.kanban-project.delete') && $canManageSetting);
     @endphp
 
     <form id="kanbanTaskSettingForm" action="{{ route('workspace.kanban-project.update', $project->id) }}" method="POST">
@@ -151,4 +152,139 @@
             </div>
         </div>
     </form>
+
+    @if ($canDeleteProject)
+        <div class="card shadow-sm border border-danger-subtle rounded-4 p-4 bg-white mt-4">
+            <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-3 bg-danger-subtle text-danger rounded-3 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">
+                        <i class="fa-solid fa-triangle-exclamation fs-4"></i>
+                    </div>
+                    <div>
+                        <h5 class="fw-bold text-danger mb-0">Danger Zone — Hapus Proyek</h5>
+                        <span class="text-muted fs-7">Menghapus proyek akan menghapus task, SLA, anggota, dan konfigurasi GitHub proyek secara permanen, serta mengubah dokumen menjadi Workspace Global.</span>
+                    </div>
+                </div>
+                <button type="button"
+                    id="btnOpenSettingDeleteImpact"
+                    class="btn btn-danger btn-sm px-4 py-2 rounded-3 fw-semibold fs-8"
+                    data-impact-url="{{ route('workspace.kanban-project.delete-impact', $project->id) }}"
+                    data-delete-url="{{ route('workspace.kanban-project.destroy', $project->id) }}"
+                    data-bs-toggle="modal"
+                    data-bs-target="#settingDeleteProjectImpactModal">
+                    <i class="fa-solid fa-trash me-1"></i> Hapus Proyek Ini
+                </button>
+            </div>
+        </div>
+
+        <div class="modal fade" id="settingDeleteProjectImpactModal" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-dialog-centered">
+                <form id="settingDeleteProjectForm" method="POST" class="modal-content rounded-4 border-0 shadow-lg">
+                    @csrf
+                    @method('DELETE')
+                    <div class="modal-header border-bottom bg-danger-subtle bg-opacity-50 px-4 py-3">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="badge bg-danger text-white p-2 rounded-3"><i class="fa-solid fa-triangle-exclamation"></i></span>
+                            <div>
+                                <h5 class="modal-title fw-bold text-dark mb-0">Konfirmasi &amp; Dampak Hapus Proyek</h5>
+                                <div class="fs-8 text-muted">{{ $project->code }} — {{ $project->title }}</div>
+                            </div>
+                        </div>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body p-4">
+                        <div id="stDelImpactLoading" class="text-center py-4 text-muted">
+                            <div class="spinner-border spinner-border-sm text-danger mb-2" role="status"></div>
+                            <div class="fs-7">Menganalisis dampak relasi data proyek...</div>
+                        </div>
+                        <div id="stDelImpactContent" class="d-none d-flex flex-column gap-3">
+                            <div class="p-3 rounded-3 border border-danger-subtle bg-danger-subtle bg-opacity-25">
+                                <div class="fw-bold text-danger fs-7 mb-2"><i class="fa-solid fa-trash-can me-1"></i> Ikut Terhapus (CASCADE)</div>
+                                <ul class="list-unstyled mb-0 fs-8 d-flex flex-column gap-1.5">
+                                    <li class="d-flex justify-content-between"><span>Task Kanban (<code>workspace_tasks</code>)</span><span class="badge bg-danger rounded-pill font-monospace" id="stImpTasks">0</span></li>
+                                    <li class="d-flex justify-content-between"><span>Kebijakan SLA (<code>workspace_sla_policies</code>)</span><span class="badge bg-danger rounded-pill font-monospace" id="stImpSla">0</span></li>
+                                    <li class="d-flex justify-content-between"><span>Member &amp; Role Proyek (<code>workspace_project_model_has_role</code>)</span><span class="badge bg-danger rounded-pill font-monospace" id="stImpMembers">0</span></li>
+                                    <li class="d-flex justify-content-between"><span>Konfigurasi GitHub (<code>workspace_project_github_configs</code>)</span><span class="badge bg-danger rounded-pill font-monospace" id="stImpGithub">0</span></li>
+                                </ul>
+                            </div>
+                            <div class="p-3 rounded-3 border border-warning-subtle bg-warning-subtle bg-opacity-25">
+                                <div class="fw-bold text-dark fs-7 mb-2"><i class="fa-solid fa-link-slash text-warning me-1"></i> Dilepas / Menjadi Global (SET NULL)</div>
+                                <ul class="list-unstyled mb-0 fs-8 d-flex flex-column gap-1.5">
+                                    <li class="d-flex justify-content-between"><span>Dokumen (<code>workspace_documents</code> → <em>Workspace Global</em>)</span><span class="badge bg-warning text-dark rounded-pill font-monospace" id="stImpDocs">0</span></li>
+                                    <li class="d-flex justify-content-between"><span>Pesan Diskusi (<code>workspace_messages</code>)</span><span class="badge bg-warning text-dark rounded-pill font-monospace" id="stImpMsgs">0</span></li>
+                                    <li class="d-flex justify-content-between"><span>Tautan Whiteboard (<code>workspace_board_links</code>)</span><span class="badge bg-warning text-dark rounded-pill font-monospace" id="stImpBoards">0</span></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer border-top px-4 py-3">
+                        <button type="button" class="btn btn-light border rounded-3 fs-7" data-bs-dismiss="modal">Batal</button>
+                        <button type="submit" id="btnConfirmSettingDeleteProject" class="btn btn-danger rounded-3 px-4 fs-7 fw-semibold">
+                            <i class="fa-solid fa-trash me-1"></i> Ya, Hapus Proyek
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <script>
+            (function () {
+                const btnOpen = document.getElementById('btnOpenSettingDeleteImpact');
+                const form = document.getElementById('settingDeleteProjectForm');
+                const btnConfirm = document.getElementById('btnConfirmSettingDeleteProject');
+                if (!btnOpen || !form) return;
+
+                btnOpen.addEventListener('click', function () {
+                    const impactUrl = btnOpen.getAttribute('data-impact-url');
+                    const deleteUrl = btnOpen.getAttribute('data-delete-url');
+                    form.setAttribute('action', deleteUrl);
+
+                    $('#stDelImpactLoading').removeClass('d-none');
+                    $('#stDelImpactContent').addClass('d-none');
+                    if (btnConfirm) btnConfirm.disabled = true;
+
+                    $.getJSON(impactUrl)
+                        .done(function (res) {
+                            const d = res.data || {};
+                            const c = d.cascade || {};
+                            const det = d.detached || {};
+                            $('#stImpTasks').text(c.tasks ?? 0);
+                            $('#stImpSla').text(c.sla_policies ?? 0);
+                            $('#stImpMembers').text(c.members ?? 0);
+                            $('#stImpGithub').text(c.github_configs ?? 0);
+                            $('#stImpDocs').text(det.documents ?? 0);
+                            $('#stImpMsgs').text(det.messages ?? 0);
+                            $('#stImpBoards').text(det.board_links ?? 0);
+                            $('#stDelImpactLoading').addClass('d-none');
+                            $('#stDelImpactContent').removeClass('d-none');
+                            if (btnConfirm) btnConfirm.disabled = false;
+                        })
+                        .fail(function (xhr) {
+                            $('#stDelImpactLoading').html('<span class="text-danger fs-7">' + (xhr.responseJSON?.message || 'Gagal memuat analisis dampak proyek.') + '</span>');
+                        });
+                });
+
+                $(form).on('submit', function (e) {
+                    e.preventDefault();
+                    const orig = $(btnConfirm).html();
+                    $(btnConfirm).prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Menghapus...');
+
+                    $.ajax({
+                        url: form.getAttribute('action'),
+                        method: 'POST',
+                        data: $(form).serialize(),
+                        headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content') },
+                        success: function (res) {
+                            if (window.showAppToast) window.showAppToast(res.message || 'Proyek berhasil dihapus.', 'success');
+                            window.location.href = "{{ route('workspace.kanban-project') }}";
+                        },
+                        error: function (xhr) {
+                            if (window.showAppToast) window.showAppToast(xhr.responseJSON?.message || 'Gagal menghapus proyek.', 'error');
+                            $(btnConfirm).prop('disabled', false).html(orig);
+                        }
+                    });
+                });
+            })();
+        </script>
+    @endif
 @endif
