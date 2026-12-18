@@ -192,9 +192,41 @@ $sidebarMenu = [
 'items' => [
 [
 'title' => 'Production Tables',
-'url' => route('monitoring.database'),
+'url' => '#',
 'icon' => 'fa-solid fa-database',
-'active' => in_array($currentPage, ['monitoring-database', 'database']),
+'has_submenu' => true,
+'open' => in_array($currentPage, ['monitoring-database', 'database', 'monitoring-database-dashboard', 'monitoring-database-connections', 'monitoring-database-sources', 'monitoring-database-sp-templates']),
+'active' => in_array($currentPage, ['monitoring-database', 'database', 'monitoring-database-dashboard', 'monitoring-database-connections', 'monitoring-database-sources', 'monitoring-database-sp-templates']),
+'submenu' => [
+[
+'title' => 'Monitoring Dashboard',
+'url' => route('monitoring.database.dashboard'),
+'icon' => 'fa-solid fa-chart-pie fs-7 text-primary',
+'active' => in_array($currentPage, ['monitoring-database', 'database', 'monitoring-database-dashboard']),
+'permission' => 'monitoring.database.view',
+],
+[
+'title' => 'Konfig Koneksi',
+'url' => route('monitoring.database.connections'),
+'icon' => 'fa-solid fa-server fs-7 text-info',
+'active' => $currentPage === 'monitoring-database-connections',
+'permission' => 'monitoring.database.view',
+],
+[
+'title' => 'Konfig Database',
+'url' => route('monitoring.database.sources'),
+'icon' => 'fa-solid fa-database fs-7 text-success',
+'active' => $currentPage === 'monitoring-database-sources',
+'permission' => 'monitoring.database.view',
+],
+[
+'title' => 'Konfig SP',
+'url' => route('monitoring.database.sp-templates'),
+'icon' => 'fa-solid fa-code fs-7 text-warning',
+'active' => $currentPage === 'monitoring-database-sp-templates',
+'permission' => 'monitoring.database.view',
+],
+],
 ],
 [
 'title' => 'Domains & SSL',

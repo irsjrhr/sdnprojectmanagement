@@ -47,9 +47,14 @@ class MonitoringDatabaseSourceObserver extends BaseAuditObserver
             ]);
         }
 
-        if (MonitoringDatabaseSource::where('database_name', $dbName)->exists()) {
+        $existsQuery = MonitoringDatabaseSource::where('database_name', $dbName);
+        if (! empty($model->database_server_id)) {
+            $existsQuery->where('database_server_id', (int) $model->database_server_id);
+        }
+
+        if ($existsQuery->exists()) {
             throw ValidationException::withMessages([
-                'database_name' => "Database '{$dbName}' sudah terdaftar untuk dimonitor.",
+                'database_name' => "Database '{$dbName}' sudah terdaftar pada server ini.",
             ]);
         }
 
@@ -60,15 +65,17 @@ class MonitoringDatabaseSourceObserver extends BaseAuditObserver
     {
         parent::updating($model);
 
-        if ($model->isDirty('database_name')) {
+        if ($model->isDirty('database_name') || $model->isDirty('database_server_id')) {
             $dbName = trim((string) ($model->database_name ?? ''));
-            $exists = MonitoringDatabaseSource::where('database_name', $dbName)
-                ->where('id', '!=', $model->getKey())
-                ->exists();
+            $existsQuery = MonitoringDatabaseSource::where('database_name', $dbName)
+                ->where('id', '!=', $model->getKey());
+            if (! empty($model->database_server_id)) {
+                $existsQuery->where('database_server_id', (int) $model->database_server_id);
+            }
 
-            if ($exists) {
+            if ($existsQuery->exists()) {
                 throw ValidationException::withMessages([
-                    'database_name' => "Database '{$dbName}' sudah terdaftar untuk dimonitor.",
+                    'database_name' => "Database '{$dbName}' sudah terdaftar pada server ini.",
                 ]);
             }
 

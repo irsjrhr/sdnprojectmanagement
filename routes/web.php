@@ -329,6 +329,10 @@ Route::middleware('auth')->group(function () {
     Route::get('/monitoring/traffic/async', [TrafficController::class, 'indexAsync'])->can('monitoring.traffic.view')->name('monitoring.traffic.async');
 
     Route::get('/monitoring/database', [DatabaseController::class, 'index'])->can('monitoring.database.view')->name('monitoring.database');
+    Route::get('/monitoring/database/dashboard', [DatabaseController::class, 'index'])->defaults('section', 'dashboard')->can('monitoring.database.view')->name('monitoring.database.dashboard');
+    Route::get('/monitoring/database/connections', [DatabaseController::class, 'index'])->defaults('section', 'connections')->can('monitoring.database.view')->name('monitoring.database.connections');
+    Route::get('/monitoring/database/sources', [DatabaseController::class, 'index'])->defaults('section', 'sources')->can('monitoring.database.view')->name('monitoring.database.sources');
+    Route::get('/monitoring/database/sp-templates', [DatabaseController::class, 'index'])->defaults('section', 'sp-templates')->can('monitoring.database.view')->name('monitoring.database.sp-templates');
     Route::get('/monitoring/database/async', [DatabaseController::class, 'indexAsync'])->can('monitoring.database.view')->name('monitoring.database.async');
     Route::get('/monitoring/database/export', [DatabaseController::class, 'export'])->can('monitoring.database.view')->name('monitoring.database.export');
 
@@ -535,6 +539,12 @@ Route::middleware('auth')->group(function () {
     Route::put('/monitoring/api-data/database/sources/{id}', [DatabaseController::class, 'updateDatabase'])->name('monitoring.database.sources.update');
     Route::post('/monitoring/api-data/database/sources/sync/{id?}', [DatabaseController::class, 'syncDatabase'])->name('monitoring.database.sources.sync');
     Route::delete('/monitoring/api-data/database/sources/{id}', [DatabaseController::class, 'destroyDatabase'])->name('monitoring.database.sources.destroy');
+    Route::post('/monitoring/api-data/database/servers', [DatabaseController::class, 'storeServer'])->name('monitoring.database.servers.store');
+    Route::put('/monitoring/api-data/database/servers/{id}', [DatabaseController::class, 'updateServer'])->name('monitoring.database.servers.update');
+    Route::delete('/monitoring/api-data/database/servers/{id}', [DatabaseController::class, 'destroyServer'])->name('monitoring.database.servers.destroy');
+    Route::post('/monitoring/api-data/database/sp-templates', [DatabaseController::class, 'storeSpTemplate'])->name('monitoring.database.sp-templates.store');
+    Route::put('/monitoring/api-data/database/sp-templates/{id}', [DatabaseController::class, 'updateSpTemplate'])->name('monitoring.database.sp-templates.update');
+    Route::delete('/monitoring/api-data/database/sp-templates/{id}', [DatabaseController::class, 'destroySpTemplate'])->name('monitoring.database.sp-templates.destroy');
     Route::post('/monitoring/api-data/database/types', [DatabaseController::class, 'storeType'])->name('monitoring.database.types.store');
     Route::put('/monitoring/api-data/database/types/{id}', [DatabaseController::class, 'updateType'])->name('monitoring.database.types.update');
     Route::delete('/monitoring/api-data/database/types/{id}', [DatabaseController::class, 'destroyType'])->name('monitoring.database.types.destroy');

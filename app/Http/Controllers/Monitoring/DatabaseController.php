@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Monitoring;
 
 use App\Exports\MonitoringDatabaseXlsxExport;
 use App\Http\Controllers\Controller;
-use App\Models\MonitoringDatabaseType;
 use App\Services\MonitoringServices\FaceCade\MonitoringDatabaseFacade;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
@@ -16,39 +15,72 @@ use Throwable;
 
 class DatabaseController extends Controller
 {
+    private const ALLOWED_TABS = ['database', 'tables', 'table-charts', 'sp-collector', 'overview', 'sources', 'servers', 'sp-templates'];
+    private const ALLOWED_SECTIONS = ['dashboard', 'connections', 'sources', 'sp-templates'];
+
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
     // SECTION: VIEW / CLIENT FE (Rendering Shell & Partial HTML Async)
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
     /**
-     * Menampilkan halaman pemantauan performa dan kapasitas database.
-     * @route GET /monitoring/database (monitoring.database)
+     * Menampilkan halaman Production Tables (Monitoring Dashboard / Konfig Koneksi / Konfig Database / Konfig SP).
+     * @route GET /monitoring/database* (monitoring.database*)
      */
-    public function index(): View
+    public function index(Request $request, string $section = 'dashboard'): View
     {
         $res = MonitoringDatabaseFacade::execute('get_filters', recordLog: false);
+        $activeSection = in_array($section, self::ALLOWED_SECTIONS, true) ? $section : 'dashboard';
+
+        $defaultTab = match ($activeSection) {
+            'connections' => 'servers',
+            'sources' => 'sources',
+            'sp-templates' => 'sp-templates',
+            default => 'overview',
+        };
+
+        $requestedTab = (string) $request->input('tab', $defaultTab);
+        $activeTab = $activeSection === 'dashboard'
+            ? 'overview'
+            : $defaultTab;
 
         return view('monitoring.database.index', [
+            'activeSection' => $activeSection,
+            'activeTab' => $activeTab,
             'domains' => $res['data']['domains'] ?? collect(),
+            'servers' => $res['data']['servers'] ?? collect(),
+            'spTemplates' => $res['data']['spTemplates'] ?? collect(),
             'sources' => $res['data']['sources'] ?? collect(),
-            'databaseTypes' => $res['data']['databaseTypes'] ?? collect(),
         ]);
     }
 
     /**
-     * Memuat partial HTML inventory tabel database secara asynchronous.
+     * Memuat partial HTML tab aktif secara asynchronous.
      * @route GET /monitoring/database/async (monitoring.database.async)
      */
     public function indexAsync(Request $request): View
     {
-        $res = MonitoringDatabaseFacade::execute(
-            'get_data',
-            $request->only(['domain_slug', 'database_name', 'database_type_id', 'schema_name', 'search', 'sort_by', 'sort_dir', 'per_page', 'page']),
-            recordLog: false
-        );
+        $requestedTab = (string) $request->input('tab', 'overview');
+        $activeTab = in_array($requestedTab, self::ALLOWED_TABS, true) ? $requestedTab : 'overview';
+
+        $payload = $request->only([
+            'domain_slug',
+            'database_name',
+            'server_id',
+            'schema_name',
+            'search',
+            'sort_by',
+            'sort_dir',
+            'per_page',
+            'page',
+        ]);
+        $payload['tab'] = $activeTab;
+
+        $res = MonitoringDatabaseFacade::execute('get_data', $payload, recordLog: false);
 
         return view('monitoring.database.index_async', [
-            'databaseTypes' => $res['data']['databaseTypes'] ?? collect(),
+            'activeTab' => $activeTab,
+            'servers' => $res['data']['servers'] ?? collect(),
+            'spTemplates' => $res['data']['spTemplates'] ?? collect(),
             'sources' => $res['data']['sources'] ?? collect(),
             'databases' => $res['data']['databases'] ?? collect(),
             'databaseStats' => $res['data']['databaseStats'] ?? collect(),
@@ -58,6 +90,8 @@ class DatabaseController extends Controller
             'search' => (string) $request->input('search', ''),
             'perPage' => (int) $request->input('per_page', 25),
             'metrics' => $res['data']['metrics'] ?? [
+                'serverCount' => 0,
+                'spTemplateCount' => 0,
                 'databaseCount' => 0,
                 'schemaCount' => 0,
                 'tableCount' => 0,
@@ -68,26 +102,26 @@ class DatabaseController extends Controller
                 'totalIndexMb' => 0,
                 'totalUnusedMb' => 0,
                 'totalRows' => 0,
-                'totalIops' => 0,
             ],
             'charts' => $res['data']['charts'] ?? [
                 'topTables' => [],
                 'spaceBreakdown' => [],
                 'byDatabase' => [],
+                'byServer' => [],
             ],
             'dbError' => ($res['success'] ?? false) ? null : ($res['message'] ?? 'Gagal memuat data inventory database.'),
         ]);
     }
 
     /**
-     * Mengekspor daftar Production Tables Inventory terfilter ke Excel (.xlsx) ber-template.
+     * Mengekspor daftar Production Tables Inventory terfilter ke Excel (.xlsx) 2 sheet.
      * @route GET /monitoring/database/export (monitoring.database.export)
      */
     public function export(Request $request): BinaryFileResponse|RedirectResponse
     {
         $res = MonitoringDatabaseFacade::execute(
             'export_data',
-            $request->only(['domain_slug', 'database_name', 'database_type_id', 'schema_name', 'search', 'sort_by', 'sort_dir']),
+            $request->only(['domain_slug', 'database_name', 'server_id', 'schema_name', 'search', 'sort_by', 'sort_dir']),
             recordLog: false
         );
 
@@ -97,19 +131,22 @@ class DatabaseController extends Controller
 
         $rows = $res['data']['databases'] ?? collect();
         $databaseStats = $res['data']['databaseStats'] ?? collect();
-        $typeId = $request->input('database_type_id', 'all');
-        $typeLabel = ($typeId !== 'all' && is_numeric($typeId))
-            ? (MonitoringDatabaseType::whereKey((int) $typeId)->value('name') ?? 'Semua Jenis')
-            : 'Semua Jenis';
+        $serverLabel = (string) ($res['data']['serverLabel'] ?? 'Semua Server');
 
         $xlsxPath = MonitoringDatabaseXlsxExport::generate($rows, [
             'generated_at' => now()->format('d M Y H:i:s'),
             'database_name' => (string) $request->input('database_name', 'all'),
-            'database_type_label' => $typeLabel,
+            'database_type_label' => $serverLabel,
             'search' => (string) $request->input('search', ''),
         ], $databaseStats);
 
-        $filename = 'production_tables_inventory_' . now()->format('Ymd_His') . '.xlsx';
+        $scope = (string) $request->input('scope', 'all');
+        $prefix = match ($scope) {
+            'database' => 'database_capacity_summary_',
+            'tables' => 'table_explorer_inventory_',
+            default => 'production_tables_inventory_',
+        };
+        $filename = $prefix . now()->format('Ymd_His') . '.xlsx';
 
         return response()->download($xlsxPath, $filename, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
@@ -120,15 +157,11 @@ class DatabaseController extends Controller
     // SECTION: SERVICE / SERVER BE (Mutasi Data via 3-Tier Services Pipeline)
     // +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 
-    /**
-     * Menambahkan inventory tabel database baru.
-     * @route POST /monitoring/api-data/database (monitoring.database.store)
-     */
     public function store(Request $request): RedirectResponse|JsonResponse
     {
         try {
             $validated = $request->validate([
-                'domain_id' => 'required|integer|exists:db_sdnprojectmanagement.monitoring_domains,id',
+                'domain_id' => 'nullable|integer|exists:db_sdnprojectmanagement.monitoring_domains,id',
                 'schema_name' => 'required|string|max:80',
                 'table_name' => 'required|string|max:120',
                 'engine' => 'required|string|max:40',
@@ -149,15 +182,11 @@ class DatabaseController extends Controller
         }
     }
 
-    /**
-     * Memperbarui inventory tabel database.
-     * @route PUT /monitoring/api-data/database/{id} (monitoring.database.update)
-     */
     public function update(Request $request, int $id): RedirectResponse|JsonResponse
     {
         try {
             $validated = $request->validate([
-                'domain_id' => 'required|integer|exists:db_sdnprojectmanagement.monitoring_domains,id',
+                'domain_id' => 'nullable|integer|exists:db_sdnprojectmanagement.monitoring_domains,id',
                 'schema_name' => 'required|string|max:80',
                 'table_name' => 'required|string|max:120',
                 'engine' => 'required|string|max:40',
@@ -179,10 +208,6 @@ class DatabaseController extends Controller
         }
     }
 
-    /**
-     * Menghapus inventory tabel database (Soft Delete).
-     * @route DELETE /monitoring/api-data/database/{id} (monitoring.database.destroy)
-     */
     public function destroy(Request $request, int $id): RedirectResponse|JsonResponse
     {
         try {
@@ -196,33 +221,12 @@ class DatabaseController extends Controller
         }
     }
 
-    /**
-     * Memulihkan inventory tabel database yang terkena Soft Delete.
-     * @route POST /monitoring/api-data/database/{id}/restore (monitoring.database.restore)
-     */
-    public function restore(Request $request, int $id): RedirectResponse|JsonResponse
-    {
-        try {
-            $res = MonitoringDatabaseFacade::execute('restore', ['id' => $id]);
-
-            return $this->crudResponse($request, $res, 'monitoring.database', 'Gagal memulihkan inventory tabel.');
-        } catch (ValidationException $e) {
-            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'monitoring.database', $e->getMessage());
-        } catch (Throwable $e) {
-            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'monitoring.database', $e->getMessage());
-        }
-    }
-
-    /**
-     * Mendaftarkan database baru dan menjalankan SP_Get_DatabaseTableStatistics.
-     * @route POST /monitoring/api-data/database/sources (monitoring.database.sources.store)
-     */
     public function addDatabase(Request $request): RedirectResponse|JsonResponse
     {
         try {
             $validated = $request->validate([
                 'database_name' => 'required|string|max:5000',
-                'database_type_id' => 'nullable|integer|exists:db_sdnprojectmanagement.monitoring_database_types,id',
+                'database_server_id' => 'required|integer|exists:db_sdnprojectmanagement.monitoring_database_servers,id',
                 'label' => 'nullable|string|max:150',
                 'domain_id' => 'nullable|integer|exists:db_sdnprojectmanagement.monitoring_domains,id',
                 'db_host' => 'nullable|string|max:150',
@@ -241,16 +245,12 @@ class DatabaseController extends Controller
         }
     }
 
-    /**
-     * Memperbarui konfigurasi koneksi database terdaftar lalu menjalankan ulang SP.
-     * @route PUT /monitoring/api-data/database/sources/{id} (monitoring.database.sources.update)
-     */
     public function updateDatabase(Request $request, int $id): RedirectResponse|JsonResponse
     {
         try {
             $validated = $request->validate([
-                'database_name' => 'required|string|max:5000',
-                'database_type_id' => 'nullable|integer|exists:db_sdnprojectmanagement.monitoring_database_types,id',
+                'database_name' => 'required|string|max:128',
+                'database_server_id' => 'required|integer|exists:db_sdnprojectmanagement.monitoring_database_servers,id',
                 'label' => 'nullable|string|max:150',
                 'domain_id' => 'nullable|integer|exists:db_sdnprojectmanagement.monitoring_domains,id',
                 'db_host' => 'nullable|string|max:150',
@@ -270,14 +270,17 @@ class DatabaseController extends Controller
         }
     }
 
-    /**
-     * Menjalankan ulang SP_Get_DatabaseTableStatistics untuk 1 atau semua database.
-     * @route POST /monitoring/api-data/database/sources/sync/{id?} (monitoring.database.sources.sync)
-     */
     public function syncDatabase(Request $request, ?int $id = null): RedirectResponse|JsonResponse
     {
         try {
-            $res = MonitoringDatabaseFacade::execute('sync_database', ['id' => $id]);
+            $targetSourceId = $request->input('target_source_id');
+            $resolvedId = $id ?? (($targetSourceId && $targetSourceId !== 'all') ? (int) $targetSourceId : null);
+
+            $res = MonitoringDatabaseFacade::execute('sync_database', [
+                'id' => $resolvedId,
+                'sp_template_id' => $request->input('sp_template_id'),
+                'sp_args' => $request->input('sp_args', []),
+            ]);
 
             return $this->crudResponse($request, $res, 'monitoring.database', 'Gagal menjalankan SP statistik database.');
         } catch (ValidationException $e) {
@@ -287,10 +290,6 @@ class DatabaseController extends Controller
         }
     }
 
-    /**
-     * Menghapus database terdaftar beserta statistik tabelnya.
-     * @route DELETE /monitoring/api-data/database/sources/{id} (monitoring.database.sources.destroy)
-     */
     public function destroyDatabase(Request $request, int $id): RedirectResponse|JsonResponse
     {
         try {
@@ -304,30 +303,24 @@ class DatabaseController extends Controller
         }
     }
 
-    /**
-     * Menambahkan jenis database baru beserta template SP eksekusinya.
-     * @route POST /monitoring/api-data/database/types (monitoring.database.types.store)
-     */
-    public function storeType(Request $request): RedirectResponse|JsonResponse
+    // CRUD Master Server & Koneksi
+    public function storeServer(Request $request): RedirectResponse|JsonResponse
     {
         try {
             $validated = $request->validate([
                 'code' => 'required|string|max:50',
                 'name' => 'required|string|max:100',
                 'driver' => 'required|in:sqlsrv,mysql,pgsql',
-                'default_port' => 'nullable|integer|min:1|max:65535',
                 'db_host' => 'nullable|string|max:150',
                 'db_port' => 'nullable|integer|min:1|max:65535',
                 'db_username' => 'nullable|string|max:120',
                 'db_password' => 'nullable|string|max:255',
                 'connection_name' => 'nullable|string|max:80',
-                'sp_name' => 'required|string|max:150',
-                'exec_template' => 'required|string|max:300',
             ]);
 
-            $res = MonitoringDatabaseFacade::execute('store_type', $validated);
+            $res = MonitoringDatabaseFacade::execute('store_server', $validated);
 
-            return $this->crudResponse($request, $res, 'monitoring.database', 'Gagal menambahkan jenis database.');
+            return $this->crudResponse($request, $res, 'monitoring.database', 'Gagal menambahkan server database.');
         } catch (ValidationException $e) {
             return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'monitoring.database', $e->getMessage());
         } catch (Throwable $e) {
@@ -335,31 +328,24 @@ class DatabaseController extends Controller
         }
     }
 
-    /**
-     * Memperbarui jenis database & template SP eksekusinya.
-     * @route PUT /monitoring/api-data/database/types/{id} (monitoring.database.types.update)
-     */
-    public function updateType(Request $request, int $id): RedirectResponse|JsonResponse
+    public function updateServer(Request $request, int $id): RedirectResponse|JsonResponse
     {
         try {
             $validated = $request->validate([
                 'code' => 'required|string|max:50',
                 'name' => 'required|string|max:100',
                 'driver' => 'required|in:sqlsrv,mysql,pgsql',
-                'default_port' => 'nullable|integer|min:1|max:65535',
                 'db_host' => 'nullable|string|max:150',
                 'db_port' => 'nullable|integer|min:1|max:65535',
                 'db_username' => 'nullable|string|max:120',
                 'db_password' => 'nullable|string|max:255',
                 'connection_name' => 'nullable|string|max:80',
-                'sp_name' => 'required|string|max:150',
-                'exec_template' => 'required|string|max:300',
             ]);
             $validated['id'] = $id;
 
-            $res = MonitoringDatabaseFacade::execute('update_type', $validated);
+            $res = MonitoringDatabaseFacade::execute('update_server', $validated);
 
-            return $this->crudResponse($request, $res, 'monitoring.database', 'Gagal memperbarui jenis database.');
+            return $this->crudResponse($request, $res, 'monitoring.database', 'Gagal memperbarui server database.');
         } catch (ValidationException $e) {
             return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'monitoring.database', $e->getMessage());
         } catch (Throwable $e) {
@@ -367,16 +353,71 @@ class DatabaseController extends Controller
         }
     }
 
-    /**
-     * Menghapus jenis database.
-     * @route DELETE /monitoring/api-data/database/types/{id} (monitoring.database.types.destroy)
-     */
-    public function destroyType(Request $request, int $id): RedirectResponse|JsonResponse
+    public function destroyServer(Request $request, int $id): RedirectResponse|JsonResponse
     {
         try {
-            $res = MonitoringDatabaseFacade::execute('destroy_type', ['id' => $id]);
+            $res = MonitoringDatabaseFacade::execute('destroy_server', ['id' => $id]);
 
-            return $this->crudResponse($request, $res, 'monitoring.database', 'Gagal menghapus jenis database.');
+            return $this->crudResponse($request, $res, 'monitoring.database', 'Gagal menghapus server database.');
+        } catch (ValidationException $e) {
+            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'monitoring.database', $e->getMessage());
+        } catch (Throwable $e) {
+            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'monitoring.database', $e->getMessage());
+        }
+    }
+
+    // CRUD Master SP & Template Eksekusi
+    public function storeSpTemplate(Request $request): RedirectResponse|JsonResponse
+    {
+        try {
+            $validated = $request->validate([
+                'database_source_id' => 'required|integer|exists:db_sdnprojectmanagement.monitoring_database_sources,id',
+                'code' => 'required|string|max:50',
+                'name' => 'required|string|max:100',
+                'sp_name' => 'required|string|max:150',
+                'sp_params' => 'nullable|string|max:200',
+                'description' => 'nullable|string',
+            ]);
+
+            $res = MonitoringDatabaseFacade::execute('store_sp_template', $validated);
+
+            return $this->crudResponse($request, $res, 'monitoring.database', 'Gagal menambahkan SP template.');
+        } catch (ValidationException $e) {
+            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'monitoring.database', $e->getMessage());
+        } catch (Throwable $e) {
+            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'monitoring.database', $e->getMessage());
+        }
+    }
+
+    public function updateSpTemplate(Request $request, int $id): RedirectResponse|JsonResponse
+    {
+        try {
+            $validated = $request->validate([
+                'database_source_id' => 'required|integer|exists:db_sdnprojectmanagement.monitoring_database_sources,id',
+                'code' => 'required|string|max:50',
+                'name' => 'required|string|max:100',
+                'sp_name' => 'required|string|max:150',
+                'sp_params' => 'nullable|string|max:200',
+                'description' => 'nullable|string',
+            ]);
+            $validated['id'] = $id;
+
+            $res = MonitoringDatabaseFacade::execute('update_sp_template', $validated);
+
+            return $this->crudResponse($request, $res, 'monitoring.database', 'Gagal memperbarui SP template.');
+        } catch (ValidationException $e) {
+            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'monitoring.database', $e->getMessage());
+        } catch (Throwable $e) {
+            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'monitoring.database', $e->getMessage());
+        }
+    }
+
+    public function destroySpTemplate(Request $request, int $id): RedirectResponse|JsonResponse
+    {
+        try {
+            $res = MonitoringDatabaseFacade::execute('destroy_sp_template', ['id' => $id]);
+
+            return $this->crudResponse($request, $res, 'monitoring.database', 'Gagal menghapus SP template.');
         } catch (ValidationException $e) {
             return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'monitoring.database', $e->getMessage());
         } catch (Throwable $e) {

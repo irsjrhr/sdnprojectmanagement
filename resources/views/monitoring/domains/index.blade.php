@@ -35,7 +35,7 @@
 </section>
 
 <div class="view-wrapper flex-grow-1 p-4">
-    @include('monitoring.partials.domain-selector', ['domains' => $domains])
+    @include('monitoring.partials.domain-selector', ['domains' => $domains, 'showScanSsl' => true])
 
     <div id="monitoringDomainsAsyncContainer">
         <div class="card shadow-sm border rounded-4 p-5 text-center text-muted bg-white">

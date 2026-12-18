@@ -17,6 +17,8 @@ class MonitoringDatabaseSource extends Model
     protected $fillable = [
         'domain_id',
         'database_type_id',
+        'database_server_id',
+        'sp_template_id',
         'database_name',
         'label',
         'db_host',
@@ -36,6 +38,8 @@ class MonitoringDatabaseSource extends Model
     protected $casts = [
         'domain_id' => 'integer',
         'database_type_id' => 'integer',
+        'database_server_id' => 'integer',
+        'sp_template_id' => 'integer',
         'db_port' => 'integer',
         'db_password' => 'encrypted',
         'last_synced_at' => 'datetime',
@@ -50,6 +54,21 @@ class MonitoringDatabaseSource extends Model
     public function databaseType(): BelongsTo
     {
         return $this->belongsTo(MonitoringDatabaseType::class, 'database_type_id');
+    }
+
+    public function server(): BelongsTo
+    {
+        return $this->belongsTo(MonitoringDatabaseServer::class, 'database_server_id');
+    }
+
+    public function spTemplate(): BelongsTo
+    {
+        return $this->belongsTo(MonitoringDatabaseSpTemplate::class, 'sp_template_id');
+    }
+
+    public function spTemplates(): HasMany
+    {
+        return $this->hasMany(MonitoringDatabaseSpTemplate::class, 'database_source_id');
     }
 
     public function tables(): HasMany
