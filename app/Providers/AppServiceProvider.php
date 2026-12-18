@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Models\App;
 use App\Models\Module;
 use App\Models\MonitoringDatabase;
+use App\Models\MonitoringDatabaseSource;
+use App\Models\MonitoringDatabaseType;
 use App\Models\MonitoringDomain;
 use App\Models\MonitoringServer;
 use App\Models\MonitoringTrafficEndpoint;
@@ -34,6 +36,8 @@ use App\Models\WorkspaceTask;
 use App\Observers\AppObserver;
 use App\Observers\ModuleObserver;
 use App\Observers\MonitoringDatabaseObserver;
+use App\Observers\MonitoringDatabaseSourceObserver;
+use App\Observers\MonitoringDatabaseTypeObserver;
 use App\Observers\MonitoringDomainObserver;
 use App\Observers\MonitoringServerObserver;
 use App\Observers\MonitoringTrafficEndpointObserver;
@@ -113,6 +117,8 @@ class AppServiceProvider extends ServiceProvider
         MonitoringDomain::observe(MonitoringDomainObserver::class);
         MonitoringServer::observe(MonitoringServerObserver::class);
         MonitoringDatabase::observe(MonitoringDatabaseObserver::class);
+        MonitoringDatabaseSource::observe(MonitoringDatabaseSourceObserver::class);
+        MonitoringDatabaseType::observe(MonitoringDatabaseTypeObserver::class);
         MonitoringTrafficEndpoint::observe(MonitoringTrafficEndpointObserver::class);
 
         // Implicitly grant "super admin" role all permissions (matching sdnportal)

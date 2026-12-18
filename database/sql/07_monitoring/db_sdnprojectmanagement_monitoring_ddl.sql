@@ -151,3 +151,284 @@ BEGIN
     );
 END
 GO
+
+-- Tambah kolom snapshot Last Request & Last Response pada dbo.monitoring_traffic_endpoints
+IF OBJECT_ID(N'dbo.monitoring_traffic_endpoints', N'U') IS NOT NULL
+BEGIN
+    IF COL_LENGTH(N'dbo.monitoring_traffic_endpoints', N'last_request_headers') IS NULL
+        ALTER TABLE dbo.monitoring_traffic_endpoints ADD last_request_headers NVARCHAR(MAX) NULL;
+
+    IF COL_LENGTH(N'dbo.monitoring_traffic_endpoints', N'last_request_payload') IS NULL
+        ALTER TABLE dbo.monitoring_traffic_endpoints ADD last_request_payload NVARCHAR(MAX) NULL;
+
+    IF COL_LENGTH(N'dbo.monitoring_traffic_endpoints', N'last_response_status') IS NULL
+        ALTER TABLE dbo.monitoring_traffic_endpoints ADD last_response_status INT NULL;
+
+    IF COL_LENGTH(N'dbo.monitoring_traffic_endpoints', N'last_response_body') IS NULL
+        ALTER TABLE dbo.monitoring_traffic_endpoints ADD last_response_body NVARCHAR(MAX) NULL;
+
+    IF COL_LENGTH(N'dbo.monitoring_traffic_endpoints', N'last_tested_at') IS NULL
+        ALTER TABLE dbo.monitoring_traffic_endpoints ADD last_tested_at DATETIME2(0) NULL;
+END
+GO
+
+-- =============================================================================
+-- 4b. dbo.monitoring_database_types (Master Jenis Database & Template SP Eksekusi)
+-- =============================================================================
+IF OBJECT_ID(N'dbo.monitoring_database_types', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.monitoring_database_types (
+        id              BIGINT IDENTITY(1,1) NOT NULL,
+        code            NVARCHAR(50)  NOT NULL,
+        name            NVARCHAR(100) NOT NULL,
+        driver          NVARCHAR(30)  NOT NULL CONSTRAINT DF_mon_dbt_driver DEFAULT (N'sqlsrv'),
+        default_port    INT           NULL,
+        db_host         NVARCHAR(150) NULL,
+        db_port         INT           NULL,
+        db_username     NVARCHAR(120) NULL,
+        db_password     NVARCHAR(MAX) NULL,
+        connection_name NVARCHAR(80)  NULL,
+        sp_name         NVARCHAR(150) NOT NULL,
+        exec_template   NVARCHAR(300) NOT NULL,
+        is_active       BIT           NOT NULL CONSTRAINT DF_mon_dbt_active DEFAULT (1),
+        created_at      DATETIME2(0)  NULL,
+        updated_at      DATETIME2(0)  NULL,
+
+        CONSTRAINT PK_monitoring_database_types PRIMARY KEY CLUSTERED (id ASC),
+        CONSTRAINT UQ_monitoring_database_types_code UNIQUE (code)
+    );
+END
+GO
+
+-- Tambah kolom driver, default_port & koneksi dinamis jika dbo.monitoring_database_types sudah ada
+IF OBJECT_ID(N'dbo.monitoring_database_types', N'U') IS NOT NULL
+BEGIN
+    IF COL_LENGTH(N'dbo.monitoring_database_types', N'driver') IS NULL
+        ALTER TABLE dbo.monitoring_database_types ADD driver NVARCHAR(30) NOT NULL CONSTRAINT DF_mon_dbt_driver_alt DEFAULT (N'sqlsrv');
+
+    IF COL_LENGTH(N'dbo.monitoring_database_types', N'default_port') IS NULL
+        ALTER TABLE dbo.monitoring_database_types ADD default_port INT NULL;
+
+    IF COL_LENGTH(N'dbo.monitoring_database_types', N'db_host') IS NULL
+        ALTER TABLE dbo.monitoring_database_types ADD db_host NVARCHAR(150) NULL;
+
+    IF COL_LENGTH(N'dbo.monitoring_database_types', N'db_port') IS NULL
+        ALTER TABLE dbo.monitoring_database_types ADD db_port INT NULL;
+
+    IF COL_LENGTH(N'dbo.monitoring_database_types', N'db_username') IS NULL
+        ALTER TABLE dbo.monitoring_database_types ADD db_username NVARCHAR(120) NULL;
+
+    IF COL_LENGTH(N'dbo.monitoring_database_types', N'db_password') IS NULL
+        ALTER TABLE dbo.monitoring_database_types ADD db_password NVARCHAR(MAX) NULL;
+END
+GO
+
+-- Seed default jenis database secara idempoten
+IF OBJECT_ID(N'dbo.monitoring_database_types', N'U') IS NOT NULL
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM dbo.monitoring_database_types WHERE code = N'sqlsrv')
+        INSERT INTO dbo.monitoring_database_types (code, name, driver, default_port, connection_name, sp_name, exec_template, is_active, created_at, updated_at)
+        VALUES (N'sqlsrv', N'SQL Server', N'sqlsrv', 1433, NULL, N'dbo.SP_Get_DatabaseTableStatistics', N'EXEC {sp_name} @DatabaseName = ?', 1, SYSDATETIME(), SYSDATETIME());
+    ELSE
+        UPDATE dbo.monitoring_database_types SET driver = N'sqlsrv', default_port = COALESCE(default_port, 1433) WHERE code = N'sqlsrv';
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.monitoring_database_types WHERE code = N'mysql')
+        INSERT INTO dbo.monitoring_database_types (code, name, driver, default_port, connection_name, sp_name, exec_template, is_active, created_at, updated_at)
+        VALUES (N'mysql', N'MySQL / MariaDB', N'mysql', 3306, NULL, N'SP_Get_MySQLTableStatistics', N'CALL {sp_name}(?)', 1, SYSDATETIME(), SYSDATETIME());
+    ELSE
+        UPDATE dbo.monitoring_database_types SET driver = N'mysql', default_port = COALESCE(default_port, 3306) WHERE code = N'mysql';
+
+    IF NOT EXISTS (SELECT 1 FROM dbo.monitoring_database_types WHERE code = N'pgsql')
+        INSERT INTO dbo.monitoring_database_types (code, name, driver, default_port, connection_name, sp_name, exec_template, is_active, created_at, updated_at)
+        VALUES (N'pgsql', N'PostgreSQL', N'pgsql', 5432, NULL, N'sp_get_pg_table_statistics', N'SELECT * FROM {sp_name}(?)', 1, SYSDATETIME(), SYSDATETIME());
+    ELSE
+        UPDATE dbo.monitoring_database_types SET driver = N'pgsql', default_port = COALESCE(default_port, 5432) WHERE code = N'pgsql';
+END
+GO
+
+-- =============================================================================
+-- 5. dbo.monitoring_database_sources (Master Database yang Dimonitor via SP)
+-- =============================================================================
+IF OBJECT_ID(N'dbo.monitoring_database_sources', N'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.monitoring_database_sources (
+        id                BIGINT IDENTITY(1,1) NOT NULL,
+        domain_id         BIGINT        NULL,
+        database_type_id  BIGINT        NULL,
+        database_name     NVARCHAR(128) NOT NULL,
+        label             NVARCHAR(150) NULL,
+        db_host           NVARCHAR(150) NULL,
+        db_port           INT           NULL,
+        db_username       NVARCHAR(120) NULL,
+        db_password       NVARCHAR(MAX) NULL,
+        last_synced_at    DATETIME2(0)  NULL,
+        last_sync_status  NVARCHAR(20)  NOT NULL CONSTRAINT DF_mon_dbs_status DEFAULT (N'pending'),
+        last_sync_message NVARCHAR(500) NULL,
+        is_active         BIT           NOT NULL CONSTRAINT DF_mon_dbs_active DEFAULT (1),
+        created_at        DATETIME2(0)  NULL,
+        updated_at        DATETIME2(0)  NULL,
+
+        CONSTRAINT PK_monitoring_database_sources PRIMARY KEY CLUSTERED (id ASC),
+        CONSTRAINT UQ_monitoring_database_sources_name UNIQUE (database_name),
+        CONSTRAINT FK_mon_dbs_domain FOREIGN KEY (domain_id)
+            REFERENCES dbo.monitoring_domains (id) ON DELETE SET NULL,
+        CONSTRAINT FK_mon_dbs_type FOREIGN KEY (database_type_id)
+            REFERENCES dbo.monitoring_database_types (id) ON DELETE NO ACTION
+    );
+END
+GO
+
+-- Tambah kolom database_type_id & kredensial koneksi dinamis jika dbo.monitoring_database_sources sudah ada
+IF OBJECT_ID(N'dbo.monitoring_database_sources', N'U') IS NOT NULL
+BEGIN
+    IF COL_LENGTH(N'dbo.monitoring_database_sources', N'database_type_id') IS NULL
+    BEGIN
+        ALTER TABLE dbo.monitoring_database_sources ADD database_type_id BIGINT NULL;
+        ALTER TABLE dbo.monitoring_database_sources ADD CONSTRAINT FK_mon_dbs_type
+            FOREIGN KEY (database_type_id) REFERENCES dbo.monitoring_database_types (id) ON DELETE NO ACTION;
+    END
+
+    IF COL_LENGTH(N'dbo.monitoring_database_sources', N'db_host') IS NULL
+        ALTER TABLE dbo.monitoring_database_sources ADD db_host NVARCHAR(150) NULL;
+
+    IF COL_LENGTH(N'dbo.monitoring_database_sources', N'db_port') IS NULL
+        ALTER TABLE dbo.monitoring_database_sources ADD db_port INT NULL;
+
+    IF COL_LENGTH(N'dbo.monitoring_database_sources', N'db_username') IS NULL
+        ALTER TABLE dbo.monitoring_database_sources ADD db_username NVARCHAR(120) NULL;
+
+    IF COL_LENGTH(N'dbo.monitoring_database_sources', N'db_password') IS NULL
+        ALTER TABLE dbo.monitoring_database_sources ADD db_password NVARCHAR(MAX) NULL;
+END
+GO
+
+IF OBJECT_ID(N'dbo.monitoring_database_sources', N'U') IS NOT NULL
+   AND COL_LENGTH(N'dbo.monitoring_database_sources', N'database_type_id') IS NOT NULL
+BEGIN
+    UPDATE s
+    SET s.database_type_id = t.id
+    FROM dbo.monitoring_database_sources s
+    CROSS APPLY (SELECT TOP 1 id FROM dbo.monitoring_database_types WHERE code = N'sqlsrv') t
+    WHERE s.database_type_id IS NULL;
+END
+GO
+
+-- Perluasan dbo.monitoring_databases untuk menyimpan hasil statistik SP_Get_DatabaseTableStatistics
+IF OBJECT_ID(N'dbo.monitoring_databases', N'U') IS NOT NULL
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM sys.columns
+        WHERE object_id = OBJECT_ID(N'dbo.monitoring_databases')
+          AND name = N'domain_id'
+          AND is_nullable = 0
+    )
+    BEGIN
+        ALTER TABLE dbo.monitoring_databases ALTER COLUMN domain_id BIGINT NULL;
+    END
+
+    IF COL_LENGTH(N'dbo.monitoring_databases', N'database_source_id') IS NULL
+    BEGIN
+        ALTER TABLE dbo.monitoring_databases ADD database_source_id BIGINT NULL;
+        ALTER TABLE dbo.monitoring_databases ADD CONSTRAINT FK_mon_db_source
+            FOREIGN KEY (database_source_id) REFERENCES dbo.monitoring_database_sources (id) ON DELETE CASCADE;
+    END
+
+    IF COL_LENGTH(N'dbo.monitoring_databases', N'database_name') IS NULL
+        ALTER TABLE dbo.monitoring_databases ADD database_name NVARCHAR(128) NULL;
+
+    IF COL_LENGTH(N'dbo.monitoring_databases', N'total_space_mb') IS NULL
+        ALTER TABLE dbo.monitoring_databases ADD total_space_mb DECIMAL(18,2) NOT NULL CONSTRAINT DF_mon_db_total_mb DEFAULT (0);
+
+    IF COL_LENGTH(N'dbo.monitoring_databases', N'used_space_mb') IS NULL
+        ALTER TABLE dbo.monitoring_databases ADD used_space_mb DECIMAL(18,2) NOT NULL CONSTRAINT DF_mon_db_used_mb DEFAULT (0);
+
+    IF COL_LENGTH(N'dbo.monitoring_databases', N'unused_space_mb') IS NULL
+        ALTER TABLE dbo.monitoring_databases ADD unused_space_mb DECIMAL(18,2) NOT NULL CONSTRAINT DF_mon_db_unused_mb DEFAULT (0);
+END
+GO
+
+-- =============================================================================
+-- 6. Stored Procedure: dbo.SP_Get_DatabaseTableStatistics
+-- =============================================================================
+CREATE OR ALTER PROCEDURE dbo.SP_Get_DatabaseTableStatistics
+    @DatabaseName SYSNAME
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    IF DB_ID(@DatabaseName) IS NULL
+    BEGIN
+        THROW 50001, 'Database tidak ditemukan.', 1;
+    END;
+
+    DECLARE @SQL NVARCHAR(MAX);
+
+    SET @SQL = N'
+    SELECT
+        database_name = @DbName,
+        schema_name = s.name,
+        table_name = t.name,
+
+        total_rows = SUM(p.rows),
+
+        total_space_mb =
+            CAST(SUM(a.total_pages) * 8.0 / 1024 AS DECIMAL(18,2)),
+
+        used_space_mb =
+            CAST(SUM(a.used_pages) * 8.0 / 1024 AS DECIMAL(18,2)),
+
+        data_space_mb =
+            CAST(SUM(
+                CASE
+                    WHEN a.type = 1 THEN a.data_pages
+                    ELSE 0
+                END
+            ) * 8.0 / 1024 AS DECIMAL(18,2)),
+
+        index_space_mb =
+            CAST(
+                (
+                    SUM(a.used_pages) -
+                    SUM(
+                        CASE
+                            WHEN a.type = 1 THEN a.data_pages
+                            ELSE 0
+                        END
+                    )
+                ) * 8.0 / 1024
+                AS DECIMAL(18,2)
+            ),
+
+        unused_space_mb =
+            CAST(
+                (SUM(a.total_pages) - SUM(a.used_pages))
+                * 8.0 / 1024
+                AS DECIMAL(18,2)
+            )
+
+    FROM ' + QUOTENAME(@DatabaseName) + N'.sys.tables t
+
+    INNER JOIN ' + QUOTENAME(@DatabaseName) + N'.sys.schemas s
+        ON t.schema_id = s.schema_id
+
+    INNER JOIN ' + QUOTENAME(@DatabaseName) + N'.sys.indexes i
+        ON t.object_id = i.object_id
+
+    INNER JOIN ' + QUOTENAME(@DatabaseName) + N'.sys.partitions p
+        ON i.object_id = p.object_id
+        AND i.index_id = p.index_id
+
+    INNER JOIN ' + QUOTENAME(@DatabaseName) + N'.sys.allocation_units a
+        ON p.partition_id = a.container_id
+
+    GROUP BY
+        s.name,
+        t.name
+
+    ORDER BY
+        total_space_mb DESC;
+    ';
+
+    EXEC sys.sp_executesql @SQL, N'@DbName SYSNAME', @DbName = @DatabaseName;
+END;
+GO

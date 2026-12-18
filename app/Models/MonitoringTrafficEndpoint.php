@@ -24,6 +24,11 @@ class MonitoringTrafficEndpoint extends Model
         'status_4xx_pct',
         'status_5xx_pct',
         'bandwidth_gb_24h',
+        'last_request_headers',
+        'last_request_payload',
+        'last_response_status',
+        'last_response_body',
+        'last_tested_at',
         'is_active',
     ];
 
@@ -35,6 +40,10 @@ class MonitoringTrafficEndpoint extends Model
         'status_4xx_pct' => 'decimal:2',
         'status_5xx_pct' => 'decimal:2',
         'bandwidth_gb_24h' => 'decimal:2',
+        'last_request_headers' => 'array',
+        'last_request_payload' => 'array',
+        'last_response_status' => 'integer',
+        'last_tested_at' => 'datetime',
         'is_active' => 'boolean',
     ];
 

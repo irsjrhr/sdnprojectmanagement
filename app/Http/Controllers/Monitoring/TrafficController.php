@@ -135,6 +135,29 @@ class TrafficController extends Controller
     }
 
     /**
+     * Mengirim live test HTTP request ke endpoint trafik.
+     * @route POST /monitoring/api-data/traffic/{id}/test-request (monitoring.traffic.test-request)
+     */
+    public function testRequest(Request $request, int $id): RedirectResponse|JsonResponse
+    {
+        try {
+            $validated = $request->validate([
+                'headers_json' => 'nullable|string',
+                'payload_json' => 'nullable|string',
+            ]);
+            $validated['id'] = $id;
+
+            $res = MonitoringTrafficFacade::execute('test_request', $validated);
+
+            return $this->crudResponse($request, $res, 'monitoring.traffic', 'Gagal menguji endpoint trafik.');
+        } catch (ValidationException $e) {
+            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'monitoring.traffic', $e->getMessage());
+        } catch (Throwable $e) {
+            return $this->crudResponse($request, ['success' => false, 'message' => $e->getMessage()], 'monitoring.traffic', $e->getMessage());
+        }
+    }
+
+    /**
      * Memulihkan endpoint trafik yang terkena Soft Delete.
      * @route POST /monitoring/api-data/traffic/{id}/restore (monitoring.traffic.restore)
      */
